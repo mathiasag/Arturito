@@ -7,7 +7,8 @@ Visión estéreo con dos cámaras (ROS 2 Jazzy, Raspberry Pi) + detección con Y
 | Carpeta | Contenido |
 |---|---|
 | `calibracion_estereo/` | Launch estéreo, calibraciones `*_corregida.yaml` y herramientas de medición |
-| `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480 |
+| `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480<br>`start_yolo.sh`: arranca el nodo YOLO sobre la cámara izquierda |
+| `ros_pkgs/yolo_ros/` | Paquete ROS 2 del nodo YOLO (se compila desde `~/yolo_ws`) |
 | `modelos/` | `yolo26n.pt` (fuera de git) |
 | `datos/pruebas/` | Imágenes y salidas de prueba (fuera de git) |
 | `docs/` | Documentación del proyecto |
@@ -16,7 +17,9 @@ Visión estéreo con dos cámaras (ROS 2 Jazzy, Raspberry Pi) + detección con Y
 
 - `~/camera_ws`: workspace ROS 2 compilado con `camera_ros` y `libcamera`
 - `~/yolo_env`: venv de Python con ultralytics
-- `~/yolo_ws`: workspace del paquete `yolo_ros` (se integra en la etapa 2)
+- `~/yolo_ws`: workspace que compila `yolo_ros`. Su `src/yolo_ros` es un enlace a `ros_pkgs/yolo_ros`.
+  Después de cambiar el paquete, recompilar:
+  `cd ~/yolo_ws && source /opt/ros/jazzy/setup.bash && colcon build --symlink-install --packages-select yolo_ros`
 
 ## Enlaces de compatibilidad en `~`
 
@@ -32,8 +35,13 @@ No borrar estos enlaces mientras los scripts sigan usando esas rutas.
 
 ```bash
 camaras                                   # arranca ambas cámaras
+~/vision_estereo/scripts/start_yolo.sh    # YOLO sobre /left/image_raw (en otra terminal)
 ros2 launch ~/calibracion_estereo/estereo_ssh.launch.py
 ```
+
+- YOLO publica en `/yolo/left/image_annotated` (unos 5 FPS en CPU).
+- Para ver las imágenes por SSH: conectarse con `ssh -X` y correr `ros2 run rqt_image_view rqt_image_view`.
+  Para la cámara conviene elegir el tópico `/compressed`, que pesa menos.
 
 ## Convenciones
 
