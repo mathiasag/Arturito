@@ -6,7 +6,10 @@ Visión estéreo con dos cámaras (ROS 2 Jazzy, Raspberry Pi) + detección con Y
 
 | Carpeta | Contenido |
 |---|---|
-| `calibracion_estereo/` | Launch estéreo, calibraciones `*_corregida.yaml` y herramientas de medición |
+| `launch/` | `estereo.launch.py`: sistema estéreo completo (cámaras, rectificación, disparidad, nube `/points2`) |
+| `config/calibracion/` | Calibraciones `left_corregida.yaml` y `right_corregida.yaml` |
+| `herramientas/` | `disparity_to_cloud.py` (lo usa el launch) y medidores de distancia `medir_*.py` |
+| `calibracion_estereo/` | Versión original de todo lo anterior. Se conserva hasta validar la nueva estructura |
 | `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480<br>`start_yolo.sh`: arranca el nodo YOLO sobre la cámara izquierda |
 | `ros_pkgs/yolo_ros/` | Paquete ROS 2 del nodo YOLO (se compila desde `~/yolo_ws`) |
 | `modelos/` | `yolo26n.pt` (fuera de git) |
@@ -34,9 +37,21 @@ No borrar estos enlaces mientras los scripts sigan usando esas rutas.
 ## Uso
 
 ```bash
-camaras                                   # arranca ambas cámaras
+camaras                                   # arranca solo las cámaras (30 FPS)
 ~/vision_estereo/scripts/start_yolo.sh    # YOLO sobre /left/image_raw (en otra terminal)
-ros2 launch ~/calibracion_estereo/estereo_ssh.launch.py
+```
+
+Sistema estéreo completo. Arranca sus propias cámaras (a 10 FPS), así que antes hay que cortar `camaras`:
+
+```bash
+~/vision_estereo/scripts/start_estereo.sh
+```
+
+Medir distancia, con el launch corriendo y en otra terminal:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+python3 ~/vision_estereo/herramientas/medir_objeto_cercano.py    # o medir_centro_pixel.py / medir_distancia_centro.py
 ```
 
 - YOLO publica en `/yolo/left/image_annotated` (unos 5 FPS en CPU).
