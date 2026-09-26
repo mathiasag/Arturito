@@ -9,8 +9,7 @@ Visión estéreo con dos cámaras (ROS 2 Jazzy, Raspberry Pi) + detección con Y
 | `launch/` | `estereo.launch.py`: sistema estéreo completo (cámaras, rectificación, disparidad, nube `/points2`) |
 | `config/calibracion/` | Calibraciones `left_corregida.yaml` y `right_corregida.yaml` |
 | `herramientas/` | `disparity_to_cloud.py` (lo usa el launch) y medidores de distancia `medir_*.py` |
-| `calibracion_estereo/` | Versión original de todo lo anterior. Se conserva hasta validar la nueva estructura |
-| `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480<br>`start_yolo.sh`: arranca el nodo YOLO sobre la cámara izquierda |
+| `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480<br>`start_yolo.sh`: arranca el nodo YOLO sobre la cámara izquierda<br>`start_estereo.sh`: arranca `launch/estereo.launch.py` |
 | `ros_pkgs/yolo_ros/` | Paquete ROS 2 del nodo YOLO (se compila desde `~/yolo_ws`) |
 | `modelos/` | `yolo26n.pt` (fuera de git) |
 | `datos/pruebas/` | Imágenes y salidas de prueba (fuera de git) |
@@ -28,13 +27,14 @@ Visión estéreo con dos cámaras (ROS 2 Jazzy, Raspberry Pi) + detección con Y
 
 Algunos scripts usan rutas fijas, así que en `~` quedan enlaces simbólicos:
 
-- `~/calibracion_estereo` → `calibracion_estereo/` (lo usa `estereo_ssh.launch.py`)
 - `~/start_cameras.sh` → `scripts/start_cameras.sh` (alias `camaras` en `.bashrc`)
 - `~/yolo26n.pt` → `modelos/yolo26n.pt` (lo usa `yolo_node.py`)
 
 No borrar estos enlaces mientras los scripts sigan usando esas rutas.
 
 ## Uso
+
+Alias en `~/.bashrc`: `camaras`, `yolo` (`scripts/start_yolo.sh`) y `estereo` (`scripts/start_estereo.sh`).
 
 ```bash
 camaras                                   # arranca solo las cámaras (30 FPS)
@@ -57,6 +57,11 @@ python3 ~/vision_estereo/herramientas/medir_objeto_cercano.py    # o medir_centr
 - YOLO publica en `/yolo/left/image_annotated` (unos 5 FPS en CPU).
 - Para ver las imágenes por SSH: conectarse con `ssh -X` y correr `ros2 run rqt_image_view rqt_image_view`.
   Para la cámara conviene elegir el tópico `/compressed`, que pesa menos.
+
+## Historial
+
+La versión original (`calibracion_estereo/`, con `estereo_ssh.launch.py`) se archivó y quedó en git.
+Para recuperarla: `git checkout a3af035 -- calibracion_estereo`
 
 ## Convenciones
 
