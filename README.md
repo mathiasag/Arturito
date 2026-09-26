@@ -61,6 +61,20 @@ python3 ~/vision_estereo/herramientas/medir_objeto_cercano.py    # o medir_centr
 - YOLO publica en `/yolo/left/image_annotated` (unos 5 FPS en CPU).
 - Alternativa más lenta, sin navegador: conectarse con `ssh -X` y correr `ros2 run rqt_image_view rqt_image_view`.
 
+## Visión v2 (en desarrollo)
+
+Cámaras con el sensor completo (más campo de visión) y foco fijo, calibración propia:
+
+```bash
+~/vision_estereo/scripts/start_cameras_full.sh                         # 2304x1296, foco fijo, 30 FPS
+python3 ~/vision_estereo/herramientas/ajustar_foco.py                  # re-medir el foco (tablero a 55 cm)
+python3 ~/vision_estereo/herramientas/calibrar_estereo.py capturar     # captura guiada (vista: /calibracion/vista)
+python3 ~/vision_estereo/herramientas/calibrar_estereo.py calcular     # escribe config/calibracion_2304x1296/
+```
+
+La calibración vale mientras las cámaras no se muevan entre sí: al montarlas en el robot hay que recalibrar.
+Las capturas quedan en `datos/calibracion/` (fuera de git).
+
 ## Historial
 
 La versión original (`calibracion_estereo/`, con `estereo_ssh.launch.py`) se archivó y quedó en git.
