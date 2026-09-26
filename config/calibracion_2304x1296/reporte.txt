@@ -1,7 +1,7 @@
-Calibración estéreo 2026-09-26 06:14  (capturas: 20260926_060141)
+Calibración estéreo 2026-09-26 06:19  (capturas: 20260926_060141_intercambiado = sesión 060141 con left/right intercambiados)
 Tablero 9x6 esquinas, cuadrado 25.0 mm
-Pares usados: 29   descartados: 3 [('025', 0.7823652894847408), ('027', 0.7419714396861083), ('031', 0.6926047315851979)]
-RMS mono  izquierda: 0.300 px   derecha: 0.268 px
+Pares usados: 29   descartados: 3 [('025', 0.7823652793502972), ('027', 0.7419714352547169), ('031', 0.6926047441379899)]
+RMS mono  izquierda: 0.268 px   derecha: 0.300 px
 RMS estéreo: 0.324 px
 Error epipolar (diferencia vertical tras rectificar): medio 0.126 px, p95 0.332 px
 Baseline: 99.3 mm
