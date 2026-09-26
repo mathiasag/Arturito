@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Modelos (pesados, se guardan fuera de git)
+modelos/*.pt
+modelos/*.onnx
+
+# Datos y salidas de pruebas
+datos/
+
+# Artefactos de colcon, por si alguna vez se compila dentro del repo
+build/
+install/
+log/
