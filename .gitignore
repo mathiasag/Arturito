@@ -23,3 +23,10 @@ graphify-out/
 .agent-config/
 .env
 *.log
+
+# ROS 2 (colcon)
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+__pycache__/
+.pytest_cache/
