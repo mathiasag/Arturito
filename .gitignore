@@ -5,6 +5,7 @@ __pycache__/
 # Modelos (pesados, se guardan fuera de git)
 modelos/*.pt
 modelos/*.onnx
+modelos/*_ncnn_model/
 
 # Datos y salidas de pruebas
 datos/
