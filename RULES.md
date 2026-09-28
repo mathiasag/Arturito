@@ -37,7 +37,9 @@ materias: **Robótica I** evalúa el brazo; **Robótica II**, el robot móvil co
 - `firmware/base`: tracción diferencial, odometría, sensores, seguridad local; serial o micro-ROS. 19 pruebas OK.
   **Sin placa.**
 - Capa micro-ROS: compila en las dos placas; cada sesión arranca **desarmada** (`armar` por `/<parte>/comando`).
-  Brazo probado con el agente en la placa sola (28/09, 921600 baudios, 20 Hz); base sin probar.
+  Las dos placas probadas con el agente, solas y a la vez (28/09): tasas nominales, armado y reconexión.
+  S3: flashear con reset por watchdog (ya en `platformio.ini`); abrir el puerto con DTR/RTS bajos la deja en
+  modo descarga. Usar `/dev/serial/by-id/` porque el puerto pasa de ACM0 a ACM1.
 - `brazo_ik`: 5 pruebas OK y probado en la notebook.
 - Revisados por el revisor (brazo, base, micro-ROS) y hallazgos aplicados. Visión, estéreo y misión: sin empezar.
 
