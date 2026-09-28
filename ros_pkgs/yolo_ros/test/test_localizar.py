@@ -5,9 +5,11 @@ import pytest
 
 from yolo_ros.localizar import posicion
 
-F = 680.0  # px, parecido a la calibración real
-T = 0.0993  # m
-CX, CY = 320.0, 240.0
+# Calibración que usa el launch (config/calibracion/*_corregida.yaml, 640x480): f*t = -P_der[3]
+F = 1076.537901  # px
+T = 106.854141 / F  # m (99,3 mm)
+CX, CY = 413.072323, 231.098270
+MIN_D = 112.0  # ventana de disparidad para 0,40-0,95 m con esta calibración
 
 
 def escena(z_fondo=1.0):
@@ -25,8 +27,8 @@ def test_objeto_delante_del_fondo():
     poner_objeto(disp, 400, 200, 60, 0.5)
     x, y, z, n = posicion(disp, (400, 200, 60, 60), F, T, CX, CY)
     assert z == pytest.approx(0.5, abs=1e-6)
-    assert x == pytest.approx((400 - CX) * 0.5 / F, abs=1e-6)
-    assert y == pytest.approx((200 - CY) * 0.5 / F, abs=1e-6)
+    assert x == pytest.approx((400 - CX) * 0.5 / F, abs=1e-3)
+    assert y == pytest.approx((200 - CY) * 0.5 / F, abs=1e-3)
     assert n >= 15
 
 
@@ -50,6 +52,46 @@ def test_pocos_pixeles_sueltos_mas_cerca_se_ignoran():
 def test_sin_disparidad_valida():
     disp = np.full((480, 640), np.nan, dtype=np.float32)
     assert posicion(disp, (320, 240, 60, 60), F, T, CX, CY) is None
+
+
+def test_marca_sin_dato_de_stereo_image_proc_no_es_una_distancia():
+    # stereo_image_proc marca "sin dato" con min_disparity - 1: con 111 px daría z = 0,96 m,
+    # dentro de z_max. Toda disparidad menor que min_disparity es inválida (revisión técnica)
+    disp = np.full((480, 640), MIN_D - 1, dtype=np.float32)
+    assert posicion(disp, (320, 240, 60, 60), F, T, CX, CY, min_disparidad=MIN_D) is None
+
+
+def test_limon_rodeado_de_sin_dato():
+    disp = np.full((480, 640), MIN_D - 1, dtype=np.float32)
+    poner_objeto(disp, 320, 240, 20, 0.5)  # 400 píxeles válidos entre píxeles sin dato
+    _, _, z, _ = posicion(disp, (320, 240, 60, 60), F, T, CX, CY, min_disparidad=MIN_D)
+    assert z == pytest.approx(0.5, abs=1e-6)
+
+
+def test_disparidad_igual_al_minimo_es_valida():
+    disp = np.full((480, 640), MIN_D, dtype=np.float32)
+    _, _, z, _ = posicion(disp, (320, 240, 60, 60), F, T, CX, CY, min_disparidad=MIN_D)
+    assert z == pytest.approx(F * T / MIN_D, abs=1e-6)
+
+
+def test_cadena_de_saltos_chicos_no_une_limon_y_fondo():
+    # Profundidad que crece de a poco (sin saltos de 5 cm) de 0,50 a 0,90 m: sin límite de
+    # extensión, la mediana caería en ~0,70 m. Se toma solo el frente (8 cm)
+    disp = escena(1.0)
+    zs = np.linspace(0.50, 0.90, 30)  # filas 225-254: la zona central de la caja
+    for k, zk in enumerate(zs):
+        disp[225 + k, 290:350] = F * T / zk
+    _, _, z, _ = posicion(disp, (320, 240, 60, 60), F, T, CX, CY)
+    assert 0.50 <= z <= 0.58
+
+
+def test_punto_sale_de_los_pixeles_del_grupo_no_del_centro_de_la_caja():
+    # El centro de la caja no tiene dato; el limón está a un costado de la zona central
+    disp = np.full((480, 640), np.nan, dtype=np.float32)
+    disp[225:255, 305:315] = F * T / 0.8
+    x, _, z, _ = posicion(disp, (320, 240, 60, 60), F, T, CX, CY)
+    assert z == pytest.approx(0.8, abs=1e-6)
+    assert x == pytest.approx((309.5 - CX) * 0.8 / F, abs=1e-3)
 
 
 def test_fuera_de_rango():

@@ -5,12 +5,15 @@ Entra: /yolo/detecciones (sobre /left/image_rect), /disparity y /left/camera_inf
 Sale: /limon/posicion (geometry_msgs/PointStamped, metros, marco óptico de la cámara izquierda
 rectificada: x a la derecha, y hacia abajo, z hacia adelante), el de mayor confianza entre los
 que se pudieron localizar. El punto es la superficie del limón que ve la cámara, no su centro.
+Ojo: es el marco RECTIFICADO, no el óptico físico de la cámara (difieren en la rotación R de
+camera_info). Tenerlo en cuenta al armar la TF hacia el brazo.
 """
 
 from geometry_msgs.msg import PointStamped
-from message_filters import ApproximateTimeSynchronizer, Subscriber
+from message_filters import Subscriber, TimeSynchronizer
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import CameraInfo
 from stereo_msgs.msg import DisparityImage
@@ -33,10 +36,13 @@ class LocalizadorNode(Node):
 
         self.info = None
         self.create_subscription(CameraInfo, '/left/camera_info', self.al_recibir_info, 10)
-        sync = ApproximateTimeSynchronizer(
+        # Detecciones y disparidad salen de la misma imagen izquierda: mismo stamp. Emparejar
+        # solo stamps iguales (con tolerancia se podía mezclar una caja con la disparidad de
+        # otra imagen)
+        sync = TimeSynchronizer(
             [Subscriber(self, Detection2DArray, '/yolo/detecciones'),
              Subscriber(self, DisparityImage, '/disparity')],
-            queue_size=10, slop=0.05)
+            queue_size=20)
         sync.registerCallback(self.al_recibir)
         self.pub = self.create_publisher(PointStamped, '/limon/posicion', 10)
         self.get_logger().info('Esperando /yolo/detecciones, /disparity y /left/camera_info')
@@ -62,7 +68,8 @@ class LocalizadorNode(Node):
                 continue
             caja = (d.bbox.center.position.x, d.bbox.center.position.y,
                     d.bbox.size_x, d.bbox.size_y)
-            p = posicion(disp, caja, disp_msg.f, disp_msg.t, cx, cy, self.z_min, self.z_max)
+            p = posicion(disp, caja, disp_msg.f, disp_msg.t, cx, cy, self.z_min, self.z_max,
+                         disp_msg.min_disparity)
             if p is not None and (mejor is None or hip.score > mejor[0]):
                 mejor = (hip.score, hip.class_id, p)
         if mejor is None:
@@ -83,8 +90,8 @@ def main(args=None):
     node = LocalizadorNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # Ctrl+C o señal de apagado: salir sin traza
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

@@ -11,6 +11,7 @@ import time
 
 from cv_bridge import CvBridge
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import QoSHistoryPolicy, QoSProfile, QoSReliabilityPolicy
 from sensor_msgs.msg import Image
@@ -58,6 +59,8 @@ class DetectorNode(Node):
         except Exception as error:  # noqa: B902 (una imagen mala no debe tirar el nodo)
             self.get_logger().error(f'Error procesando la imagen: {error}')
             return
+        if not rclpy.ok():  # llegó el apagado durante la inferencia (~100 ms): no publicar
+            return
 
         salida = Detection2DArray()
         salida.header = msg.header
@@ -96,8 +99,8 @@ def main(args=None):
     node = DetectorNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # Ctrl+C o señal de apagado: salir sin traza
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

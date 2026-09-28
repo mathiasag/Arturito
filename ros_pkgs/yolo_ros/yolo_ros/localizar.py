@@ -4,24 +4,29 @@ Posición 3D de un objeto a partir de su caja y de la disparidad estéreo.
 Sin ROS, para poder probarlo solo. Mismo criterio que herramientas/medir_objeto_cercano.py: se
 ordenan las profundidades y se corta en el primer salto grande, que separa el objeto del fondo.
 Acá se mira solo el centro de la caja de YOLO y se toma el primer grupo con suficientes puntos
-(así se descartan unos pocos píxeles sueltos más cerca, que suelen ser ruido).
+(así se descartan unos pocos píxeles sueltos más cerca, que suelen ser ruido). Del grupo se usa
+solo el frente (EXTENSION_M): una cadena de saltos chicos no lo une con el fondo. El punto sale
+de los píxeles del grupo, no del centro de la caja (revisión técnica del 28/09).
 """
 
 import numpy as np
 
 FRACCION_CENTRAL = 0.5  # lado de la zona central de la caja que se usa, relativo a la caja
 SALTO_M = 0.05  # salto de profundidad que separa el limón del fondo (hojas, ramas)
+EXTENSION_M = 0.08  # profundidad máxima del grupo: un limón mide ~6 cm
 MIN_PUNTOS = 15  # puntos mínimos para aceptar un grupo
 
 
-def posicion(disp, caja, f, t, cx, cy, z_min=0.15, z_max=2.0):
+def posicion(disp, caja, f, t, cx, cy, z_min=0.15, z_max=2.0, min_disparidad=0.0):
     """
-    Devuelve (x, y, z, puntos) en metros, en el marco óptico de la cámara, o None.
+    Devuelve (x, y, z, puntos) en metros, en el marco óptico rectificado de la cámara, o None.
 
-    disp: disparidad en píxeles (matriz alto x ancho), NaN o <= 0 donde no hay dato.
+    disp: disparidad en píxeles (matriz alto x ancho).
     caja: (u, v, ancho, alto) en píxeles, con (u, v) el centro, en la imagen rectificada.
     f, t: focal [px] y baseline [m] del par rectificado (los de stereo_msgs/DisparityImage).
     cx, cy: centro óptico [px] de la cámara izquierda rectificada (matriz P de camera_info).
+    min_disparidad: la del mensaje. stereo_image_proc marca "sin dato" con min_disparity - 1:
+    toda disparidad menor que esta es inválida (stereo_msgs/DisparityImage).
     Marco óptico: x a la derecha, y hacia abajo, z hacia adelante.
     """
     u, v, ancho, alto = caja
@@ -33,16 +38,27 @@ def posicion(disp, caja, f, t, cx, cy, z_min=0.15, z_max=2.0):
     if u0 >= u1 or v0 >= v1:
         return None
 
-    d = disp[v0:v1, u0:u1].astype(np.float64).ravel()
-    d = d[np.isfinite(d) & (d > 0.0)]
+    vv, uu = np.mgrid[v0:v1, u0:u1]
+    d = disp[v0:v1, u0:u1].astype(np.float64)
+    validos = np.isfinite(d) & (d > 0.0) & (d >= min_disparidad)
+    d, uu, vv = d[validos], uu[validos], vv[validos]
     z = f * t / d
-    z = np.sort(z[(z > z_min) & (z < z_max)])
+    en_rango = (z > z_min) & (z < z_max)
+    z, uu, vv = z[en_rango], uu[en_rango], vv[en_rango]
     if z.size < MIN_PUNTOS:
         return None
 
+    orden = np.argsort(z, kind='stable')
+    z, uu, vv = z[orden], uu[orden], vv[orden]
     cortes = np.where(np.diff(z) > SALTO_M)[0] + 1
-    for grupo in np.split(z, cortes):
-        if grupo.size >= MIN_PUNTOS:
-            zm = float(np.median(grupo))
-            return ((u - cx) * zm / f, (v - cy) * zm / f, zm, int(grupo.size))
+    for ini, fin in zip(np.r_[0, cortes], np.r_[cortes, z.size]):
+        if fin - ini < MIN_PUNTOS:
+            continue
+        n_frente = int(np.searchsorted(z[ini:fin], z[ini] + EXTENSION_M, 'right'))
+        zg, ug, vg = z[ini:ini + n_frente], uu[ini:ini + n_frente], vv[ini:ini + n_frente]
+        if zg.size < MIN_PUNTOS:
+            continue
+        x = float(np.median((ug - cx) * zg / f))
+        y = float(np.median((vg - cy) * zg / f))
+        return (x, y, float(np.median(zg)), int(zg.size))
     return None

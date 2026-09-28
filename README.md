@@ -6,10 +6,10 @@ Visión estéreo con dos cámaras (ROS 2 Jazzy, Raspberry Pi) + detección con Y
 
 | Carpeta | Contenido |
 |---|---|
-| `launch/` | `estereo.launch.py`: sistema estéreo completo (cámaras, rectificación, disparidad, nube `/points2`)<br>`limon.launch.py`: igual pero sin la nube y con disparidad BM en 72-168 px (~0,40-0,94 m), para localizar limones |
+| `launch/` | `estereo.launch.py`: sistema estéreo completo (cámaras, rectificación, disparidad, nube `/points2`)<br>`limon.launch.py`: igual pero sin la nube y con disparidad BM cuya ventana se calcula desde la calibración para el rango `z_min`-`z_max` (con la v1: 112-271 px = 0,394-0,954 m), para localizar limones |
 | `config/calibracion/` | Calibraciones `left_corregida.yaml` y `right_corregida.yaml` |
 | `herramientas/` | `disparity_to_cloud.py` (lo usa el launch) y medidores de distancia `medir_*.py` |
-| `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480<br>`start_yolo_web.sh`: cámaras + YOLO + visor web en el puerto 8080 (alias `yolo`)<br>`start_yolo.sh`: solo el nodo YOLO, sin cámaras ni visor<br>`start_estereo.sh`: arranca `launch/estereo.launch.py`<br>`start_limon.sh`: `launch/limon.launch.py` + `detector_node` (NCNN, sobre `/left/image_rect`) + `localizador_node` → `/limon/posicion` (~9 FPS de detección, ~3 Hz de posición) |
+| `scripts/` | `start_cameras.sh`: arranca las cámaras `left` (cam 1) y `right` (cam 0) a 640x480<br>`start_yolo_web.sh`: cámaras + YOLO + visor web en el puerto 8080 (alias `yolo`)<br>`start_yolo.sh`: solo el nodo YOLO, sin cámaras ni visor<br>`start_estereo.sh`: arranca `launch/estereo.launch.py`<br>`start_limon.sh`: `launch/limon.launch.py` + `detector_node` (NCNN, sobre `/left/image_rect`) + `localizador_node` → `/limon/posicion` (~7-9 FPS de detección, ~2-4 Hz de posición). Rango de trabajo `Z_MIN`/`Z_MAX` (0,40-0,95 m) |
 | `ros_pkgs/yolo_ros/` | Paquete ROS 2: `yolo_node` (solo imagen anotada), `detector_node` (publica `/yolo/detecciones`, modelo por parámetro) y `localizador_node` (detección + disparidad → `/limon/posicion`, `PointStamped` en metros). Se compila desde `~/yolo_ws` |
 | `modelos/` | `yolo26n.pt` (fuera de git) |
 | `datos/pruebas/` | Imágenes y salidas de prueba (fuera de git) |
