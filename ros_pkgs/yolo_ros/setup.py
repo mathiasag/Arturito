@@ -25,6 +25,8 @@ setup(
     entry_points={
         'console_scripts': [
        	    'yolo_node = yolo_ros.yolo_node:main',
+            'detector_node = yolo_ros.detector_node:main',
+            'localizador_node = yolo_ros.localizador_node:main',
         ],
     },
 )
