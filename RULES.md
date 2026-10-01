@@ -53,21 +53,26 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   (10 en `estereo` y `limon`, para dejar CPU). `start_cameras_full.sh` quedó como alias de `start_cameras.sh`.
 - La calibración vale solo para el mismo índice, modo de sensor, resolución y foco con que se capturó, y mientras
   las cámaras no se muevan entre sí.
-- v2 (`config/calibracion_2304x1296/`, RMS 0,32 px, baseline 99,3 mm, f ≈ 680 px): la que está en uso, pero es de
-  un montaje de cartón. Hay que recalibrar con el soporte rígido (`calcular --salida config/calibracion_<nombre>` y
-  apuntar `calibracion:` de `camaras.yaml`).
+- **En uso: `config/calibracion_soporte/`** (soporte rígido, 01/10; capturas `datos/calibracion/20261001_203622`):
+  31 pares, RMS estéreo 0,33 px, epipolar medio 0,14 px (p95 0,38), baseline 89,7 mm, f rectificada 657,4 px.
+  Ventana de `limon` 62-157 px (0,38-0,95 m). Para recalibrar: `calcular --salida config/calibracion_<nombre>` y
+  apuntar `calibracion:` de `camaras.yaml`.
+- v2 (`config/calibracion_2304x1296/`, baseline 99,3 mm, f ≈ 680 px): del montaje de cartón, historial.
 - v1 (`config/calibracion/*_corregida.yaml`, f ≈ 1076,5 px): de la configuración vieja (left = cámara 1, modo por
   defecto, autofoco). Ya no la usa nada; queda como historial.
 - Herramientas: `ajustar_foco.py` (foco por cámara, tablero a la distancia de trabajo), `calibrar_estereo.py
   capturar|calcular` (tablero 9×6 esquinas, cuadrado de 25 mm), `medir_profundidad_tablero.py` (control de escala
   y planitud tras calibrar).
 - `limon.launch.py` calcula la ventana de disparidad de BM desde la calibración de `camaras.yaml` (rango
-  `z_min`-`z_max`; con la v2, 71-182 px = 0,37-0,95 m) y la loguea al arrancar.
+  `z_min`-`z_max`) y la loguea al arrancar.
 
 ## 6. Estado (2026-10-01)
 - Cinta CSI reemplazada: **las dos cámaras transmiten a 30 FPS**.
 - Configuración de cámaras unificada en `config/camaras.yaml` y probada en la Pi (cámaras a 30 FPS, `limon.launch.py`
   con rectificación y disparidad a 10 Hz). Al cortar `limon.launch.py` con SIGINT, `rectify_node` y
   `disparity_node` hacen segfault (apport); no afecta el funcionamiento.
-- Próximo: re-medir el foco con el soporte rígido, recalibrar y medir `/limon/posicion` contra cinta.
+- Recalibrado con el soporte rígido (01/10, §5). Durante la captura hubo 3 avisos sueltos de desalineación
+  (±3-5 px, signo alternado): tablero en movimiento con cámaras sin sincronizar, no un golpe al soporte.
+- Próximo: validar la escala (`medir_profundidad_tablero.py`, baseline con regla ≈ 90 mm) y medir
+  `/limon/posicion` contra cinta.
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.

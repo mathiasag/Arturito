@@ -20,6 +20,7 @@ modo_sensor: "2304:1296"  # sensor completo: más campo de visión que el modo p
 fps: 30                   # fijo en las dos: si no, con poca luz la exposición automática los despareja
 
 # Carpeta con left.yaml y right.yaml (formato camera_info), relativa al repo.
-# calibracion_2304x1296 es la v2, hecha con un montaje de cartón: recalibrar con el soporte rígido
-# (herramientas/calibrar_estereo.py) y apuntar acá la carpeta nueva.
-calibracion: config/calibracion_2304x1296
+# calibracion_soporte: soporte rígido, 01/10 (RMS 0,33 px, epipolar 0,14 px, baseline 89,7 mm).
+# Si el soporte se mueve o se cambia el foco, recalibrar (herramientas/calibrar_estereo.py) y apuntar
+# acá la carpeta nueva. calibracion_2304x1296 (v2, montaje de cartón) queda como historial.
+calibracion: config/calibracion_soporte
