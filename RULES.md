@@ -65,14 +65,15 @@ materias: **Robótica I** evalúa el brazo; **Robótica II**, el robot móvil co
 - `brazo_ik`: 6 pruebas OK. `/brazo/objetivo` es el punto de agarre (TCP); con la herramienta horizontal, la muñeca
   está `largo_herramienta` más adentro en horizontal (parámetro; 0 por defecto, MEDIR en el real).
 - Pi 5 (`r2d2@100.116.96.71`, Tailscale `r2d2-desktop`): Jazzy, agente micro-ROS en `~/microros_ws`, copia del repo
-  en `~/recolector_de_frutas` (por rsync, sin `.git`), esptool en `~/esptool_env`. Las dos placas conectadas a la
+  en `~/recolector_de_frutas` (por rsync, sin `.git`), esptool en `~/venvs/esptool`. Binarios para flashear en
+  `~/firmware/<base|brazo|hola>`, scripts en `~/scripts` y logs en `~/logs` (ordenado el 01/10). Las dos placas conectadas a la
   Pi con sus agentes: todas las tasas nominales. Brazo a 115200 (a 921600 el CH340 pierde datos en la Pi).
   **Todo lo del 28/09 fue con las placas solas: sin motores, drivers, encoders, IMU, GPS, HC-SR04, bumpers ni
   seta.** Las tasas son de mensajes sin datos reales (distancias NaN, IMU y GPS no publican). Los drivers y
   sensores siguen sin probar en este proyecto.
   Agentes: `micro_ros_agent serial --dev /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0` (brazo) y
   `.../usb-Espressif_USB_JTAG_serial_debug_unit_*-if00` (base). Si la S3 no abre sesión, está en modo descarga:
-  `~/esptool_env/bin/esptool.py --port <S3> --before no_reset --after watchdog_reset read_mac`.
+  `~/venvs/esptool/bin/esptool --port <S3> --before no_reset --after watchdog-reset read-mac`.
   La base se había cortado 2 veces (ping de 20 ms, cortes falsos por latencia): ping a 100 ms y contadores
   `enlace: pings_fallidos cortes` en `/<parte>/estado`; bajo carga fuerte, 0 cortes. Pendiente con ruedas: medir
   la parada real por el watchdog de 300 ms (revisión técnica: a 1 m/s, ~30 cm antes de empezar a frenar).
@@ -88,7 +89,7 @@ materias: **Robótica I** evalúa el brazo; **Robótica II**, el robot móvil co
   transmitir (`Failed to write reg`, `stream on failed`, `Camera frontend has timed out`). Aislada intercambiando
   cintas: las 2 cámaras y los 2 puertos andan. **Hoy funciona una sola cámara**: falta una cinta nueva (Pi 5, 22 a
   15 pines). Detección: `journalctl -k -b | grep "found subdevice"` (solo al arrancar: cambiar cintas con la Pi apagada).
-  Transmisión: `start_cameras_full.sh`; `~/probar_camaras.sh` en la Pi prueba las dos cosas (la parte de transmitir sin
+  Transmisión: `start_cameras_full.sh`; `~/scripts/probar_camaras.sh` en la Pi prueba las dos cosas (la parte de transmitir sin
   probar). Vista de las dos en crudo: `/tmp/vista/index.html` servido en el puerto 8081 + `web_video_server` en el 8080
   (`/tmp` se borra al reiniciar). `limon.launch.py` no usa el modo de sensor, el foco ni los índices de
   `start_cameras_full.sh` (izquierda = 1 contra 0): igualarlos antes de recalibrar.
