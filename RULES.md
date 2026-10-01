@@ -44,26 +44,30 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   este archivo. Al volver, revisar `git log` antes de seguir.
 
 ## 5. Cámaras y calibración
+- **Configuración única: `config/camaras.yaml`** (desde el 01/10). La leen `launch/camaras_comun.py` (y por él
+  `camaras.launch.py`, `estereo.launch.py`, `limon.launch.py`, `start_cameras.sh`) y las herramientas de calibración.
+  No poner índices, foco ni modo de sensor a mano en otro lado.
 - **Orden físico** (verificado el 26/09 y de nuevo el 01/10 con la paralaje de un objeto cercano):
   **cámara 0 de libcamera = izquierda**, cámara 1 = derecha (mirando hacia donde apuntan).
-  - `start_cameras_full.sh`: correcto (0 = left), sensor completo 2304:1296, foco fijo (left 2,90 / right 2,15
-    dioptrías), 30 FPS fijos.
-  - `start_cameras.sh`, `estereo.launch.py`, `limon.launch.py`: **al revés** (left = 1) y sin modo de sensor ni foco
-    fijo. Valen solo con la calibración v1, que se hizo con ese mismo orden. Igualarlos antes de usar una
-    calibración nueva.
+- Sensor completo 2304:1296 a 640x480, foco fijo (left 2,90 / right 2,15 dioptrías), 30 FPS
+  (10 en `estereo` y `limon`, para dejar CPU). `start_cameras_full.sh` quedó como alias de `start_cameras.sh`.
 - La calibración vale solo para el mismo índice, modo de sensor, resolución y foco con que se capturó, y mientras
   las cámaras no se muevan entre sí.
-- v1 (`config/calibracion/*_corregida.yaml`, f ≈ 1076,5 px): la que usan los launch hoy.
-- v2 (`config/calibracion_2304x1296/`, RMS 0,32 px, baseline 99,3 mm, f ≈ 680 px): de un montaje de cartón. Hay que
-  recalibrar con el soporte rígido.
+- v2 (`config/calibracion_2304x1296/`, RMS 0,32 px, baseline 99,3 mm, f ≈ 680 px): la que está en uso, pero es de
+  un montaje de cartón. Hay que recalibrar con el soporte rígido (`calcular --salida config/calibracion_<nombre>` y
+  apuntar `calibracion:` de `camaras.yaml`).
+- v1 (`config/calibracion/*_corregida.yaml`, f ≈ 1076,5 px): de la configuración vieja (left = cámara 1, modo por
+  defecto, autofoco). Ya no la usa nada; queda como historial.
 - Herramientas: `ajustar_foco.py` (foco por cámara, tablero a la distancia de trabajo), `calibrar_estereo.py
   capturar|calcular` (tablero 9×6 esquinas, cuadrado de 25 mm), `medir_profundidad_tablero.py` (control de escala
   y planitud tras calibrar).
-- `limon.launch.py` calcula la ventana de disparidad de BM desde la calibración (`CARPETA_CALIBRACION`, rango
-  `z_min`-`z_max`). Al cambiar de calibración, revisar que lea los nombres de archivo correctos.
+- `limon.launch.py` calcula la ventana de disparidad de BM desde la calibración de `camaras.yaml` (rango
+  `z_min`-`z_max`; con la v2, 71-182 px = 0,37-0,95 m) y la loguea al arrancar.
 
 ## 6. Estado (2026-10-01)
-- Cinta CSI reemplazada: **las dos cámaras transmiten a 30 FPS** con `start_cameras_full.sh`.
-- Próximo: unificar la configuración de cámaras (índices, modo, foco, FPS) entre scripts y launch, recalibrar con el
-  soporte rígido, apuntar `limon.launch.py` a la nueva calibración y medir `/limon/posicion` contra cinta.
+- Cinta CSI reemplazada: **las dos cámaras transmiten a 30 FPS**.
+- Configuración de cámaras unificada en `config/camaras.yaml` y probada en la Pi (cámaras a 30 FPS, `limon.launch.py`
+  con rectificación y disparidad a 10 Hz). Al cortar `limon.launch.py` con SIGINT, `rectify_node` y
+  `disparity_node` hacen segfault (apport); no afecta el funcionamiento.
+- Próximo: re-medir el foco con el soporte rígido, recalibrar y medir `/limon/posicion` contra cinta.
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.

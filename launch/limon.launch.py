@@ -1,22 +1,23 @@
 """Estéreo para localizar limones: cámaras, rectificación y disparidad, sin la nube /points2.
 
-Copia de estereo.launch.py (que queda como estaba) con dos cambios, medidos en la Pi el 28/09
-junto con detector_node y localizador_node:
+Copia de estereo.launch.py con dos cambios, medidos en la Pi el 28/09 junto con detector_node y
+localizador_node:
 
 - Sin disparity_to_cloud.py: arma /points2 píxel por píxel en Python y ocupa casi un núcleo;
   localizador_node usa /disparity directamente.
 - Disparidad con BM (algoritmo:=1 para SGBM, ~3 veces más lento) y ventana de disparidad
   calculada desde la calibración para el rango de trabajo en metros (z_min, z_max; por defecto
-  0,40-0,95 m): d = f * baseline / z, con f * baseline = -Tx de la P derecha. Con la calibración
-  v1 (f = 1076,5 px) da 112-271 px. La ventana de estereo.launch.py (0-127) no mide nada más cerca
-  de ~0,84 m. Calcularla a mano con la focal equivocada (680, la de la v2) dejó la ventana en
-  0,64-1,48 m: por eso ahora sale de la calibración (revisión técnica del 28/09).
+  0,40-0,95 m): d = f * baseline / z, con f * baseline = -Tx de la P derecha. Con la v1
+  (f = 1076,5 px) daba 112-271 px; con la v2 (f = 679,6 px), 71-169 px. Calcularla a mano con la
+  focal equivocada dejó la ventana en 0,64-1,48 m: por eso sale de la calibración (revisión de
+  revisor del 28/09).
 
-Usa la misma calibración que estereo.launch.py (config/calibracion/, v1). Al recalibrar con el
-soporte rígido, apuntar CARPETA_CALIBRACION a la calibración nueva: la ventana se recalcula sola.
+Cámaras y calibración salen de config/camaras.yaml (launch/camaras_comun.py): al recalibrar, se
+cambia la carpeta ahí y la ventana se recalcula sola. Cámaras a 10 FPS para dejar CPU al detector.
 """
 
 import math
+import sys
 from pathlib import Path
 
 import yaml
@@ -25,7 +26,10 @@ from launch.actions import DeclareLaunchArgument, LogInfo, OpaqueFunction, Timer
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-CARPETA_CALIBRACION = Path("config") / "calibracion"  # relativa al repo
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import camaras_comun  # noqa: E402
+
+FPS = 10
 
 
 def ventana_disparidad(calib_derecha, z_min, z_max):
@@ -41,13 +45,7 @@ def ventana_disparidad(calib_derecha, z_min, z_max):
 
 
 def generate_launch_description():
-    repo = Path(__file__).resolve().parent.parent
-    carpeta = repo / CARPETA_CALIBRACION
-
-    for lado in ("left", "right"):
-        calibracion = carpeta / f"{lado}_corregida.yaml"
-        if not calibracion.is_file():
-            raise FileNotFoundError(f"Falta la calibracion: {calibracion}")
+    cfg = camaras_comun.cargar()
 
     argumentos = [
         DeclareLaunchArgument("algoritmo", default_value="0",
@@ -61,11 +59,12 @@ def generate_launch_description():
     def nodo_disparidad(context):
         z_min = float(LaunchConfiguration("z_min").perform(context))
         z_max = float(LaunchConfiguration("z_max").perform(context))
-        minimo, rango, f_por_b = ventana_disparidad(carpeta / "right_corregida.yaml", z_min, z_max)
+        minimo, rango, f_por_b = ventana_disparidad(
+            camaras_comun.archivo_calibracion(cfg, "right"), z_min, z_max)
         z_cerca, z_lejos = f_por_b / (minimo + rango - 1), f_por_b / minimo
         return [
-            LogInfo(msg=f"Disparidad {minimo}-{minimo + rango - 1} px (f*b = {f_por_b:.2f}): "
-                        f"mide de {z_cerca:.3f} a {z_lejos:.3f} m"),
+            LogInfo(msg=f"Calibración {cfg['calibracion']}. Disparidad {minimo}-{minimo + rango - 1} px "
+                        f"(f*b = {f_por_b:.2f}): mide de {z_cerca:.3f} a {z_lejos:.3f} m"),
             Node(
                 package="stereo_image_proc",
                 executable="disparity_node",
@@ -81,39 +80,13 @@ def generate_launch_description():
             ),
         ]
 
-    def crear_nodos(lado, indice):
-        calibracion = carpeta / f"{lado}_corregida.yaml"
-        return [
-            Node(
-                package="camera_ros",
-                executable="camera_node",
-                name=lado,
-                output="screen",
-                parameters=[{
-                    "camera": indice,
-                    "width": 640,
-                    "height": 480,
-                    "camera_info_url": calibracion.as_uri(),
-                    "FrameDurationLimits": [100000, 100000],
-                }],
-            ),
-            Node(
-                package="image_proc",
-                executable="rectify_node",
-                name=f"rectify_{lado}",
-                output="screen",
-                remappings=[
-                    ("image", f"/{lado}/image_raw"),
-                    ("camera_info", f"/{lado}/camera_info"),
-                    ("image_rect", f"/{lado}/image_rect"),
-                ],
-            ),
-        ]
+    def crear_nodos(lado):
+        return [camaras_comun.nodo_camara(cfg, lado, fps=FPS), camaras_comun.nodo_rectificar(lado)]
 
     nodos = list(argumentos)
-    nodos.extend(crear_nodos("left", 1))
-    # Cámara derecha 3 s después, para evitar el conflicto de libcamera (como en estereo.launch.py)
-    nodos.append(TimerAction(period=3.0, actions=crear_nodos("right", 0)))
+    nodos.extend(crear_nodos("left"))
+    # Cámara derecha 3 s después, para evitar el conflicto de libcamera
+    nodos.append(TimerAction(period=3.0, actions=crear_nodos("right")))
     nodos.append(TimerAction(
         period=6.0,
         actions=[

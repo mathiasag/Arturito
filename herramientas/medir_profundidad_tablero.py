@@ -11,7 +11,7 @@ Con las cámaras corriendo (scripts/start_cameras_full.sh), cada vez que el tabl
   - dy: desalineación vertical entre cámaras (si crece, las cámaras se movieron).
 Publica /profundidad/vista para verlo en el navegador (web_video_server).
 
-Uso: python3 medir_profundidad_tablero.py [--calibracion config/calibracion_2304x1296]
+Uso: python3 medir_profundidad_tablero.py [--calibracion config/<carpeta>]  (por defecto, la de config/camaras.yaml)
 """
 
 import argparse
@@ -28,7 +28,7 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from calibrar_estereo import (CUADRADO_M, MAX_DESFASE_S, REPO, TABLERO,  # noqa: E402
+from calibrar_estereo import (CARPETA_SALIDA, CUADRADO_M, MAX_DESFASE_S, TABLERO,  # noqa: E402
                               detectar_rapido, mismo_orden, refinar, sin_tildes)
 
 FRAMES_QUIETO = 10        # ~1.5 s con el timer de 0.15 s
@@ -146,7 +146,8 @@ class MedidorTablero(Node):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--calibracion", default=str(REPO / "config" / "calibracion_2304x1296"))
+    parser.add_argument("--calibracion", default=str(CARPETA_SALIDA),
+                        help="por defecto, la de config/camaras.yaml")
     args = parser.parse_args()
     rclpy.init()
     nodo = MedidorTablero(Path(args.calibracion))

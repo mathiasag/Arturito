@@ -9,7 +9,9 @@ pose es nueva. Publica /calibracion/vista para seguir el progreso en el navegado
 
 Modo 2 - calcular: calibra cada cámara y el par estéreo, descarta las fotos con error alto,
 rectifica y escribe left.yaml / right.yaml (formato camera_info de ROS) + reporte.txt.
-    python3 calibrar_estereo.py calcular [--carpeta datos/calibracion/<sesion>]
+    python3 calibrar_estereo.py calcular [--carpeta datos/calibracion/<sesion>] [--salida config/<carpeta>]
+La salida por defecto es la carpeta `calibracion` de config/camaras.yaml; con --salida se escribe en otra
+y después hay que apuntar ahí config/camaras.yaml.
 """
 
 import argparse
@@ -21,12 +23,14 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import yaml
 
 TABLERO = (9, 6)          # esquinas interiores
 CUADRADO_M = 0.025        # medido: 10 cuadrados = 250 mm
 REPO = Path(__file__).resolve().parent.parent
 CARPETA_CAPTURAS = REPO / "datos" / "calibracion"
-CARPETA_SALIDA = REPO / "config" / "calibracion_2304x1296"
+CONFIG_CAMARAS = yaml.safe_load((REPO / "config" / "camaras.yaml").read_text())
+CARPETA_SALIDA = REPO / CONFIG_CAMARAS["calibracion"]
 
 # Captura
 MAX_DESFASE_S = 0.02      # diferencia máxima entre los timestamps de ambas cámaras
@@ -345,6 +349,10 @@ def calcular(args):
     reporte = "\n".join([
         f"Calibración estéreo {datetime.now():%Y-%m-%d %H:%M}  (capturas: {carpeta.name})",
         f"Tablero {TABLERO[0]}x{TABLERO[1]} esquinas, cuadrado {CUADRADO_M * 1000:.1f} mm",
+        "Cámaras (config/camaras.yaml al calcular): "
+        f"left = cam {CONFIG_CAMARAS['left']['indice']} foco {CONFIG_CAMARAS['left']['foco']}, "
+        f"right = cam {CONFIG_CAMARAS['right']['indice']} foco {CONFIG_CAMARAS['right']['foco']}, "
+        f"modo {CONFIG_CAMARAS['modo_sensor']}",
         f"Pares usados: {len(pares)}   descartados: {len(descartados)} {descartados}",
         f"RMS mono  izquierda: {c['rms_i']:.3f} px   derecha: {c['rms_d']:.3f} px",
         f"RMS estéreo: {c['rms']:.3f} px",
@@ -357,11 +365,12 @@ def calcular(args):
     ])
     print("\n" + reporte)
 
-    CARPETA_SALIDA.mkdir(parents=True, exist_ok=True)
-    (CARPETA_SALIDA / "left.yaml").write_text(yaml_camera_info("left", tamano, c["ki"], c["di"], r1, p1))
-    (CARPETA_SALIDA / "right.yaml").write_text(yaml_camera_info("right", tamano, c["kd"], c["dd"], r2, p2))
-    (CARPETA_SALIDA / "reporte.txt").write_text(reporte + "\n")
-    print(f"\nEscrito en {CARPETA_SALIDA}/ (left.yaml, right.yaml, reporte.txt)")
+    salida = Path(args.salida) if args.salida else CARPETA_SALIDA
+    salida.mkdir(parents=True, exist_ok=True)
+    (salida / "left.yaml").write_text(yaml_camera_info("left", tamano, c["ki"], c["di"], r1, p1))
+    (salida / "right.yaml").write_text(yaml_camera_info("right", tamano, c["kd"], c["dd"], r2, p2))
+    (salida / "reporte.txt").write_text(reporte + "\n")
+    print(f"\nEscrito en {salida}/ (left.yaml, right.yaml, reporte.txt)")
 
 
 def main():
@@ -373,6 +382,7 @@ def main():
                        help="agregar pares a la última sesión en lugar de crear una nueva")
     p_calc = sub.add_parser("calcular")
     p_calc.add_argument("--carpeta")
+    p_calc.add_argument("--salida", help="carpeta de salida (por defecto, la de config/camaras.yaml)")
     args = parser.parse_args()
     capturar(args) if args.modo == "capturar" else calcular(args)
 

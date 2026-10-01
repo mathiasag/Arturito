@@ -1,0 +1,25 @@
+# Configuración única de las dos cámaras: la leen launch/camaras_comun.py (todos los launch y
+# scripts/start_cameras.sh) y las herramientas de calibración.
+# Una calibración vale solo con el índice, el modo de sensor, la resolución y el foco con que se
+# capturó: si se cambia algo de acá, recalibrar.
+
+# Índices de libcamera: la cámara 0 está físicamente a la izquierda (mirando hacia donde apuntan).
+# Verificado el 26/09 (con 1 = left la disparidad salía negativa) y el 01/10 por la paralaje de un
+# objeto cercano. Foco: LensPosition en dioptrías nominales (1 / distancia en m), medido por cámara
+# con herramientas/ajustar_foco.py (tablero a 55 cm, 26/09); cada foco sigue a su cámara física.
+left:
+  indice: 0
+  foco: 2.90
+right:
+  indice: 1
+  foco: 2.15
+
+ancho: 640
+alto: 480
+modo_sensor: "2304:1296"  # sensor completo: más campo de visión que el modo por defecto
+fps: 30                   # fijo en las dos: si no, con poca luz la exposición automática los despareja
+
+# Carpeta con left.yaml y right.yaml (formato camera_info), relativa al repo.
+# calibracion_2304x1296 es la v2, hecha con un montaje de cartón: recalibrar con el soporte rígido
+# (herramientas/calibrar_estereo.py) y apuntar acá la carpeta nueva.
+calibracion: config/calibracion_2304x1296
