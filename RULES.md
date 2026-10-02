@@ -5,7 +5,7 @@
 ## 1. Proyecto
 Visión estéreo del robot recolector de limones "Arturito R2D2" (repo hermano: `~/Documentos/recolector_de_frutas`,
 que tiene el contexto general del robot en su `RULES.md`). Este repo: dos cámaras Raspberry Pi Camera Module 3
-NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM → YOLO (NCNN) → `/limon/posicion`
+NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM → YOLO (NCNN) → `/limon/posicion`
 (`PointStamped`, metros, marco óptico RECTIFICADO de la cámara izquierda). Estructura y uso de cada script: `README.md`.
 
 ## 2. Dónde corre cada cosa
@@ -68,7 +68,7 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   zona ciega de BM sombreada, mira en el eje y ensayo de `/limon/posicion` contra cinta, en `/limon/guia`).
 - Zona ciega: la disparidad empieza en u ≈ min_disparity + rango + 7 (con la calibración actual, ~163 px de 640):
   un limón en el cuarto izquierdo de la imagen izquierda se detecta pero no se localiza.
-- `limon.launch.py` calcula la ventana de disparidad de BM desde la calibración de `camaras.yaml` (rango
+- `limon.launch.py` calcula la ventana de disparidad (SGBM por defecto; BM con `ALGORITMO=0`) desde la calibración de `camaras.yaml` (rango
   `z_min`-`z_max`) y la loguea al arrancar.
 
 ## 6. Estado (2026-10-01)
@@ -94,6 +94,7 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   712,5 / 914,6 mm (error +4 a +15 mm, dispersión 3,9 mm contra 8,3 de BM), ruido ±0,3-0,9 mm (uno ±3,8) y
   ~1000 puntos por limón (BM ~500). Disparidad a ~2,5 Hz (BM ~10). Queda un desfase de ~+1 cm que puede ser
   el origen de la cinta (frente de la lente contra centro óptico) más ~+1 % de escala.
-- Próximo: decidir si SGBM pasa a ser el valor por defecto de `start_limon.sh` y repetir con limones a los
+- SGBM es el valor por defecto de `start_limon.sh` y `limon.launch.py` desde el 01/10.
+- Próximo: repetir el ensayo con limones a los
   costados del eje (no solo centrados).
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.

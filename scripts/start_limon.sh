@@ -4,10 +4,11 @@
 # Arranca sus propias cámaras: cortar `camaras` antes.
 #   ./start_limon.sh                                                  # COCO en NCNN, cualquier clase
 #   MODELO=~/vision_estereo/modelos/limon_yolo26n_ncnn_model CLASE=limon ./start_limon.sh
-#   ALGORITMO=1 ./start_limon.sh                                      # disparidad con SGBM
+#   ALGORITMO=0 ./start_limon.sh                                      # disparidad con BM (más rápido)
 MODELO=${MODELO:-$HOME/vision_estereo/modelos/yolo26n_ncnn_model}
 CLASE=${CLASE:-}
-ALGORITMO=${ALGORITMO:-0}
+# SGBM por defecto (01/10): con un limón real, error y ruido menores que BM (ver RULES.md), a ~2,5 Hz
+ALGORITMO=${ALGORITMO:-1}
 Z_MIN=${Z_MIN:-0.40}  # rango de trabajo [m]: la ventana de disparidad sale de acá y de la calibración
 Z_MAX=${Z_MAX:-0.95}
 REPO="$(dirname "$(readlink -f "$0")")/.."

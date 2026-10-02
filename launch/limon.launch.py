@@ -5,7 +5,7 @@ localizador_node:
 
 - Sin disparity_to_cloud.py: arma /points2 píxel por píxel en Python y ocupa casi un núcleo;
   localizador_node usa /disparity directamente.
-- Disparidad con BM (algoritmo:=1 para SGBM, ~3 veces más lento) y ventana de disparidad
+- Disparidad con SGBM (algoritmo:=0 para BM, ~3 veces más rápido) y ventana de disparidad
   calculada desde la calibración para el rango de trabajo en metros (z_min, z_max; por defecto
   0,40-0,95 m): d = f * baseline / z, con f * baseline = -Tx de la P derecha. Con la v1
   (f = 1076,5 px) daba 112-271 px; con la v2 (f = 679,6 px), 71-169 px. Calcularla a mano con la
@@ -48,8 +48,8 @@ def generate_launch_description():
     cfg = camaras_comun.cargar()
 
     argumentos = [
-        DeclareLaunchArgument("algoritmo", default_value="0",
-                              description="0 = BM (rápido), 1 = SGBM (mejor, ~3 veces más lento)"),
+        DeclareLaunchArgument("algoritmo", default_value="1",
+                              description="1 = SGBM (más preciso, ~2,5 Hz), 0 = BM (~3 veces más rápido)"),
         DeclareLaunchArgument("z_min", default_value="0.40",
                               description="distancia mínima a medir [m]"),
         DeclareLaunchArgument("z_max", default_value="0.95",
