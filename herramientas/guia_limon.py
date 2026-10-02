@@ -39,6 +39,7 @@ MAX_DESCENTRADO_M = 0.015  # modo guiado: limón a menos de 1,5 cm del eje
 MUESTRAS_ESTABLE = 10      # posiciones seguidas (~3-4 s a 2-4 Hz)
 MAX_RUIDO_Z_M = 0.004      # desvío de Z entre esas muestras para considerarlo quieto
 SEPARACION_PASO_M = 0.05   # cuánto tiene que cambiar Z para registrar el paso siguiente
+MAX_HUECO_S = 1.0          # si entre dos posiciones pasa más que esto, la ventana arranca de nuevo
 
 
 class GuiaLimon(Node):
@@ -51,6 +52,7 @@ class GuiaLimon(Node):
         self.pos = None              # (instante, x, y, z)
         self.dets = (0.0, [])        # (instante, centros u de las cajas)
         self.ventana = []
+        self.stamp_anterior = None
         self.distancias = [d / 1000 for d in distancias_mm]
         self.resultados = []
         self.create_subscription(CameraInfo, "/left/camera_info", self.al_info, 10)
@@ -79,9 +81,16 @@ class GuiaLimon(Node):
         self.pos = (time.monotonic(), x, y, z)
         if not self.distancias or self.paso() is None:
             return
+        # Por el stamp de la imagen: si el limón se perdió un rato, no mezclar muestras de antes y de después
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        continua = self.stamp_anterior is not None and 0 < stamp - self.stamp_anterior <= MAX_HUECO_S
+        self.stamp_anterior = stamp
         centrado = np.hypot(x, y) < MAX_DESCENTRADO_M
         lejos_del_anterior = not self.resultados or abs(z - self.resultados[-1][1]) > SEPARACION_PASO_M
-        self.ventana = self.ventana + [z] if centrado and lejos_del_anterior else []
+        if not (centrado and lejos_del_anterior):
+            self.ventana = []
+        else:
+            self.ventana = (self.ventana if continua else []) + [z]
         if len(self.ventana) >= MUESTRAS_ESTABLE:
             ultimas = np.array(self.ventana[-MUESTRAS_ESTABLE:])
             if ultimas.std() < MAX_RUIDO_Z_M:

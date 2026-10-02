@@ -41,6 +41,8 @@ from calibrar_estereo import (CARPETA_SALIDA, CUADRADO_M, MAX_DESFASE_S, TABLERO
 FRAMES_QUIETO = 10        # ~1.5 s con el timer de 0.15 s
 MAX_MOVIMIENTO_PX = 0.8
 MOVIMIENTO_NUEVA_PX = 15  # cuánto hay que mover el tablero para registrar otra medición
+SEPARACION_PASO_M = 0.05  # modo guiado: cambio de Z para registrar el paso siguiente (de 550 a 700 mm
+                          # centrado, las esquinas se corren solo ~11 px: no alcanza el criterio en px)
 MAX_DESCENTRADO_M = 0.010  # modo guiado: centro del tablero a menos de 1 cm del eje
 MAX_GIRO_GRADOS = 5.0      # modo guiado: tablero de frente a las cámaras
 Z_MIRA_M = 0.6             # el eje se dibuja proyectando un punto a esta distancia (casi no cambia con Z)
@@ -138,8 +140,11 @@ class MedidorTablero(Node):
             self.texto = [f"Z {m[0] * 1000:6.1f} mm   cuadrado {m[3] * 1000:5.2f} mm   dy {m[6]:+.2f} px"]
             ubicado = self.guiar(izq, ei, m)
 
-            movido = (self.ultima_medicion is None
-                      or np.abs(ei - self.ultima_medicion).mean() > MOVIMIENTO_NUEVA_PX)
+            if self.distancias:
+                movido = not self.resultados or abs(m[0] - self.resultados[-1][1]) > SEPARACION_PASO_M
+            else:
+                movido = (self.ultima_medicion is None
+                          or np.abs(ei - self.ultima_medicion).mean() > MOVIMIENTO_NUEVA_PX)
             if self.distancias and self.paso() is None:
                 self.texto.append("ensayo terminado: Ctrl+C")
             elif self.distancias and not ubicado:
