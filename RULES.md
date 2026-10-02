@@ -89,7 +89,11 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
 - **Primer ensayo con un limón real (01/10)**, `start_limon.sh` con el modelo `limon` + `guia_limon.py --distancias
   400 550 700 900` (log en `datos/pruebas/limon_cinta_20261001.log`): YOLO lo detecta (confianza 0,41-0,88,
   mediana 0,80) y `/limon/posicion` da 409,5 / 549,6 / 717,1 / 921,4 mm contra cinta 400 / 550 / 700 / 900
-  (error -0,4 a +21 mm; tres de cuatro ~+2,4 %, ruido ±2-3 mm). Más que el +1 % del tablero: posible sesgo de
-  BM sobre la superficie lisa del limón; probar con SGBM (`ALGORITMO=1`) y con más puntos antes de corregir nada.
-- Próximo: repetir el ensayo del limón con SGBM y con limones a los costados del eje (no solo centrados).
+  (error -0,4 a +21 mm; tres de cuatro ~+2,4 %, ruido ±2-3 mm) con BM.
+- Mismo ensayo con SGBM (`ALGORITMO=1`, log `datos/pruebas/limon_cinta_sgbm_20261001.log`): 409,3 / 554,3 /
+  712,5 / 914,6 mm (error +4 a +15 mm, dispersión 3,9 mm contra 8,3 de BM), ruido ±0,3-0,9 mm (uno ±3,8) y
+  ~1000 puntos por limón (BM ~500). Disparidad a ~2,5 Hz (BM ~10). Queda un desfase de ~+1 cm que puede ser
+  el origen de la cinta (frente de la lente contra centro óptico) más ~+1 % de escala.
+- Próximo: decidir si SGBM pasa a ser el valor por defecto de `start_limon.sh` y repetir con limones a los
+  costados del eje (no solo centrados).
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.
