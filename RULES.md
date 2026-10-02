@@ -54,7 +54,8 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
 - La calibración vale solo para el mismo índice, modo de sensor, resolución y foco con que se capturó, y mientras
   las cámaras no se muevan entre sí.
 - **En uso: `config/calibracion_soporte_2/`** (soporte rígido, 01/10; capturas `datos/calibracion/20261001_205848`):
-  34 pares, RMS estéreo 0,36 px, epipolar medio 0,08 px (p95 0,21), baseline 89,5 mm, f rectificada 654,3 px.
+  34 pares, RMS estéreo 0,36 px, epipolar medio 0,08 px (p95 0,21), baseline 89,5 mm (con regla: 90 mm),
+  f rectificada 654,3 px.
   Ventana de `limon` 61-156 px (0,38-0,96 m). Una primera sesión el mismo día (`20261001_203622`, baseline
   89,7 mm) dio lo mismo: cruzadas, cada calibración alinea las fotos de la otra con ~0,2 px de error vertical. Para recalibrar: `calcular --salida config/calibracion_<nombre>` y
   apuntar `calibracion:` de `camaras.yaml`.
@@ -76,6 +77,6 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   pueden ser falsos: la referencia se arma con los primeros 10 pares, y si son todos lejanos falla en las poses
   cercanas (sesión 2: 18 avisos de +3 a +11 px, pero cruzando sesiones el soporte no se movió). Conviene que
   los primeros 10 pares incluyan poses cercanas.
-- Próximo: validar la escala (`medir_profundidad_tablero.py`, baseline con regla ≈ 90 mm) y medir
+- Baseline verificado con regla (90 mm). Próximo: validar profundidad con `medir_profundidad_tablero.py` y medir
   `/limon/posicion` contra cinta.
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.
