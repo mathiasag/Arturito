@@ -95,6 +95,10 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM
   ~1000 puntos por limón (BM ~500). Disparidad a ~2,5 Hz (BM ~10). Queda un desfase de ~+1 cm que puede ser
   el origen de la cinta (frente de la lente contra centro óptico) más ~+1 % de escala.
 - SGBM es el valor por defecto de `start_limon.sh` y `limon.launch.py` desde el 01/10.
-- Próximo: repetir el ensayo con limones a los
-  costados del eje (no solo centrados).
+- Limón a los costados (01/10, SGBM, `guia_limon.py --puntos 400,-100 400,70 550,-150 550,100 700,-200 700,120`,
+  log `datos/pruebas/limon_costados_regla_20261001.log`): lateral con una regla perpendicular a la cinta, la cinta
+  alineada antes con el eje (x ≈ 0 a 40 y 70 cm). Error Z +2 a +13 mm (+0,4 a +3 %), error X -10 a +17 mm (medio
+  +0,2, dispersión 8,3), 3D máximo 17 mm. Correrse del eje no empeora Z. Un primer intento llevando el limón a la
+  mira dio X circular (la mira sale del propio estéreo): fuera del eje la guía tolera 4 cm en X y manda la regla.
+- Próximo: medir la TF cámara → brazo con el soporte montado en el robot y probar `mision` con el brazo real.
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.
