@@ -77,6 +77,11 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   pueden ser falsos: la referencia se arma con los primeros 10 pares, y si son todos lejanos falla en las poses
   cercanas (sesión 2: 18 avisos de +3 a +11 px, pero cruzando sesiones el soporte no se movió). Conviene que
   los primeros 10 pares incluyan poses cercanas.
-- Baseline verificado con regla (90 mm). Próximo: validar profundidad con `medir_profundidad_tablero.py` y medir
-  `/limon/posicion` contra cinta.
+- Baseline verificado con regla (90 mm). Ensayo de profundidad con el tablero centrado en el eje y de frente
+  (`medir_profundidad_tablero.py --distancias 400 550 700 900`, log en `datos/pruebas/profundidad_tablero_20261001.log`):
+  estéreo 387,5 / 536,2 / 702,7 / 898,7 mm contra cinta 400 / 550 / 700 / 900 (error -14 a +3 mm, ≤ 3 %).
+  El cuadrado medido da +0,4 % a 0,39 m y +1,0 % a 0,90 m: Z sobreestimada ~1 % a 0,9 m (sesgo de disparidad
+  ~-0,6 px), dentro de la precisión que pide el agarre. La dispersión contra la cinta (±7 mm) es sobre todo de
+  la colocación a mano y del origen de la cinta (frente de la lente, no el centro óptico).
+- Próximo: medir `/limon/posicion` con un limón real contra cinta (`start_limon.sh` con el modelo `limon`).
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.
