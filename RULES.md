@@ -53,9 +53,10 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   (10 en `estereo` y `limon`, para dejar CPU). `start_cameras_full.sh` quedó como alias de `start_cameras.sh`.
 - La calibración vale solo para el mismo índice, modo de sensor, resolución y foco con que se capturó, y mientras
   las cámaras no se muevan entre sí.
-- **En uso: `config/calibracion_soporte/`** (soporte rígido, 01/10; capturas `datos/calibracion/20261001_203622`):
-  31 pares, RMS estéreo 0,33 px, epipolar medio 0,14 px (p95 0,38), baseline 89,7 mm, f rectificada 657,4 px.
-  Ventana de `limon` 62-157 px (0,38-0,95 m). Para recalibrar: `calcular --salida config/calibracion_<nombre>` y
+- **En uso: `config/calibracion_soporte_2/`** (soporte rígido, 01/10; capturas `datos/calibracion/20261001_205848`):
+  34 pares, RMS estéreo 0,36 px, epipolar medio 0,08 px (p95 0,21), baseline 89,5 mm, f rectificada 654,3 px.
+  Ventana de `limon` 61-156 px (0,38-0,96 m). Una primera sesión el mismo día (`20261001_203622`, baseline
+  89,7 mm) dio lo mismo: cruzadas, cada calibración alinea las fotos de la otra con ~0,2 px de error vertical. Para recalibrar: `calcular --salida config/calibracion_<nombre>` y
   apuntar `calibracion:` de `camaras.yaml`.
 - v2 (`config/calibracion_2304x1296/`, baseline 99,3 mm, f ≈ 680 px): del montaje de cartón, historial.
 - v1 (`config/calibracion/*_corregida.yaml`, f ≈ 1076,5 px): de la configuración vieja (left = cámara 1, modo por
@@ -71,8 +72,10 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
 - Configuración de cámaras unificada en `config/camaras.yaml` y probada en la Pi (cámaras a 30 FPS, `limon.launch.py`
   con rectificación y disparidad a 10 Hz). Al cortar `limon.launch.py` con SIGINT, `rectify_node` y
   `disparity_node` hacen segfault (apport); no afecta el funcionamiento.
-- Recalibrado con el soporte rígido (01/10, §5). Durante la captura hubo 3 avisos sueltos de desalineación
-  (±3-5 px, signo alternado): tablero en movimiento con cámaras sin sincronizar, no un golpe al soporte.
+- Recalibrado con el soporte rígido (01/10, §5). Los avisos `CAMARAS MOVIDAS` de `calibrar_estereo.py capturar`
+  pueden ser falsos: la referencia se arma con los primeros 10 pares, y si son todos lejanos falla en las poses
+  cercanas (sesión 2: 18 avisos de +3 a +11 px, pero cruzando sesiones el soporte no se movió). Conviene que
+  los primeros 10 pares incluyan poses cercanas.
 - Próximo: validar la escala (`medir_profundidad_tablero.py`, baseline con regla ≈ 90 mm) y medir
   `/limon/posicion` contra cinta.
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.
