@@ -71,7 +71,7 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM
 - `limon.launch.py` calcula la ventana de disparidad (SGBM por defecto; BM con `ALGORITMO=0`) desde la calibración de `camaras.yaml` (rango
   `z_min`-`z_max`) y la loguea al arrancar.
 
-## 6. Estado (2026-10-01)
+## 6. Estado (2026-10-01, cierre de sesión)
 - Cinta CSI reemplazada: **las dos cámaras transmiten a 30 FPS**.
 - Configuración de cámaras unificada en `config/camaras.yaml` y probada en la Pi (cámaras a 30 FPS, `limon.launch.py`
   con rectificación y disparidad a 10 Hz). Al cortar `limon.launch.py` con SIGINT, `rectify_node` y
@@ -100,5 +100,11 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM
   alineada antes con el eje (x ≈ 0 a 40 y 70 cm). Error Z +2 a +13 mm (+0,4 a +3 %), error X -10 a +17 mm (medio
   +0,2, dispersión 8,3), 3D máximo 17 mm. Correrse del eje no empeora Z. Un primer intento llevando el limón a la
   mira dio X circular (la mira sale del propio estéreo): fuera del eje la guía tolera 4 cm en X y manda la regla.
-- Próximo: medir la TF cámara → brazo con el soporte montado en el robot y probar `mision` con el brazo real.
+- Prueba de campo (limón en un arbusto a 40/55/70/90 cm): `guia_limon.py --campo --distancias 400 550 700 900`
+  con `start_limon.sh` (modelo `limon`). Además de Z, anota % de imágenes con detección, confianza media y % con
+  posición. Lanzada el 01/10 y cancelada sin mediciones: **pendiente**. Al aire libre ojo con las NoIR (sin filtro
+  IR, con sol los colores salen rosados y el detector puede fallar).
+- Próximo: la prueba de campo; después medir la TF cámara → brazo con el soporte en el robot y probar `mision`
+  con el brazo real.
+- Al cerrar la sesión del 01/10 quedó todo apagado en la Pi (cámaras, `start_limon.sh`, `web_video_server`).
 - Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): sin probar con limones reales.
