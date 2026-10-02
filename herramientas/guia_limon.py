@@ -10,8 +10,11 @@ Con scripts/start_limon.sh corriendo (modelo limon). Publica /limon/guia, la ima
 Con --distancias, pide el limón en cada distancia de la cinta y registra la mediana de Z cuando
 queda centrado (< 1,5 cm del eje) y estable. La cinta va desde el frente de la lente IZQUIERDA
 hasta la cara del limón que mira a las cámaras: /limon/posicion es esa superficie, no el centro.
+Con --puntos Z,X (mm) pide además un desplazamiento lateral X respecto del eje (positivo = a la
+derecha en la imagen), medido con una regla perpendicular a la cinta en la marca Z; la mira se
+corre a ese objetivo y se comparan Z y X.
 
-Uso: python3 guia_limon.py [--distancias 400 550 700 900]   (distancias en mm)
+Uso: python3 guia_limon.py [--distancias 400 550 700 900] [--puntos 550,-150 550,100 ...]
 """
 
 import argparse
@@ -38,22 +41,22 @@ VIGENCIA_S = 0.6           # una posición o detección más vieja que esto ya n
 MAX_DESCENTRADO_M = 0.015  # modo guiado: limón a menos de 1,5 cm del eje
 MUESTRAS_ESTABLE = 10      # posiciones seguidas (~3-4 s a 2-4 Hz)
 MAX_RUIDO_Z_M = 0.004      # desvío de Z entre esas muestras para considerarlo quieto
-SEPARACION_PASO_M = 0.05   # cuánto tiene que cambiar Z para registrar el paso siguiente
+SEPARACION_PASO_M = 0.05   # cuánto tiene que moverse el limón (en x-z) para registrar el paso siguiente
 MAX_HUECO_S = 1.0          # si entre dos posiciones pasa más que esto, la ventana arranca de nuevo
 
 
 class GuiaLimon(Node):
-    def __init__(self, distancias_mm):
+    def __init__(self, objetivos_mm):
         super().__init__("guia_limon")
         self.bridge = CvBridge()
-        self.cx = self.cy = None
+        self.f = self.cx = self.cy = None
         self.limite_u = None         # primera columna con disparidad
         self.texto_rango = ""
         self.pos = None              # (instante, x, y, z)
         self.dets = (0.0, [])        # (instante, centros u de las cajas)
         self.ventana = []
         self.stamp_anterior = None
-        self.distancias = [d / 1000 for d in distancias_mm]
+        self.objetivos = [(z / 1000, x / 1000) for z, x in objetivos_mm]  # (z, x) en m
         self.resultados = []
         self.create_subscription(CameraInfo, "/left/camera_info", self.al_info, 10)
         self.create_subscription(DisparityImage, "/disparity", self.al_disparidad, 10)
@@ -65,7 +68,7 @@ class GuiaLimon(Node):
         self.get_logger().info("Esperando /yolo/left/image_annotated, /disparity y /limon/posicion")
 
     def al_info(self, msg):
-        self.cx, self.cy = msg.p[2], msg.p[6]
+        self.f, self.cx, self.cy = msg.p[0], msg.p[2], msg.p[6]
 
     def al_disparidad(self, msg):
         rango = msg.max_disparity - msg.min_disparity + 1
@@ -79,42 +82,51 @@ class GuiaLimon(Node):
     def al_posicion(self, msg):
         x, y, z = msg.point.x, msg.point.y, msg.point.z
         self.pos = (time.monotonic(), x, y, z)
-        if not self.distancias or self.paso() is None:
+        if not self.objetivos or self.paso() is None:
             return
         # Por el stamp de la imagen: si el limón se perdió un rato, no mezclar muestras de antes y de después
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         continua = self.stamp_anterior is not None and 0 < stamp - self.stamp_anterior <= MAX_HUECO_S
         self.stamp_anterior = stamp
-        centrado = np.hypot(x, y) < MAX_DESCENTRADO_M
-        lejos_del_anterior = not self.resultados or abs(z - self.resultados[-1][1]) > SEPARACION_PASO_M
-        if not (centrado and lejos_del_anterior):
+        _, x_obj = self.paso()
+        en_objetivo = np.hypot(x - x_obj, y) < MAX_DESCENTRADO_M
+        lejos_del_anterior = (not self.resultados
+                              or np.hypot(z - self.resultados[-1][2], x - self.resultados[-1][3])
+                              > SEPARACION_PASO_M)
+        if not (en_objetivo and lejos_del_anterior):
             self.ventana = []
         else:
-            self.ventana = (self.ventana if continua else []) + [z]
+            self.ventana = (self.ventana if continua else []) + [(z, x)]
         if len(self.ventana) >= MUESTRAS_ESTABLE:
             ultimas = np.array(self.ventana[-MUESTRAS_ESTABLE:])
-            if ultimas.std() < MAX_RUIDO_Z_M:
-                self.registrar(float(np.median(ultimas)), float(ultimas.std()))
+            if ultimas[:, 0].std() < MAX_RUIDO_Z_M:
+                self.registrar(*np.median(ultimas, axis=0), ultimas[:, 0].std())
                 self.ventana = []
 
-    def registrar(self, z, ruido):
-        cinta = self.paso()
-        self.resultados.append((cinta, z))
-        self.get_logger().info(f"MEDICION {len(self.resultados)}: cinta {cinta * 1000:.0f} mm, "
-                               f"estéreo {z * 1000:.1f} mm (±{ruido * 1000:.1f}) -> error "
-                               f"{(z - cinta) * 1000:+.1f} mm ({(z - cinta) / cinta * 100:+.2f}%)")
+    def registrar(self, z, x, ruido):
+        z_cinta, x_cinta = self.paso()
+        self.resultados.append((z_cinta, x_cinta, float(z), float(x)))
+        self.get_logger().info(
+            f"MEDICION {len(self.resultados)}: cinta Z {z_cinta * 1000:.0f} X {x_cinta * 1000:+.0f} mm, "
+            f"estéreo Z {z * 1000:.1f} (±{ruido * 1000:.1f}) X {x * 1000:+.1f} mm -> error "
+            f"Z {(z - z_cinta) * 1000:+.1f} mm ({(z - z_cinta) / z_cinta * 100:+.2f}%), "
+            f"X {(x - x_cinta) * 1000:+.1f} mm")
         if self.paso() is None:
-            filas = [f"  {c * 1000:6.0f} | {e * 1000:7.1f} | {(e - c) * 1000:+7.1f} | {(e - c) / c * 100:+6.2f}%"
-                     for c, e in self.resultados]
-            errores = np.array([e - c for c, e in self.resultados])
-            self.get_logger().info("\nRESUMEN LIMON (mm)\n   cinta | estéreo |  error  |  error\n"
-                                   + "\n".join(filas)
-                                   + f"\nerror medio {errores.mean() * 1000:+.1f} mm, "
-                                   f"dispersión {errores.std() * 1000:.1f} mm")
+            filas = [f"  {zc * 1000:6.0f} | {xc * 1000:+6.0f} | {ze * 1000:7.1f} | {xe * 1000:+7.1f} | "
+                     f"{(ze - zc) * 1000:+6.1f} ({(ze - zc) / zc * 100:+5.2f}%) | {(xe - xc) * 1000:+6.1f}"
+                     for zc, xc, ze, xe in self.resultados]
+            r = np.array(self.resultados)
+            ez, ex = r[:, 2] - r[:, 0], r[:, 3] - r[:, 1]
+            self.get_logger().info(
+                "\nRESUMEN LIMON (mm)\n  cinta Z | cinta X | estéreo Z | estéreo X | error Z | error X\n"
+                + "\n".join(filas)
+                + f"\nerror Z medio {ez.mean() * 1000:+.1f} (dispersión {ez.std() * 1000:.1f}), "
+                f"error X medio {ex.mean() * 1000:+.1f} (dispersión {ex.std() * 1000:.1f}), "
+                f"error 3D máximo {np.hypot(ez, ex).max() * 1000:.1f}")
 
     def paso(self):
-        """Distancia de cinta pedida ahora [m], o None si ya se midieron todas."""
-        return self.distancias[len(self.resultados)] if len(self.resultados) < len(self.distancias) else None
+        """Objetivo pedido ahora, (z, x) en m, o None si ya se midieron todos."""
+        return self.objetivos[len(self.resultados)] if len(self.resultados) < len(self.objetivos) else None
 
     def al_imagen(self, msg):
         img = self.bridge.imgmsg_to_cv2(msg, "bgr8")
@@ -129,28 +141,35 @@ class GuiaLimon(Node):
             cv2.line(img, (self.limite_u, 0), (self.limite_u, alto), (0, 0, 255), 2)
             cv2.putText(img, "ZONA CIEGA", (8, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2)
         if self.cx is not None:
-            x, y = int(round(self.cx)), int(round(self.cy))
+            x_obj = self.paso()[1] / self.paso()[0] if self.paso() is not None else 0.0
+            x, y = int(round(self.cx + self.f * x_obj)), int(round(self.cy))
             cv2.circle(img, (x, y), 14, (0, 255, 255), 2)
             cv2.line(img, (x - 24, y), (x + 24, y), (0, 255, 255), 1)
             cv2.line(img, (x, y - 24), (x, y + 24), (0, 255, 255), 1)
 
-        if self.distancias and self.paso() is not None:
-            texto.append(f"Paso {len(self.resultados) + 1}/{len(self.distancias)}: limon a "
-                         f"{self.paso() * 1000:.0f} mm de la lente izquierda (cinta)")
-        elif self.distancias:
+        x_obj = 0.0
+        if self.objetivos and self.paso() is not None:
+            z_obj, x_obj = self.paso()
+            texto.append(f"Paso {len(self.resultados) + 1}/{len(self.objetivos)}: limon a "
+                         f"{z_obj * 1000:.0f} mm de la lente izquierda (cinta)")
+            if abs(x_obj) > 0:
+                texto.append(f"  y {abs(x_obj) * 100:.0f} cm a la {'derecha' if x_obj > 0 else 'izquierda'} "
+                             "del eje (en la imagen)")
+        elif self.objetivos:
             texto.append("ensayo terminado: Ctrl+C")
 
         if self.pos is not None and ahora - self.pos[0] < VIGENCIA_S:
             _, px, py, pz = self.pos
             texto.append(f"Z {pz * 1000:6.1f} mm   x {px * 100:+.1f} cm   y {py * 100:+.1f} cm")
-            if np.hypot(px, py) < MAX_DESCENTRADO_M:
-                estado = "centrado OK" if not self.distancias else \
-                    f"centrado OK - quieto... {len(self.ventana)}/{MUESTRAS_ESTABLE}"
+            dx = px - x_obj
+            if np.hypot(dx, py) < MAX_DESCENTRADO_M:
+                estado = "en la mira OK" if not self.objetivos else \
+                    f"en la mira OK - quieto... {len(self.ventana)}/{MUESTRAS_ESTABLE}"
                 texto.append(estado)
             else:
                 partes = []
-                if abs(px) >= MAX_DESCENTRADO_M / 2:
-                    partes.append(f"{abs(px) * 100:.1f} cm a la {'izquierda' if px > 0 else 'derecha'}")
+                if abs(dx) >= MAX_DESCENTRADO_M / 2:
+                    partes.append(f"{abs(dx) * 100:.1f} cm a la {'izquierda' if dx > 0 else 'derecha'}")
                 if abs(py) >= MAX_DESCENTRADO_M / 2:
                     partes.append(f"{abs(py) * 100:.1f} cm {'arriba' if py > 0 else 'abajo'}")
                 texto.append("mover (en la imagen): " + ", ".join(partes))
@@ -173,10 +192,14 @@ class GuiaLimon(Node):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--distancias", type=float, nargs="+", default=[],
-                        help="distancias de cinta en mm, en el orden en que se van a poner")
+                        help="distancias de cinta en mm, sobre el eje, en el orden en que se van a poner")
+    parser.add_argument("--puntos", nargs="+", default=[],
+                        help="objetivos Z,X en mm (X positivo = a la derecha en la imagen), en orden")
     args = parser.parse_args()
+    objetivos = [(d, 0.0) for d in args.distancias]
+    objetivos += [tuple(float(v) for v in p.split(",")) for p in args.puntos]
     rclpy.init()
-    nodo = GuiaLimon(args.distancias)
+    nodo = GuiaLimon(objetivos)
     try:
         rclpy.spin(nodo)
     except KeyboardInterrupt:
