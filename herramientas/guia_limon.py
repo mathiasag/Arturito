@@ -15,7 +15,11 @@ derecha en la imagen), medido con una regla perpendicular a la cinta en la marca
 corre a ese objetivo solo como referencia: el limón se ubica con la regla, no con la mira (si se lo
 lleva a la mira, X queda medido contra el propio estéreo), así que en X se tolera hasta MAX_LATERAL_M.
 
-Uso: python3 guia_limon.py [--distancias 400 550 700 900] [--puntos 550,-150 550,100 ...]
+Con --campo (limón en un arbusto, junto con --distancias): acepta el limón en cualquier lugar de la
+imagen, tolera MAX_DISTANCIA_CAMPO_M en Z y anota en cada distancia en qué % de las imágenes lo detectó
+YOLO, con qué confianza y en qué % salió la posición.
+
+Uso: python3 guia_limon.py [--distancias 400 550 700 900] [--puntos 550,-150 550,100 ...] [--campo]
 """
 
 import argparse
@@ -42,6 +46,7 @@ VIGENCIA_S = 0.6           # una posición o detección más vieja que esto ya n
 MAX_DESCENTRADO_M = 0.015  # modo guiado: limón a menos de 1,5 cm del eje (y en altura siempre)
 MAX_LATERAL_M = 0.04       # objetivos fuera del eje: tolerancia en X, para que mande la regla
 MAX_DISTANCIA_M = 0.05     # tolerancia en Z: evita registrar mientras se acomoda el limón (errores reales ~1-2 cm)
+MAX_DISTANCIA_CAMPO_M = 0.10  # en el arbusto el error puede ser mayor (hojas): se tolera más para verlo
 MUESTRAS_ESTABLE = 10      # posiciones seguidas (~3-4 s a 2-4 Hz)
 MAX_RUIDO_Z_M = 0.004      # desvío de Z entre esas muestras para considerarlo quieto
 SEPARACION_PASO_M = 0.05   # cuánto tiene que moverse el limón (en x-z) para registrar el paso siguiente
@@ -49,7 +54,7 @@ MAX_HUECO_S = 1.0          # si entre dos posiciones pasa más que esto, la vent
 
 
 class GuiaLimon(Node):
-    def __init__(self, objetivos_mm):
+    def __init__(self, objetivos_mm, campo=False):
         super().__init__("guia_limon")
         self.bridge = CvBridge()
         self.f = self.cx = self.cy = None
@@ -60,6 +65,10 @@ class GuiaLimon(Node):
         self.ventana = []
         self.stamp_anterior = None
         self.objetivos = [(z / 1000, x / 1000) for z, x in objetivos_mm]  # (z, x) en m
+        self.campo = campo
+        self.max_z = MAX_DISTANCIA_CAMPO_M if campo else MAX_DISTANCIA_M
+        self.conf_actual = None
+        self.reiniciar_estadisticas()
         self.resultados = []
         self.create_subscription(CameraInfo, "/left/camera_info", self.al_info, 10)
         self.create_subscription(DisparityImage, "/disparity", self.al_disparidad, 10)
@@ -79,12 +88,22 @@ class GuiaLimon(Node):
         z_cerca, z_lejos = msg.f * msg.t / msg.max_disparity, msg.f * msg.t / msg.min_disparity
         self.texto_rango = f"{z_cerca * 100:.0f}-{z_lejos * 100:.0f} cm"
 
+    def reiniciar_estadisticas(self):
+        self.est = {"imagenes": 0, "con_limon": 0, "confianzas": [], "posiciones": 0}
+
     def al_detecciones(self, msg):
         self.dets = (time.monotonic(), [d.bbox.center.position.x for d in msg.detections])
+        puntajes = [d.results[0].hypothesis.score for d in msg.detections if d.results]
+        self.conf_actual = max(puntajes) if puntajes else None
+        self.est["imagenes"] += 1
+        if puntajes:
+            self.est["con_limon"] += 1
+            self.est["confianzas"].append(max(puntajes))
 
     def al_posicion(self, msg):
         x, y, z = msg.point.x, msg.point.y, msg.point.z
         self.pos = (time.monotonic(), x, y, z)
+        self.est["posiciones"] += 1
         if not self.objetivos or self.paso() is None:
             return
         # Por el stamp de la imagen: si el limón se perdió un rato, no mezclar muestras de antes y de después
@@ -92,8 +111,8 @@ class GuiaLimon(Node):
         continua = self.stamp_anterior is not None and 0 < stamp - self.stamp_anterior <= MAX_HUECO_S
         self.stamp_anterior = stamp
         z_obj, x_obj = self.paso()
-        en_objetivo = (abs(y) < MAX_DESCENTRADO_M and abs(x - x_obj) < self.tolerancia_x(x_obj)
-                       and abs(z - z_obj) < MAX_DISTANCIA_M)
+        en_objetivo = abs(z - z_obj) < self.max_z and (
+            self.campo or (abs(y) < MAX_DESCENTRADO_M and abs(x - x_obj) < self.tolerancia_x(x_obj)))
         lejos_del_anterior = (not self.resultados
                               or np.hypot(z - self.resultados[-1][2], x - self.resultados[-1][3])
                               > SEPARACION_PASO_M)
@@ -115,7 +134,23 @@ class GuiaLimon(Node):
             f"estéreo Z {z * 1000:.1f} (±{ruido * 1000:.1f}) X {x * 1000:+.1f} mm -> error "
             f"Z {(z - z_cinta) * 1000:+.1f} mm ({(z - z_cinta) / z_cinta * 100:+.2f}%), "
             f"X {(x - x_cinta) * 1000:+.1f} mm")
-        if self.paso() is None:
+        if self.campo:
+            e = self.est
+            det = e["con_limon"] / max(e["imagenes"], 1) * 100
+            conf = float(np.mean(e["confianzas"])) if e["confianzas"] else 0.0
+            pos = e["posiciones"] / max(e["imagenes"], 1) * 100
+            self.campo_stats = getattr(self, "campo_stats", []) + [(det, conf, pos)]
+            self.get_logger().info(f"  YOLO lo detectó en {e['con_limon']}/{e['imagenes']} imágenes ({det:.0f} %), "
+                                   f"confianza media {conf:.2f}; posición en {pos:.0f} % de las imágenes")
+            self.reiniciar_estadisticas()
+        if self.paso() is None and self.campo:
+            filas = [f"  {zc * 1000:6.0f} | {ze * 1000:7.1f} | {(ze - zc) * 1000:+6.1f} ({(ze - zc) / zc * 100:+5.2f}%) | "
+                     f"{xe * 100:+5.1f} cm | {d:3.0f} % | {c:4.2f} | {q:3.0f} %"
+                     for (zc, _, ze, xe), (d, c, q) in zip(self.resultados, self.campo_stats)]
+            self.get_logger().info(
+                "\nRESUMEN CAMPO\n  cinta Z | estéreo Z | error Z (mm) | costado | detección | confianza | posición\n"
+                + "\n".join(filas))
+        elif self.paso() is None:
             filas = [f"  {zc * 1000:6.0f} | {xc * 1000:+6.0f} | {ze * 1000:7.1f} | {xe * 1000:+7.1f} | "
                      f"{(ze - zc) * 1000:+6.1f} ({(ze - zc) / zc * 100:+5.2f}%) | {(xe - xc) * 1000:+6.1f}"
                      for zc, xc, ze, xe in self.resultados]
@@ -170,12 +205,16 @@ class GuiaLimon(Node):
         if self.pos is not None and ahora - self.pos[0] < VIGENCIA_S:
             _, px, py, pz = self.pos
             texto.append(f"Z {pz * 1000:6.1f} mm   x {px * 100:+.1f} cm   y {py * 100:+.1f} cm")
-            if z_obj is not None and abs(pz - z_obj) >= MAX_DISTANCIA_M:
+            if self.conf_actual is not None:
+                texto[-1] += f"   conf {self.conf_actual:.2f}"
+            if z_obj is not None and abs(pz - z_obj) >= self.max_z:
                 texto.append(f"distancia {pz * 100:.0f} cm, se pide {z_obj * 100:.0f}: revisar la regla")
             dx = px - x_obj
-            if abs(dx) < self.tolerancia_x(x_obj):
+            if abs(dx) < self.tolerancia_x(x_obj) or self.campo:
                 dx = 0.0  # fuera del eje no se pide corregir X: manda la regla
-            lejos_z = z_obj is not None and abs(pz - z_obj) >= MAX_DISTANCIA_M
+            if self.campo:
+                py = 0.0  # en el arbusto el limón queda donde está
+            lejos_z = z_obj is not None and abs(pz - z_obj) >= self.max_z
             if lejos_z:
                 pass
             elif dx == 0.0 and abs(py) < MAX_DESCENTRADO_M:
@@ -211,11 +250,13 @@ def main():
                         help="distancias de cinta en mm, sobre el eje, en el orden en que se van a poner")
     parser.add_argument("--puntos", nargs="+", default=[],
                         help="objetivos Z,X en mm (X positivo = a la derecha en la imagen), en orden")
+    parser.add_argument("--campo", action="store_true",
+                        help="limón en un arbusto: cualquier lugar de la imagen, estadística de detección")
     args = parser.parse_args()
     objetivos = [(d, 0.0) for d in args.distancias]
     objetivos += [tuple(float(v) for v in p.split(",")) for p in args.puntos]
     rclpy.init()
-    nodo = GuiaLimon(objetivos)
+    nodo = GuiaLimon(objetivos, args.campo)
     try:
         rclpy.spin(nodo)
     except KeyboardInterrupt:
