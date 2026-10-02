@@ -41,6 +41,7 @@ VENTANA_BM = 15            # correlation_window_size de stereo_image_proc (valor
 VIGENCIA_S = 0.6           # una posición o detección más vieja que esto ya no cuenta
 MAX_DESCENTRADO_M = 0.015  # modo guiado: limón a menos de 1,5 cm del eje (y en altura siempre)
 MAX_LATERAL_M = 0.04       # objetivos fuera del eje: tolerancia en X, para que mande la regla
+MAX_DISTANCIA_M = 0.05     # tolerancia en Z: evita registrar mientras se acomoda el limón (errores reales ~1-2 cm)
 MUESTRAS_ESTABLE = 10      # posiciones seguidas (~3-4 s a 2-4 Hz)
 MAX_RUIDO_Z_M = 0.004      # desvío de Z entre esas muestras para considerarlo quieto
 SEPARACION_PASO_M = 0.05   # cuánto tiene que moverse el limón (en x-z) para registrar el paso siguiente
@@ -90,8 +91,9 @@ class GuiaLimon(Node):
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         continua = self.stamp_anterior is not None and 0 < stamp - self.stamp_anterior <= MAX_HUECO_S
         self.stamp_anterior = stamp
-        _, x_obj = self.paso()
-        en_objetivo = abs(y) < MAX_DESCENTRADO_M and abs(x - x_obj) < self.tolerancia_x(x_obj)
+        z_obj, x_obj = self.paso()
+        en_objetivo = (abs(y) < MAX_DESCENTRADO_M and abs(x - x_obj) < self.tolerancia_x(x_obj)
+                       and abs(z - z_obj) < MAX_DISTANCIA_M)
         lejos_del_anterior = (not self.resultados
                               or np.hypot(z - self.resultados[-1][2], x - self.resultados[-1][3])
                               > SEPARACION_PASO_M)
@@ -154,7 +156,7 @@ class GuiaLimon(Node):
             cv2.line(img, (x - 24, y), (x + 24, y), (0, 255, 255), 1)
             cv2.line(img, (x, y - 24), (x, y + 24), (0, 255, 255), 1)
 
-        x_obj = 0.0
+        x_obj, z_obj = 0.0, None
         if self.objetivos and self.paso() is not None:
             z_obj, x_obj = self.paso()
             texto.append(f"Paso {len(self.resultados) + 1}/{len(self.objetivos)}: limon a "
@@ -168,10 +170,15 @@ class GuiaLimon(Node):
         if self.pos is not None and ahora - self.pos[0] < VIGENCIA_S:
             _, px, py, pz = self.pos
             texto.append(f"Z {pz * 1000:6.1f} mm   x {px * 100:+.1f} cm   y {py * 100:+.1f} cm")
+            if z_obj is not None and abs(pz - z_obj) >= MAX_DISTANCIA_M:
+                texto.append(f"distancia {pz * 100:.0f} cm, se pide {z_obj * 100:.0f}: revisar la regla")
             dx = px - x_obj
             if abs(dx) < self.tolerancia_x(x_obj):
                 dx = 0.0  # fuera del eje no se pide corregir X: manda la regla
-            if dx == 0.0 and abs(py) < MAX_DESCENTRADO_M:
+            lejos_z = z_obj is not None and abs(pz - z_obj) >= MAX_DISTANCIA_M
+            if lejos_z:
+                pass
+            elif dx == 0.0 and abs(py) < MAX_DESCENTRADO_M:
                 estado = "ubicado OK" if not self.objetivos else \
                     f"ubicado OK - quieto... {len(self.ventana)}/{MUESTRAS_ESTABLE}"
                 texto.append(estado)
