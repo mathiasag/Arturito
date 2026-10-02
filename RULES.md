@@ -64,7 +64,10 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad BM �
   defecto, autofoco). Ya no la usa nada; queda como historial.
 - Herramientas: `ajustar_foco.py` (foco por cámara, tablero a la distancia de trabajo), `calibrar_estereo.py
   capturar|calcular` (tablero 9×6 esquinas, cuadrado de 25 mm), `medir_profundidad_tablero.py` (control de escala
-  y planitud tras calibrar).
+  y planitud tras calibrar; con `--distancias`, ensayo guiado contra cinta), `guia_limon.py` (con `start_limon.sh`:
+  zona ciega de BM sombreada, mira en el eje y ensayo de `/limon/posicion` contra cinta, en `/limon/guia`).
+- Zona ciega: la disparidad empieza en u ≈ min_disparity + rango + 7 (con la calibración actual, ~163 px de 640):
+  un limón en el cuarto izquierdo de la imagen izquierda se detecta pero no se localiza.
 - `limon.launch.py` calcula la ventana de disparidad de BM desde la calibración de `camaras.yaml` (rango
   `z_min`-`z_max`) y la loguea al arrancar.
 
