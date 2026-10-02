@@ -12,7 +12,8 @@ queda centrado (< 1,5 cm del eje) y estable. La cinta va desde el frente de la l
 hasta la cara del limón que mira a las cámaras: /limon/posicion es esa superficie, no el centro.
 Con --puntos Z,X (mm) pide además un desplazamiento lateral X respecto del eje (positivo = a la
 derecha en la imagen), medido con una regla perpendicular a la cinta en la marca Z; la mira se
-corre a ese objetivo y se comparan Z y X.
+corre a ese objetivo solo como referencia: el limón se ubica con la regla, no con la mira (si se lo
+lleva a la mira, X queda medido contra el propio estéreo), así que en X se tolera hasta MAX_LATERAL_M.
 
 Uso: python3 guia_limon.py [--distancias 400 550 700 900] [--puntos 550,-150 550,100 ...]
 """
@@ -38,7 +39,8 @@ from calibrar_estereo import sin_tildes  # noqa: E402
 
 VENTANA_BM = 15            # correlation_window_size de stereo_image_proc (valor por defecto)
 VIGENCIA_S = 0.6           # una posición o detección más vieja que esto ya no cuenta
-MAX_DESCENTRADO_M = 0.015  # modo guiado: limón a menos de 1,5 cm del eje
+MAX_DESCENTRADO_M = 0.015  # modo guiado: limón a menos de 1,5 cm del eje (y en altura siempre)
+MAX_LATERAL_M = 0.04       # objetivos fuera del eje: tolerancia en X, para que mande la regla
 MUESTRAS_ESTABLE = 10      # posiciones seguidas (~3-4 s a 2-4 Hz)
 MAX_RUIDO_Z_M = 0.004      # desvío de Z entre esas muestras para considerarlo quieto
 SEPARACION_PASO_M = 0.05   # cuánto tiene que moverse el limón (en x-z) para registrar el paso siguiente
@@ -89,7 +91,7 @@ class GuiaLimon(Node):
         continua = self.stamp_anterior is not None and 0 < stamp - self.stamp_anterior <= MAX_HUECO_S
         self.stamp_anterior = stamp
         _, x_obj = self.paso()
-        en_objetivo = np.hypot(x - x_obj, y) < MAX_DESCENTRADO_M
+        en_objetivo = abs(y) < MAX_DESCENTRADO_M and abs(x - x_obj) < self.tolerancia_x(x_obj)
         lejos_del_anterior = (not self.resultados
                               or np.hypot(z - self.resultados[-1][2], x - self.resultados[-1][3])
                               > SEPARACION_PASO_M)
@@ -124,6 +126,11 @@ class GuiaLimon(Node):
                 f"error X medio {ex.mean() * 1000:+.1f} (dispersión {ex.std() * 1000:.1f}), "
                 f"error 3D máximo {np.hypot(ez, ex).max() * 1000:.1f}")
 
+    @staticmethod
+    def tolerancia_x(x_obj):
+        """Sobre el eje se centra en la mira; fuera del eje manda la regla."""
+        return MAX_DESCENTRADO_M if x_obj == 0 else MAX_LATERAL_M
+
     def paso(self):
         """Objetivo pedido ahora, (z, x) en m, o None si ya se midieron todos."""
         return self.objetivos[len(self.resultados)] if len(self.resultados) < len(self.objetivos) else None
@@ -154,7 +161,7 @@ class GuiaLimon(Node):
                          f"{z_obj * 1000:.0f} mm de la lente izquierda (cinta)")
             if abs(x_obj) > 0:
                 texto.append(f"  y {abs(x_obj) * 100:.0f} cm a la {'derecha' if x_obj > 0 else 'izquierda'} "
-                             "del eje (en la imagen)")
+                             "del eje CON LA REGLA (mira aprox.)")
         elif self.objetivos:
             texto.append("ensayo terminado: Ctrl+C")
 
@@ -162,15 +169,17 @@ class GuiaLimon(Node):
             _, px, py, pz = self.pos
             texto.append(f"Z {pz * 1000:6.1f} mm   x {px * 100:+.1f} cm   y {py * 100:+.1f} cm")
             dx = px - x_obj
-            if np.hypot(dx, py) < MAX_DESCENTRADO_M:
-                estado = "en la mira OK" if not self.objetivos else \
-                    f"en la mira OK - quieto... {len(self.ventana)}/{MUESTRAS_ESTABLE}"
+            if abs(dx) < self.tolerancia_x(x_obj):
+                dx = 0.0  # fuera del eje no se pide corregir X: manda la regla
+            if dx == 0.0 and abs(py) < MAX_DESCENTRADO_M:
+                estado = "ubicado OK" if not self.objetivos else \
+                    f"ubicado OK - quieto... {len(self.ventana)}/{MUESTRAS_ESTABLE}"
                 texto.append(estado)
             else:
                 partes = []
-                if abs(dx) >= MAX_DESCENTRADO_M / 2:
+                if dx != 0.0:
                     partes.append(f"{abs(dx) * 100:.1f} cm a la {'izquierda' if dx > 0 else 'derecha'}")
-                if abs(py) >= MAX_DESCENTRADO_M / 2:
+                if abs(py) >= MAX_DESCENTRADO_M or (dx != 0.0 and abs(py) >= MAX_DESCENTRADO_M / 2):
                     partes.append(f"{abs(py) * 100:.1f} cm {'arriba' if py > 0 else 'abajo'}")
                 texto.append("mover (en la imagen): " + ", ".join(partes))
         else:
