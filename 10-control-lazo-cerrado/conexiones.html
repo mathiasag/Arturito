@@ -194,6 +194,7 @@ svg text { font-family: var(--f-body); }
   </div>
   <div class="fig"><svg id="d-j2" viewBox="0 0 960 500" role="img" aria-label="Esquema de J2: fuente, motor, L298N, encoder y ESP32"></svg></div>
   <div class="warnbox">Sacá el jumper de <b>ENA</b> y conectá el GPIO25 al pin de señal (el de adentro), no al de 5 V. El jumper <b>5V-EN</b> queda puesto y el borne de 5 V queda libre.</div>
+  <div class="warnbox"><b>J3 tiene su propio IBT-2</b> (13/16/17 y encoder en 18/19, ver <code>conexiones_j3.html</code>). El firmware de J2 deja sus pines en bajo, pero sin pull-down en GPIO13 su EN flota hasta que arranca: mientras probás J2, <b>desconectá el +12 V de los IBT-2 de J1 y J3</b>.</div>
   <div class="warnbox">El L298N aguanta <b>2 A continuos por canal</b> (3 A solo como pico de 100 ms) y no tiene protección propia. Probando solo J2: límite de la fuente en <b>2 A</b>. Con J1 y J2 en la misma fuente, el límite es para la suma: poné un <b>fusible rápido de 2 A</b> en el cable de +12 V del L298N.</div>
   <div class="progress"><span id="p-j2">0 / 0</span><div class="bar"><div id="b-j2"></div></div></div>
   <ul class="check" id="c-j2"></ul>
@@ -219,7 +220,7 @@ svg text { font-family: var(--f-body); }
     <tbody>
       <tr><td class="n">10 kΩ</td><td><span class="bands"><i style="background:#7b4a2a"></i><i style="background:#111"></i><i style="background:#e8730c"></i></span></td><td class="n">2</td><td>GPIO23 → GND · GPIO25 → GND</td><td>Pull-down: los drivers quedan apagados mientras el ESP32 arranca o se flashea</td></tr>
       <tr><td class="n">10 kΩ</td><td><span class="bands"><i style="background:#7b4a2a"></i><i style="background:#111"></i><i style="background:#e8730c"></i></span></td><td class="n">2</td><td>GPIO34 → 3V3 · GPIO35 → 3V3</td><td>Pull-up del encoder de J1 (recomendado: la SCX-555 parece traer 5,1 kΩ propios)</td></tr>
-      <tr><td class="n">10 kΩ</td><td><span class="bands"><i style="background:#7b4a2a"></i><i style="background:#111"></i><i style="background:#e8730c"></i></span></td><td class="n">1</td><td>GPIO13 → GND</td><td>Pull-down de ENB (J3, después)</td></tr>
+      <tr><td class="n">10 kΩ</td><td><span class="bands"><i style="background:#7b4a2a"></i><i style="background:#111"></i><i style="background:#e8730c"></i></span></td><td class="n">1</td><td>GPIO13 → GND</td><td>Pull-down del EN del IBT-2 de J3 (<code>conexiones_j3.html</code>)</td></tr>
       <tr><td class="n">10 kΩ</td><td><span class="bands"><i style="background:#7b4a2a"></i><i style="background:#111"></i><i style="background:#e8730c"></i></span></td><td class="n">2</td><td>GPIO36 → 3V3 · GPIO39 → 3V3</td><td>Pull-up de los finales de carrera (después)</td></tr>
       <tr><td class="n">4,7 kΩ</td><td><span class="bands"><i style="background:#f2c200"></i><i style="background:#7a3fb0"></i><i style="background:#d22"></i></span></td><td class="n">0–4</td><td>GPIO32, 33, 18, 19 → 3V3</td><td>Opcional: pull-up más firme para los encoders de J2 y J3 si hay ruido</td></tr>
       <tr><td class="n">10 kΩ</td><td><span class="bands"><i style="background:#7b4a2a"></i><i style="background:#111"></i><i style="background:#e8730c"></i></span></td><td class="n">1</td><td>ESP32-S3 GPIO38 → GND</td><td>Base: pull-down de los EN de tracción</td></tr>
@@ -237,7 +238,7 @@ svg text { font-family: var(--f-body); }
   <div class="tbl"><table>
     <thead><tr><th>Qué</th><th>Del componente</th><th>Al ESP32</th><th>Resistencia</th></tr></thead>
     <tbody>
-      <tr><td>J3 codo · L298N canal B</td><td>Motor → OUT3 y OUT4 · jumper de ENB sacado</td><td class="n">ENB → 13 · IN3 → 16 · IN4 → 17</td><td>10 kΩ de GPIO13 a GND</td></tr>
+      <tr><td>J3 codo · IBT-2 (<code>conexiones_j3.html</code>)</td><td>Motor → M+ y M− · VCC → 3V3</td><td class="n">RPWM → 16 · LPWM → 17 · EN → 13</td><td>10 kΩ de GPIO13 a GND</td></tr>
       <tr><td>J3 · encoder 38S6G5</td><td>rojo → VIN · negro → GND</td><td class="n">blanco (A) → 18 · verde (B) → 19</td><td>no (pull-up interno)</td></tr>
       <tr><td>Final de carrera J1</td><td>COM → GND · NA → GPIO</td><td class="n">GPIO36 (VP)</td><td>10 kΩ de GPIO36 a 3V3</td></tr>
       <tr><td>Final de carrera J2</td><td>COM → GND · NA → GPIO</td><td class="n">GPIO39 (VN)</td><td>10 kΩ de GPIO39 a 3V3</td></tr>
@@ -389,7 +390,7 @@ svg text { font-family: var(--f-body); }
     ['D27', 'L298N IN2 (J2)', 'j2'],
     ['D14', 'Servo giro J4', 'j3', null, true],
     ['D12', 'no usar (strapping)', 'na'],
-    ['D13', 'L298N ENB (J3)', 'j3', R10_G, true],
+    ['D13', 'IBT-2 EN (J3)', 'j3', R10_G, true],
     ['GND', 'riel GND', 'gnd'],
     ['VIN', '5 V → + de los encoders de J2 y J3', 'v5']
   ];
@@ -402,8 +403,8 @@ svg text { font-family: var(--f-body); }
     ['D19', 'J3 encoder B (verde)', 'j3', null, true],
     ['D18', 'J3 encoder A (blanco)', 'j3', null, true],
     ['D5', 'no usar (strapping)', 'na'],
-    ['D17', 'L298N IN4 (J3)', 'j3', null, true],
-    ['D16', 'L298N IN3 (J3)', 'j3', null, true],
+    ['D17', 'IBT-2 LPWM (J3)', 'j3', null, true],
+    ['D16', 'IBT-2 RPWM (J3)', 'j3', null, true],
     ['D4', 'Servo de la pinza', 'j3', null, true],
     ['D2', 'no usar (LED de la placa)', 'na'],
     ['D15', 'no usar (strapping)', 'na'],
@@ -461,7 +462,9 @@ svg text { font-family: var(--f-body); }
       'IN1 → <b>GPIO26</b> · IN2 → <b>GPIO27</b> · ENA (pin de señal) → <b>GPIO25</b>',
       'Resistencia de 10 kΩ de <b>GPIO25 a GND</b>',
       'Encoder: rojo (+) → <b>VIN (5 V)</b> · negro (−) → <b>GND</b>',
-      'Encoder: blanco (A) → <b>GPIO32</b> · verde (B) → <b>GPIO33</b>'
+      'Encoder: blanco (A) → <b>GPIO32</b> · verde (B) → <b>GPIO33</b>',
+      'J3: <b>IBT-2 sin 12 V</b> mientras se prueba J2',
+      'J1: <b>IBT-2 desconectado</b> mientras se prueba J2 (o al menos su +12 V: sin pull-down en GPIO23)'
     ],
     pre: [
       'Pin <b>3V3</b> del ESP32 al riel 3V3 · pin <b>GND</b> al riel GND',
