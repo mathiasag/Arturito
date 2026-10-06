@@ -18,6 +18,7 @@ terceros quedan fuera de git (`.gitignore`).
 - `BITACORA.md` — Bitácora por fecha: lo hecho, commits, revisiones del revisor y comandos usados.
 - `CONEXIONES.md` — Conexionado v0.4 (05/10): pines de la S3, la WROOM (3 IBT-2, propuesta) y la Pi, circuito de potencia con dos baterías (10S para motores, LiPo 3S para la lógica), cables de cada motor, consumo y autonomía, y lista de verificación antes de conectar. `conexiones.html`: lo mismo como diagrama.
 - `COMPRAS.md` — Lista de compras con casillas, del conexionado v0.4.
+- `placa_s3.html` / `placa_wroom.html` — Placas de las ESP32 (05/10): cableado de cada periférico a su pin, montaje (S3 sobre la Freenove + dos perforadas; WROOM HW-394 en perforada de 7 × 9 cm), tabla pin por pin y orden de armado y prueba.
 
 **R2 (robot móvil "Arturito R2D2")**
 - `R2/Entrega 1/Entrega1.md` — E1 (30/08): estado del arte en cítricos, componentes (batería y LiDAR sin definir), pruebas de IMU/GPS/bumpers/ultrasonido con video.
