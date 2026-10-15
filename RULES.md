@@ -75,7 +75,8 @@ materias: **Robótica I** evalúa el brazo; **Robótica II**, el robot móvil co
   sesión); **graphify** (grafo del repo); **ponytail**
   (instalado, sin usar todavía); **anatomy** (figuras isométricas, en `~/.agent-config/skills/`; para informes, no antes del 3/11).
   Locales (`.agent-config/`, fuera de git): **`/pi-sync`** (rsync a la Pi, `colcon build` y flasheo de los ESP32;
-  sin probar con la Pi) y un hook que pide confirmar los 12 V apagados antes de `pio ... -t upload` o `esptool`. `~/pruebas-esp32` sigue siendo el repo de pruebas de componentes sueltos.
+  sin probar con la Pi), un hook que pide confirmar los 12 V apagados antes de `pio ... -t upload` o `esptool`, y otro
+  (`.agent-config/hooks/tests_firmware.sh`, 15/10) que corre `pio test -e native` en la placa afectada al editar `firmware/` (las dos si es `lib/`). `~/pruebas-esp32` sigue siendo el repo de pruebas de componentes sueltos.
 - Roles: asistente de desarrollo escribe, compila y hace commits; revisor solo revisa. Si se agota el límite de asistente de desarrollo y el
   usuario lo pide, revisor puede editar con estas reglas
   (`revisor --sandbox workspace-write` en el repo; lee este archivo por `AGENTS.md`); al volver, revisar `git log` antes de seguir.
