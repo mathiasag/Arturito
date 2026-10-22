@@ -20,7 +20,8 @@ docs/**/Articulos de Referencia/
 
 # Grafo generado, configuración local y secretos
 graphify-out/
-.agent-config/
+.agent-config/*
+!.agent-config/commands/
 .env
 *.log
 
