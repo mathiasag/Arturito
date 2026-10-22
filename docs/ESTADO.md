@@ -65,6 +65,6 @@ con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2
 - Sin probar en Gazebo: limones a menos de 45° (adelante-izquierda) ya no se alcanzan con el rango nuevo de J1.
 
 ## Repo y herramientas
-- Comandos `/cerrar`, `/retomar` y `/verificar` en `.agent-config/commands/`; genéricos (más `/adelgazar-agente`) en
-  `~/.agent-config/commands/`. Con el mismo nombre parece ganar el de usuario: sin confirmar.
+- Comandos: `/verificar-robot` en el repo; `/cerrar`, `/retomar`, `/verificar` y `/adelgazar-agente` de usuario
+  (`~/.agent-config/commands/`).
 - `EncoderPCNT` sin probar en placa más allá de 32 000 cuentas (girar a mano y ver que no salte).
