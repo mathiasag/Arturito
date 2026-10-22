@@ -1,0 +1,10 @@
+# Pendientes — vision_estereo
+
+> Movido desde `RULES.md` el 2026-10-22. Ordenados por prioridad.
+
+1. **Prueba de campo** (limón en un arbusto a 40/55/70/90 cm): `guia_limon.py --campo --distancias 400 550 700 900`
+   con `start_limon.sh` (modelo `limon`). Además de Z, anota % de imágenes con detección, confianza media y % con
+   posición. Lanzada el 01/10 y cancelada sin mediciones. Al aire libre ojo con las NoIR (sin filtro IR, con sol los
+   colores salen rosados y el detector puede fallar).
+2. Medir la TF cámara → brazo con el soporte en el robot.
+3. Probar `mision` con el brazo real.
