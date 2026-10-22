@@ -38,10 +38,10 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM
   (`pkill -x camera_node`): dos procesos no pueden abrir la misma cámara.
 
 ### Roles: asistente de desarrollo y revisor
-- asistente de desarrollo escribe, prueba en la Pi y hace commits. **revisor solo revisa** (instrucciones en `AGENTS.md`).
+- asistente de desarrollo escribe, prueba en la Pi y hace commits. **revisor solo revisa** (instrucciones en `docs/REVISION.md`).
 - Lanzar la revisión desde la carpeta del repo, con sandbox de solo lectura y stdin cerrado; esperar `tokens used`
   y confirmar a los ~20 s que abrió sesión:
-  `revisor-cli exec -s read-only "Revisá según AGENTS.md los cambios de <commit o rango>" < /dev/null`
+  `revisor-cli exec -s read-only "Revisá según docs/REVISION.md los cambios de <commit o rango>" < /dev/null`
   (o `revisor-cli review --uncommitted` para lo no commiteado).
 - Aplicar los hallazgos que se confirmen, con un commit que diga "Revisión técnica: ..." (como 1068964).
 - Si se agota asistente de desarrollo y el usuario lo pide, revisor puede editar (`revisor --sandbox workspace-write`), siguiendo
@@ -74,6 +74,6 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM
 | Próximos pasos | `docs/PENDIENTES.md` |
 | Por qué SGBM, config única, calibraciones viejas | `docs/DECISIONES.md` |
 | Scripts, estructura y uso | `README.md` |
-| Reglas de revisión técnica | `AGENTS.md` |
+| Revisión con asistencia de IA | `docs/REVISION.md` |
 | Configuración de cámaras | `config/camaras.yaml`, `launch/camaras_comun.py` |
 | Contexto general del robot | `~/Documentos/recolector_de_frutas/RULES.md` |
