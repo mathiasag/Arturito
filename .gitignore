@@ -22,6 +22,9 @@ docs/**/Articulos de Referencia/
 graphify-out/
 .agent-config/*
 !.agent-config/commands/
+!.agent-config/skills/
+!.agent-config/hooks/
+!.agent-config/settings.json
 .env
 *.log
 

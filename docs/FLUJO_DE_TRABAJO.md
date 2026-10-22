@@ -28,7 +28,7 @@ Movido de `RULES.md` §4 el 22/10 (texto completo). Resumen en `RULES.md`; regla
   por semana o antes de una entrega o revisión grande, no después de cada commit: el código es gratis (AST), pero cada
   tanda de documentos cuesta ~75-115 k tokens y el armado completo ~450 k); **ponytail**
   (instalado, sin usar todavía); **anatomy** (figuras isométricas, en `~/.agent-config/skills/`; para informes, no antes del 3/11).
-  Locales (`.agent-config/`, fuera de git): **`/pi-sync`** (rsync a la Pi, `colcon build` y flasheo de los ESP32;
+  En `.agent-config/` (versionados desde el 22/10: `commands/`, `skills/`, `hooks/` y `settings.json`, con los hooks y el bloqueo de PDF; `settings.local.json`, con los plugins, queda fuera de git): **`/pi-sync`** (rsync a la Pi, `colcon build` y flasheo de los ESP32;
   sin probar con la Pi), un hook que pide confirmar los 12 V apagados antes de `pio ... -t upload` o `esptool`, y otro
   (`.agent-config/hooks/tests_firmware.sh`, 15/10) que corre `pio test -e native` en la placa afectada al editar `firmware/` (las dos si es `lib/`). `~/pruebas-esp32` sigue siendo el repo de pruebas de componentes sueltos.
 - Roles: asistente de desarrollo escribe, compila y hace commits; revisor solo revisa. Si se agota el límite de asistente de desarrollo y el
