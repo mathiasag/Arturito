@@ -1,4 +1,4 @@
-# Estado actual (al 2026-10-22)
+# Estado actual (al 2026-10-26)
 
 Foto del estado: se reescribe en cada `/cerrar`. **El estado va acá, nunca en `RULES.md`.** Historia y mediciones
 con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2026**.
@@ -13,7 +13,7 @@ con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2
 ## Base (`firmware/base`, S3) — 20 pruebas OK
 - **Ruedas en el aire (20-22/10):** sentidos de motores y encoders correctos; K 0,6 rpm/%, zona muerta 11 %,
   τ 80 ms, PI 0,89/11,1 (`w 8 8` → 8 ± 0,1 rpm); 8316 cuentas por vuelta. Manejada desde el celular con
-  `teleop_web.py` (`http://100.116.96.71:8000`, Tailscale) y con `teleop_twist_keyboard` por ssh desde Termux.
+  `teleop_web.py` (`http://100.116.96.71:8000`, Tailscale; base y brazo, 26/10) y con `teleop_twist_keyboard`.
 - En la S3 está el env de prueba **`ros_motores`** (sin IMU ni distancia al frente; tope 25 %): nunca en el piso.
 - Con `u` a velocidad máxima, > 4 A (2,6 A en vacío por motor). La rueda derecha patina en el eje (prisionero).
 - Una vez, al prender los 12 V, el USB de la S3 se trabó (`Errno 71`); causa sin confirmar.
@@ -21,7 +21,8 @@ con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2
   (revisor: a 1 m/s recorre ~30 cm antes de empezar a frenar).
 
 ## Brazo (`firmware/brazo`, WROOM) — 18 pruebas OK
-- Cascada J1-J3 + pinza; flasheado con pines v0.5 el 20/10. Probado solo en la placa (sin motores ni sensores).
+- Cascada J1-J3 + pinza, pines v0.5; reflasheado el 26/10 (`3d94f4c`; antes tenía la prueba 17). Movido desde el
+  celular con `teleop_web.py` (jog `d`, lazo abierto). Topes: jog J1 30 %, J2/J3 50 %; `dutyMax` J1 40 %, J2/J3 50 %.
 - J1 con los parámetros de `pruebas-esp32/10` (sin probar en este firmware). J2/J3: motores 36-555 58 rpm 139:1 +
   helicoidales 15 → 75, llegan 19-29/10; tienen los parámetros de J1 llevados a 58 rpm y signos sin medir.
 - `m`/`j` rechazan γ₄ = q2 + q3 − 90° fuera de −111,9…−30°; `home 2/3` bloqueados hasta medir `HOME_Q`
@@ -54,7 +55,8 @@ con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2
 
 ## Pi 5
 - `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`); en el lab, Wi-Fi FIUNA 172.16.240.92 (aísla clientes: el celular
-  entra solo por Tailscale). Repo sincronizado el 22/10 (`84c5531`); `brazo_ik` y `mision` compilados.
+  entra solo por Tailscale). Commit sincronizado en `~/recolector_de_frutas/.commit` (26/10: `3d94f4c`).
+  Agentes micro-ROS lanzados en segundo plano el 26/10 (logs en `/tmp/agente_*.log`).
 - Rutas: agente en `~/microros_ws`, binarios en `~/firmware/<base|brazo|hola>`, scripts en `~/scripts`, logs en
   `~/logs`, workspaces en `~/ros/`, venvs en `~/venvs/` (las rutas viejas siguen como symlinks).
 - Cámaras: las dos a 30 FPS con la cinta CSI nueva (`~/scripts/probar_camaras.sh`; vista cruda en el 8080).
