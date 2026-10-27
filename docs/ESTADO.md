@@ -1,4 +1,4 @@
-# Estado actual (al 2026-10-26)
+# Estado actual (al 2026-10-26, noche)
 
 Foto del estado: se reescribe en cada `/cerrar`. **El estado va acá, nunca en `RULES.md`.** Historia y mediciones
 con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2026**.
@@ -17,12 +17,17 @@ con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2
 - En la S3 está el env de prueba **`ros_motores`** (sin IMU ni distancia al frente; tope 25 %): nunca en el piso.
 - Con `u` a velocidad máxima, > 4 A (2,6 A en vacío por motor). La rueda derecha patina en el eje (prisionero).
 - Una vez, al prender los 12 V, el USB de la S3 se trabó (`Errno 71`); causa sin confirmar.
+- La S3 queda a veces en modo descarga (al reconectar el USB o con un reset por RTS): `esptool --before no_reset
+  --after watchdog_reset read_mac` desde la Pi. `BATERIA_BAJA` no indica si hay 12 V: preguntar.
+- Enlace de la base: `pings_fallidos` 82 y `cortes=4` en ~1 h (el brazo, 0). Sin investigar.
 - Sin probar: IMU, HC-SR04, bumpers y seta en ROS; odometría en el piso; parada real por el watchdog de 300 ms
   (revisor: a 1 m/s recorre ~30 cm antes de empezar a frenar).
 
 ## Brazo (`firmware/brazo`, WROOM) — 18 pruebas OK
-- Cascada J1-J3 + pinza, pines v0.5; reflasheado el 26/10 (`072c403`; antes tenía la prueba 17). Movido desde el
+- Cascada J1-J3 + pinza, pines v0.5; reflasheado el 26/10 a la noche (`072c403`; tenía la prueba 14). Movido desde el
   celular con `teleop_web.py` (jog `d`, lazo abierto). Topes (jog y `dutyMax`): 50 % en las tres.
+- El encoder de J2 no contaba (atasco a los 0,3 s); tras revisarlo el usuario el joystick funcionó, sin confirmar con `e`.
+- Finales de carrera (GPIO 32/33/27, `home <n>`): previstos en el firmware, sin montar; falta medir `HOME_Q`.
 - J1 con los parámetros de `pruebas-esp32/10` (sin probar en este firmware). J2/J3: motores 36-555 58 rpm 139:1 +
   helicoidales 15 → 75, llegan 19-29/10; tienen los parámetros de J1 llevados a 58 rpm y signos sin medir.
 - `m`/`j` rechazan γ₄ = q2 + q3 − 90° fuera de −111,9…−30°; `home 2/3` bloqueados hasta medir `HOME_Q`
@@ -56,8 +61,8 @@ con fecha: `BITACORA.md`; lo que falta: `PENDIENTES.md`. Fecha límite: **9/11/2
 ## Pi 5
 - `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`); en el lab, Wi-Fi FIUNA 172.16.240.92 (aísla clientes: el celular
   entra solo por Tailscale). Commit sincronizado en `~/recolector_de_frutas/.commit` (26/10).
-  Apagada el 26/10 (desconectada a mano): le falta `949359e` (solo la bitácora). Agentes y `teleop_web.py` se
-  lanzan a mano (no arrancan solos).
+  En `b7b4432` (26/10). Agentes y `teleop_web.py` se lanzan a mano, en segundo plano con logs en `~/logs/`
+  (no arrancan solos); al reconectar los USB, relanzar los agentes.
 - Rutas: agente en `~/microros_ws`, binarios en `~/firmware/<base|brazo|hola>`, scripts en `~/scripts`, logs en
   `~/logs`, workspaces en `~/ros/`, venvs en `~/venvs/` (las rutas viejas siguen como symlinks).
 - Cámaras: las dos a 30 FPS con la cinta CSI nueva (`~/scripts/probar_camaras.sh`; vista cruda en el 8080).
