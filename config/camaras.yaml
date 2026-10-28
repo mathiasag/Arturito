@@ -18,6 +18,7 @@ ancho: 640
 alto: 480
 modo_sensor: "2304:1296"  # sensor completo: más campo de visión que el modo por defecto
 fps: 30                   # fijo en las dos: si no, con poca luz la exposición automática los despareja
+orientacion: 180          # montadas cabeza abajo en el robot (28/10): libcamera gira la imagen; recalibrar al cambiarla
 
 # Carpeta con left.yaml y right.yaml (formato camera_info), relativa al repo.
 # calibracion_soporte_2: soporte rígido, 01/10 (RMS 0,36 px, epipolar 0,08 px, baseline 89,5 mm).

@@ -42,6 +42,7 @@ def nodo_camara(cfg, lado, fps=None, foco=None):
             "width": int(cfg["ancho"]),
             "height": int(cfg["alto"]),
             "sensor_mode": str(cfg["modo_sensor"]),
+            "orientation": int(cfg.get("orientacion", 0)),
             "AfMode": 0,  # foco manual
             "LensPosition": float(cfg[lado]["foco"] if foco is None else foco),
             "FrameDurationLimits": [periodo_us, periodo_us],
