@@ -37,6 +37,19 @@
   ruido: el ensayo en la mano dio dispersión 20 mm, sistemática. Probable: cámaras sin sincronizar + limón en
   movimiento (cambió también la luz, un aro, así que no se separaron las causas). Diagnóstico en
   `datos/pruebas/diag_550*`. **Los ensayos con limón van con el limón en un soporte fijo.**
+- **Prueba de campo, arbusto en maceta, soporte a 0°, modelo v3, un solo limón** (12/11, medido a mano 15 s con
+  el robot quieto en la marca; `datos/pruebas/limon_campo_mastil_v3_manual_20261112.log`): 557,3 / 709,8 /
+  911,2 mm contra 550 / 700 / 900. **Error Z +7,3 / +9,8 / +11,2 mm (medio +9,4, dispersión 2)**, detección
+  100 % (confianza 0,84-0,90), **posición solo en 67-71 % de las imágenes** (p10-p90 de Z < 1 mm).
+- La guía automática de campo no sirve todavía: con ±10 cm de tolerancia registra mientras se mueve el robot
+  (errores de ±5 cm, valores entre una marca y la otra); con dos limones visibles el localizador alterna entre
+  ellos (publica el de mayor confianza). Logs `limon_campo_mastil_v3*_20261112.log`, descartados.
+
+## Detector
+- En uso para los ensayos: **`modelos/limon_yolo26n_v3_ncnn_model`** (YOLO26n, entrenado el 12/11; val P 0,97,
+  R 0,91, mAP50 0,97, mAP50-95 0,77). Se pasa con `MODELO=` a `start_limon.sh` (sin `MODELO=` usa COCO).
+  En la Pi también están v1 (`limon_yolo26n_ncnn_model`, 28/09) y v2 (28/10). Los ensayos de adentro del 12/11
+  usaron la v1.
 
 ## Problemas conocidos
 - `camera_node` a veces sigue vivo pero desaparece de ROS (`ros2 node list` vacío), o una cámara deja de
@@ -47,5 +60,4 @@
 - Al cortar `limon.launch.py` con SIGINT, `rectify_node` y `disparity_node` hacen segfault (apport); no afecta.
 
 ## Al cierre
-- Todo apagado en la Pi (cámaras, `start_limon.sh`, `web_video_server`). Repo sincronizado: notebook, Pi y GitHub.
-- Prueba de campo (limón en un arbusto) sigue sin hacer. Ver `docs/PENDIENTES.md`.
+- Ver al pie de la bitácora del 12/11 qué quedó corriendo en la Pi.

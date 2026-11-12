@@ -39,6 +39,17 @@
 
 **Commits**: b55bde5, 15f4785, bbfab26, 99d61b6, f4fac8a (+ 940548d del 28/10); push a GitHub al final.
 
+**Después del cierre (misma tarde)**
+- Altura: tapa a 25,5-26 cm del suelo, cámaras a ~58,5 cm; los limones del arbusto cuelgan a 30-60 cm. A 0° y
+  40-55 cm solo se ven los de ≳ 40 cm; con el soporte inclinado ~15° se verían todos desde 40 cm. Se probó a 0°.
+- Modelo: los ensayos usaban la v1; se pasó a la **v3** (`limon_yolo26n_v3_ncnn_model`, idéntica a la descarga
+  `R2_TPF2026S2_limones/best_ncnn_model`).
+- Campo con la guía automática: dos limones visibles (el localizador alterna) y registro mientras se mueve el
+  robot (tolerancia ±10 cm): errores ±5 cm, descartado.
+- Campo a mano (`medir_campo.py` ad hoc: 15 s de `/limon/posicion` y `/yolo/detecciones` tras "listo"): un limón,
+  robot quieto: +7,3 / +9,8 / +11,2 mm a 550 / 700 / 900, detección 100 %, posición 67-71 %.
+- Al final quedaron corriendo en la Pi `start_limon.sh` (v3) y `web_video_server`.
+
 ## 2026-10-01 — Soporte rígido, calibración `soporte_2` y ensayos (resumen, del `RULES.md` viejo)
 - Cinta CSI reemplazada: las dos cámaras a 30 FPS. Configuración única en `config/camaras.yaml`.
 - `calibracion_soporte_2` (`datos/calibracion/20261001_205848`): 34 pares, RMS 0,36 px, epipolar 0,08 px,
