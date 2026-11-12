@@ -30,6 +30,11 @@
   contra cinta dio escala correcta (cuadrado +0,04 a +0,24 %) con desfase constante +18 mm (origen de la cinta).
   Si el ensayo con el limón da peor, agregar cercanas con `capturar --continuar` (tablero apoyado).
 
+## Ensayos con el limón en un soporte fijo (12/11)
+- En la mano, la disparidad sobre el limón cae al 11 % y el localizador toma ruido (dispersión 20 mm, sistemática);
+  en un soporte fijo, 91 % y dispersión 9,3 mm. Los ensayos contra cinta se hacen con el limón quieto en un
+  soporte. Datos en `docs/ESTADO.md`.
+
 ## Calibraciones descartadas (historial)
 - `config/calibracion_soporte_2/` (01/10): soporte de banco, cámaras sin girar, baseline 89,5 mm. Reemplazada
   por `config/calibracion_mastil/` al montar el soporte en el mástil cabeza abajo.

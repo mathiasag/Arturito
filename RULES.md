@@ -54,7 +54,7 @@ NoIR (IMX708) en una Pi 5 con ROS 2 Jazzy → rectificación → disparidad SGBM
   (10 en `estereo` y `limon`).
 - La calibración vale solo para el mismo índice, modo de sensor, resolución y foco con que se capturó, y mientras
   las cámaras no se muevan entre sí.
-- Calibración en uso: la que apunta `calibracion:` en `config/camaras.yaml` (hoy `config/calibracion_soporte_2/`).
+- Calibración en uso: la que apunta `calibracion:` en `config/camaras.yaml` (hoy `config/calibracion_mastil/`).
   Para recalibrar: `calcular --salida config/calibracion_<nombre>` y apuntar `calibracion:` de `camaras.yaml`.
   Al capturar, que los primeros 10 pares incluyan poses cercanas (si no, los avisos `CAMARAS MOVIDAS` salen falsos).
 - Herramientas (`herramientas/`): `ajustar_foco.py` (foco por cámara, tablero a la distancia de trabajo),
