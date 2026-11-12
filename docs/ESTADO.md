@@ -1,54 +1,58 @@
-# Estado — vision_estereo (2026-10-01, cierre de sesión)
+# Estado — vision_estereo (2026-11-12)
 
-> Movido desde `RULES.md` el 2026-10-22 (§6 "Estado" y los datos de avance de §5). Foto del estado actual;
-> las reglas siguen en `RULES.md`.
+> Movido desde `RULES.md` el 2026-10-22. Foto del estado actual; las reglas siguen en `RULES.md`.
 
 ## Hardware y configuración
-- Cinta CSI reemplazada: **las dos cámaras transmiten a 30 FPS**.
-- Configuración de cámaras unificada en `config/camaras.yaml` (desde el 01/10) y probada en la Pi (cámaras a 30 FPS,
-  `limon.launch.py` con rectificación y disparidad a 10 Hz). Al cortar `limon.launch.py` con SIGINT, `rectify_node` y
-  `disparity_node` hacen segfault (apport); no afecta el funcionamiento.
-- Orden físico de las cámaras (cámara 0 = izquierda) verificado el 26/09 y de nuevo el 01/10 con la paralaje de un
-  objeto cercano.
-- `start_cameras_full.sh` quedó como alias de `start_cameras.sh`.
-- Al cerrar la sesión del 01/10 quedó todo apagado en la Pi (cámaras, `start_limon.sh`, `web_video_server`).
+- **Soporte en el mástil del robot, cámaras cabeza abajo** (28/10): `orientacion: 180` en `config/camaras.yaml`
+  (libcamera aplica `Rotate180`, las imágenes salen derechas). Baseline 100 mm (antes 90 en el soporte de banco).
+- Las dos cámaras transmiten a 30 FPS. Foco sin cambios: left 2,90 / right 2,15 dioptrías.
+- **Orden izq/der verificado el 12/11 con el soporte girado**: la cámara 0 sigue siendo la izquierda (en el par,
+  un objeto cercano sale ~60 px más a la derecha en cam 0 que en cam 1). No hubo que cambiar índices.
+- **Cámara de referencia** (la "izquierda" del marco óptico RECTIFICADO, `left` = cam 0 = la de foco 2,90):
+  con el soporte mirando de costado, tapando la cámara de **adelante** se puso negro `/left`, o sea que en ese
+  momento la izquierda era la de adelante, ≈ (330, 295, 327) mm en el marco del brazo (x a la derecha, y adelante,
+  z sobre la tapa, origen en J1; centro del mástil ≈ (330, 245) mm; la de atrás ≈ (330, 195, 327)).
+  **Ojo**: si en ese momento el soporte miraba a la derecha (+x), al girarlo para que mire a la izquierda (−x) la
+  cámara izquierda pasa a ser la de **atrás**. La izquierda es siempre la del lado izquierdo del soporte mirando
+  hacia donde apunta, no una posición fija del robot. **Repetir la prueba de taparla con el soporte en su posición
+  final** antes de la calibración cámara → brazo.
+- El soporte gira sobre el mástil como un bloque: la calibración se hizo **mirando al frente** (de costado el
+  brazo tapaba el tablero) y la idea es dejarlo mirando a la izquierda. Girarlo no invalida la calibración
+  estéreo si no se mueven las cámaras entre sí ni tiran los cables; comprobar `dy` (alineación vertical) con unas
+  poses del tablero en la posición final.
+- El brazo se ve en la imagen izquierda. Para la calibración solo molesta si tapa el tablero; para localizar,
+  donde cae en el borde izquierdo ya es zona ciega de la disparidad.
+- Al cortar `limon.launch.py` con SIGINT, `rectify_node` y `disparity_node` hacen segfault (apport); no afecta.
+- `camera_node` a veces sigue vivo pero desaparece de ROS (`ros2 node list` vacío): reiniciar las cámaras.
+- `calibrar_estereo.py capturar` usa un núcleo entero (~1 cuadro/s procesado).
 
-## Calibración en uso: `config/calibracion_soporte_2/`
-- Soporte rígido, 01/10; capturas `datos/calibracion/20261001_205848`: 34 pares, RMS estéreo 0,36 px, epipolar medio
-  0,08 px (p95 0,21), baseline 89,5 mm (con regla: 90 mm), f rectificada 654,3 px.
-- Ventana de `limon` 61-156 px (0,38-0,96 m).
-- Una primera sesión el mismo día (`20261001_203622`, baseline 89,7 mm) dio lo mismo: cruzadas, cada calibración
-  alinea las fotos de la otra con ~0,2 px de error vertical.
-- Zona ciega con la calibración actual: la disparidad empieza en u ≈ min_disparity + rango + 7 ≈ 163 px de 640; un
-  limón en el cuarto izquierdo de la imagen izquierda se detecta pero no se localiza.
-- Los avisos `CAMARAS MOVIDAS` de `calibrar_estereo.py capturar` pueden ser falsos: la referencia se arma con los
-  primeros 10 pares, y si son todos lejanos falla en las poses cercanas (sesión 2: 18 avisos de +3 a +11 px, pero
-  cruzando sesiones el soporte no se movió). Conviene que los primeros 10 pares incluyan poses cercanas.
+## Calibración en uso: `config/calibracion_mastil/` (12/11)
+- Capturas `datos/calibracion/20261112_173838`: 40 pares, 33 usados (3 sin detección precisa, 4 con error alto).
+  RMS estéreo 0,22 px (mono 0,16 / 0,22), epipolar medio 0,19 px (p95 0,62), **baseline 100,3 mm**,
+  fx rectificado 672,1 px, FOV rectificado 50,9° × 39,3°.
+- **Sin poses "cercanas"** (tamaño > 0,45; la mayor fue 0,42): de cerca la herramienta no guardaba (quietud
+  < 0,8 px, desfase < 20 ms, tablero entero en las dos). Para agregarlas: `capturar --continuar` con el tablero
+  apoyado, no en la mano.
+- **Columna izquierda de la imagen izquierda sin cobertura**: el tablero ahí se sale de la imagen derecha (la
+  derecha ve todo corrido 50-150 px a la izquierda según la distancia). Es la misma franja de la zona ciega de la
+  disparidad, así que se aceptó.
+- Historial: `calibracion_soporte_2` (01/10, soporte de banco sin girar, RMS 0,36, epipolar 0,08, baseline
+  89,5 mm, ventana de `limon` 61-156 px) ya no vale con las cámaras giradas y en el mástil.
 
-## Mediciones (01/10)
-- Baseline verificado con regla (90 mm).
-- Ensayo de profundidad con el tablero centrado en el eje y de frente
-  (`medir_profundidad_tablero.py --distancias 400 550 700 900`, log `datos/pruebas/profundidad_tablero_20261001.log`):
-  estéreo 387,5 / 536,2 / 702,7 / 898,7 mm contra cinta 400 / 550 / 700 / 900 (error -14 a +3 mm, ≤ 3 %).
-  El cuadrado medido da +0,4 % a 0,39 m y +1,0 % a 0,90 m: Z sobreestimada ~1 % a 0,9 m (sesgo de disparidad
-  ~-0,6 px), dentro de la precisión que pide el agarre. La dispersión contra la cinta (±7 mm) es sobre todo de la
-  colocación a mano y del origen de la cinta (frente de la lente, no el centro óptico).
-- **Primer ensayo con un limón real**, `start_limon.sh` con el modelo `limon` + `guia_limon.py --distancias
-  400 550 700 900` (log `datos/pruebas/limon_cinta_20261001.log`), con BM: YOLO lo detecta (confianza 0,41-0,88,
-  mediana 0,80) y `/limon/posicion` da 409,5 / 549,6 / 717,1 / 921,4 mm contra cinta 400 / 550 / 700 / 900
-  (error -0,4 a +21 mm; tres de cuatro ~+2,4 %, ruido ±2-3 mm).
-- Mismo ensayo con SGBM (`ALGORITMO=1`, log `datos/pruebas/limon_cinta_sgbm_20261001.log`): 409,3 / 554,3 /
-  712,5 / 914,6 mm (error +4 a +15 mm, dispersión 3,9 mm contra 8,3 de BM), ruido ±0,3-0,9 mm (uno ±3,8) y
-  ~1000 puntos por limón (BM ~500). Disparidad a ~2,5 Hz (BM ~10). Queda un desfase de ~+1 cm que puede ser el
-  origen de la cinta (frente de la lente contra centro óptico) más ~+1 % de escala.
-- Limón a los costados (SGBM, `guia_limon.py --puntos 400,-100 400,70 550,-150 550,100 700,-200 700,120`,
-  log `datos/pruebas/limon_costados_regla_20261001.log`): lateral con una regla perpendicular a la cinta, la cinta
-  alineada antes con el eje (x ≈ 0 a 40 y 70 cm). Error Z +2 a +13 mm (+0,4 a +3 %), error X -10 a +17 mm (medio
-  +0,2, dispersión 8,3), 3D máximo 17 mm. Correrse del eje no empeora Z. Un primer intento llevando el limón a la
-  mira dio X circular (la mira sale del propio estéreo): fuera del eje la guía tolera 4 cm en X y manda la regla.
+## Mediciones
+### 12/11 — calibración del mástil, soporte mirando al frente
+- Tablero centrado en el eje y de frente (`medir_profundidad_tablero.py --distancias 400 550 700 900`, log
+  `datos/pruebas/profundidad_tablero_mastil_20261112.log`): estéreo 418,4 / 566,1 / 721,4 / 916,8 mm contra
+  cinta 400 / 550 / 700 / 900. **Error +16 a +21 mm, medio +18,2, dispersión 2,0 mm**: desfase constante, no
+  crece con Z. El cuadrado medido da 25,01-25,06 mm (+0,04 a +0,24 %): la escala está bien. El desfase es el
+  origen de la cinta (centro óptico detrás del vidrio, y tal vez la cinta apoyada en el frente del soporte);
+  se absorbe al medir la TF cámara → brazo. Ruido ±0,5-5,4 mm, `dy` −0,36 a −0,56 px.
+- Pendiente con esta calibración: ensayo con el limón (`start_limon.sh` + `guia_limon.py`) y prueba de campo.
+
+### 01/10 — calibración `soporte_2` (historial, otro montaje)
+- Tablero contra cinta: error −14 a +3 mm (≤ 3 %). Limón contra cinta: BM error −0,4 a +21 mm; SGBM +4 a
+  +15 mm (dispersión 3,9 contra 8,3 de BM). Limón a los costados (SGBM): error Z +2 a +13 mm, X −10 a +17 mm.
+  Logs en `datos/pruebas/*_20261001.log`.
 
 ## A medias
 - Prueba de campo (limón en un arbusto): lanzada el 01/10 y cancelada sin mediciones. Ver `docs/PENDIENTES.md`.
-- Detector de limones (`modelos/limon_yolo26n_ncnn_model`, solo en la Pi): "sin probar con limones reales" según la
-  última línea del `RULES.md` viejo. **Desactualizado**: los ensayos del 01/10 de arriba ya usaron el modelo `limon`
-  con un limón real (en interiores, contra cinta); lo que falta es probarlo en el arbusto.

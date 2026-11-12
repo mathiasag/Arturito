@@ -18,7 +18,21 @@
 - Las cámaras van a 30 FPS, pero a 10 en `estereo` y `limon`, para dejar CPU de la Pi 5 a rectificación,
   disparidad y YOLO.
 
+## Calibrar con el soporte mirando al frente (12/11)
+- Con el soporte mirando de costado, el brazo tapaba el tablero. Se giró el soporte entero sobre el mástil para
+  que mire al frente, se calibró ahí (`calibracion_mastil`) y la idea es dejarlo mirando a la izquierda.
+- Vale porque la calibración estéreo depende solo de la posición relativa de las cámaras, el foco, el modo y la
+  orientación, no de hacia dónde mira el soporte. La TF cámara → brazo se mide con el soporte ya en su posición
+  final. Al girarlo, controlar `dy` y repetir qué cámara es la izquierda (ver `docs/ESTADO.md`).
+
+## Calibración sin poses cercanas ni columna izquierda (12/11)
+- Se aceptó `calibracion_mastil` así: la columna izquierda es zona ciega de la disparidad igual, y el ensayo
+  contra cinta dio escala correcta (cuadrado +0,04 a +0,24 %) con desfase constante +18 mm (origen de la cinta).
+  Si el ensayo con el limón da peor, agregar cercanas con `capturar --continuar` (tablero apoyado).
+
 ## Calibraciones descartadas (historial)
+- `config/calibracion_soporte_2/` (01/10): soporte de banco, cámaras sin girar, baseline 89,5 mm. Reemplazada
+  por `config/calibracion_mastil/` al montar el soporte en el mástil cabeza abajo.
 - v2 (`config/calibracion_2304x1296/`, baseline 99,3 mm, f ≈ 680 px): del montaje de cartón. Reemplazada por
   `config/calibracion_soporte_2/` (soporte rígido).
 - v1 (`config/calibracion/*_corregida.yaml`, f ≈ 1076,5 px): de la configuración vieja (left = cámara 1, modo por
