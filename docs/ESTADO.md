@@ -9,17 +9,16 @@
 - **Orden izq/der verificado el 12/11 con el soporte girado**: la cámara 0 sigue siendo la izquierda (en el par,
   un objeto cercano sale ~60 px más a la derecha en cam 0 que en cam 1). No hubo que cambiar índices.
 - **Cámara de referencia** (la "izquierda" del marco óptico RECTIFICADO, `left` = cam 0 = la de foco 2,90):
-  con el soporte mirando de costado, tapando la cámara de **adelante** se puso negro `/left`, o sea que en ese
-  momento la izquierda era la de adelante, ≈ (330, 295, 327) mm en el marco del brazo (x a la derecha, y adelante,
-  z sobre la tapa, origen en J1; centro del mástil ≈ (330, 245) mm; la de atrás ≈ (330, 195, 327)).
-  **Ojo**: si en ese momento el soporte miraba a la derecha (+x), al girarlo para que mire a la izquierda (−x) la
-  cámara izquierda pasa a ser la de **atrás**. La izquierda es siempre la del lado izquierdo del soporte mirando
-  hacia donde apunta, no una posición fija del robot. **Repetir la prueba de taparla con el soporte en su posición
-  final** antes de la calibración cámara → brazo.
+  con el soporte en su **posición final, mirando a la izquierda del robot (−x)**, es la de **atrás**,
+  ≈ **(330, 195, 327) mm** en el marco del brazo (x a la derecha, y adelante, z sobre la tapa, origen en J1; centro
+  del mástil ≈ (330, 245) mm; la derecha, cam 1, queda adelante en ≈ (330, 295, 327)). Verificado el 12/11:
+  parado detrás de las cámaras, la del lado izquierdo es `left`. Antes del giro (soporte mirando a +x) la izquierda
+  era la de adelante: la izquierda es siempre la del lado izquierdo del soporte mirando hacia donde apunta.
 - El soporte gira sobre el mástil como un bloque: la calibración se hizo **mirando al frente** (de costado el
-  brazo tapaba el tablero) y la idea es dejarlo mirando a la izquierda. Girarlo no invalida la calibración
-  estéreo si no se mueven las cámaras entre sí ni tiran los cables; comprobar `dy` (alineación vertical) con unas
-  poses del tablero en la posición final.
+  brazo tapaba el tablero) y después se giró a su posición final, mirando a la izquierda. **Control tras el giro
+  (12/11)**: con puntos SIFT de la escena rectificados con `calibracion_mastil`, error vertical mediano +0,17 px
+  (p10 −0,63, p90 +0,65; 106 puntos): las cámaras no se movieron entre sí. (Con el tablero no se pudo: el brazo
+  tapa media imagen izquierda.) Tras el giro la cámara derecha dejó de publicar hasta reiniciar las cámaras.
 - El brazo se ve en la imagen izquierda. Para la calibración solo molesta si tapa el tablero; para localizar,
   donde cae en el borde izquierdo ya es zona ciega de la disparidad.
 - Al cortar `limon.launch.py` con SIGINT, `rectify_node` y `disparity_node` hacen segfault (apport); no afecta.
