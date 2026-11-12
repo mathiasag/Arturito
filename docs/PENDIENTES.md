@@ -21,7 +21,8 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: 9/11/2026. Estado: `ESTADO.md`
    `placa_s3` ya está republicada con 30 k (16/10).
 0b. **Alimentación de la Pi (10/11):** el power bank cargado (4 LED) aguantó 10 min con 4 núcleos al 100 % a
    5,01-5,04 V y `0x0`, pero **simulado** (sin cámaras ni ESP32; `BITACORA.md`). Falta: (a) repetir con las cámaras,
-   los ESP32 y `start_limon.sh`, 10 min; (b) 1 h seguida para ver cómo cae al descargarse; cargarlo al 100 % antes de
+   los ESP32, `lanzar.sh` (25) y `start_limon.sh` con la v3, 10 min, con `registrar_tension.sh` (en la Pi, 12/11);
+   (b) 1 h seguida para ver cómo cae al descargarse; cargarlo al 100 % antes de
    la demo. Alternativa: buck 2 a 5,20 V por USB-C desde antes de la seta; hoy no sirve (4,80 V con 1 núcleo): necesita
    un cable de carga rápida de 10-15 cm con el empalme soldado, y repetir la prueba (≥ 4,9 V con 4 núcleos).
 1. Potencia v0.6 (`docs/CONEXIONES.md`): el fusible de 20 A y la seta (2 bloques NC) ya están: falta el portafusible; cambiar el Deans de la LiPo por XT60
@@ -35,9 +36,8 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: 9/11/2026. Estado: `ESTADO.md`
    antes medir la tira roja (V) de la Freenove y probar si sus LEDs cargan los pines de los bumpers y la seta.
 2b. **Tarea VA de R2 (si no se entregó):** corregir en Colab §6.1 (16 de 20, no 15), volver a poner "Autor: FB",
    §11 (mismo limonero, una foto repetida) y §5.2 (≈ 1,0). Detalle en la bitácora 11/11.
-2c. **Detector v3 (amarillos):** conseguir el `best.pt` (reentrenar en Colab con `GUARDAR_EN_DRIVE = True`), exportar
-   a NCNN, copiarlo a `~/vision_estereo/modelos/limon_yolo26n_v3_ncnn_model` y compararlo con la v2 con las NoIR
-   (`MODELO=... ./start_limon.sh`). Antes: confirmar de qué color son los limones de la demo.
+2c. **Detector v3 (amarillos):** ya en la Pi (12/11) y detecta con las NoIR. Falta compararlo con la v2 en cifras
+   (confianza mediana, 20 cuadros, como el 28/10) y afuera al sol; confirmar el color de los limones de la demo.
 3. Visión: **recalibrar el estéreo** (cámaras giradas 180° el 28/10: la calibración no vale; `herramientas/calibrar_estereo.py`)
    y hacer pull de `940548d` en la Pi. v2 ya en la Pi: compararla con la v1 afuera, al sol y con limones lejos o
    tapados (en el lab empatan); después, el enlace de la sección 12. Prueba de campo del limón (§5) y al sol. B3: madurez por tamaño (diámetro = ancho_px · Z / f) en la misión o en
