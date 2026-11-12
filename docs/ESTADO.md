@@ -46,7 +46,16 @@
   crece con Z. El cuadrado medido da 25,01-25,06 mm (+0,04 a +0,24 %): la escala está bien. El desfase es el
   origen de la cinta (centro óptico detrás del vidrio, y tal vez la cinta apoyada en el frente del soporte);
   se absorbe al medir la TF cámara → brazo. Ruido ±0,5-5,4 mm, `dy` −0,36 a −0,56 px.
-- Pendiente con esta calibración: ensayo con el limón (`start_limon.sh` + `guia_limon.py`) y prueba de campo.
+
+### 12/11 — limón contra cinta, soporte en posición final (mirando a la izquierda)
+- `start_limon.sh` (SGBM, modelo `limon`; ventana 70-181 px, 0,37-0,96 m) + `guia_limon.py --distancias 400 550
+  700 900`, log `datos/pruebas/limon_cinta_mastil_20261112.log`: estéreo 414,4 / 586,8 / 697,0 / 883,3 mm contra
+  cinta 400 / 550 / 700 / 900. **Error Z +14,4 / +36,8 / −3,0 / −16,7 mm (medio +7,9, dispersión 20,0)**, X −8 a
+  +8 mm, 3D máximo 38 mm. Ruido de cada medición ±1,7-3,3 mm.
+- Mucho peor que el tablero (dispersión 2,0) y que el limón del 01/10 (3,9). No parece la calibración (el tablero
+  a las mismas Z da desfase constante). Sospechas: colocación del limón contra la cinta; brazo (más cerca) o
+  fondo dentro de la caja de YOLO, con el brazo ocupando la mitad izquierda de la imagen izquierda (llega a
+  u ≈ 280 px). **Sin resolver**: repetir 550 y 900 mirando `/limon/guia`.
 
 ### 01/10 — calibración `soporte_2` (historial, otro montaje)
 - Tablero contra cinta: error −14 a +3 mm (≤ 3 %). Limón contra cinta: BM error −0,4 a +21 mm; SGBM +4 a
