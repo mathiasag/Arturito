@@ -1,0 +1,10 @@
+Calibración estéreo 2026-11-12 18:16  (capturas: 20261112_173838)
+Tablero 9x6 esquinas, cuadrado 25.0 mm
+Cámaras (config/camaras.yaml al calcular): left = cam 0 foco 2.9, right = cam 1 foco 2.15, modo 2304:1296
+Pares usados: 33   descartados: 4 [('033', 0.5153917696216209), ('026', 0.48793678885183644), ('027', 0.4320595311459849), ('031', 0.40370830492764853)]
+RMS mono  izquierda: 0.159 px   derecha: 0.220 px
+RMS estéreo: 0.224 px
+Error epipolar (diferencia vertical tras rectificar): medio 0.192 px, p95 0.617 px
+Baseline: 100.3 mm
+fx rectificado: 672.1 px   FOV rectificado: 50.9° x 39.3°
+Z por 1 px de disparidad: a 0.45 m 3.0 mm, a 0.55 m 4.5 mm, a 0.70 m 7.3 mm
