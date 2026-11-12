@@ -23,6 +23,8 @@
   donde cae en el borde izquierdo ya es zona ciega de la disparidad.
 - Al cortar `limon.launch.py` con SIGINT, `rectify_node` y `disparity_node` hacen segfault (apport); no afecta.
 - `camera_node` a veces sigue vivo pero desaparece de ROS (`ros2 node list` vacío): reiniciar las cámaras.
+- `guia_limon.py` no dibuja `/limon/guia` (ni la mira) hasta recibir la primera `/limon/posicion`: sin limón
+  detectado la vista queda negra y no hay cómo ubicar la mira. Usar `/yolo/left/image_annotated` mientras tanto.
 - `calibrar_estereo.py capturar` usa un núcleo entero (~1 cuadro/s procesado).
 
 ## Calibración en uso: `config/calibracion_mastil/` (12/11)
@@ -55,7 +57,17 @@
 - Mucho peor que el tablero (dispersión 2,0) y que el limón del 01/10 (3,9). No parece la calibración (el tablero
   a las mismas Z da desfase constante). Sospechas: colocación del limón contra la cinta; brazo (más cerca) o
   fondo dentro de la caja de YOLO, con el brazo ocupando la mitad izquierda de la imagen izquierda (llega a
-  u ≈ 280 px). **Sin resolver**: repetir 550 y 900 mirando `/limon/guia`.
+  u ≈ 280 px). Repetición de 550 y 900 (`limon_cinta_mastil_repeticion_20261112.log`): +41,8 y −9,4 mm,
+  sistemático.
+- **Causa: el limón estaba en la mano.** Diagnóstico de un cuadro a ~550 mm (`datos/pruebas/diag_550*`): en la
+  mano, solo 11 % de disparidad válida en el centro de la caja y el localizador tomó ruido (372,6 mm, manchas en
+  la disparidad máxima); en un soporte fijo (con aro de luz), 91 % válido, 1511 puntos, Z 552,2 mm (p5-p95
+  548-566). Probable: las cámaras no disparan sincronizadas y el limón se mueve. Cambió también la luz (aro),
+  así que no se separaron las dos causas. **Los ensayos con limón van con el limón en un soporte fijo.**
+- **Ensayo válido, limón en soporte** (`limon_cinta_mastil_soporte_20261112.log`): estéreo 415,0 / 557,6 /
+  689,4 / 902,9 mm contra cinta 400 / 550 / 700 / 900. **Error Z +15,0 / +7,6 / −10,6 / +2,9 mm (medio +3,7,
+  dispersión 9,3; ≤ 3,8 %)**, X +4,7 a +10,2 mm (medio +6,9, dispersión 2,1), 3D máximo 15,8 mm. Ruido ±2,5-3,3.
+  Peor que el 01/10 con SGBM (dispersión 3,9) pero dentro del ±4 % del agarre.
 
 ### 01/10 — calibración `soporte_2` (historial, otro montaje)
 - Tablero contra cinta: error −14 a +3 mm (≤ 3 %). Limón contra cinta: BM error −0,4 a +21 mm; SGBM +4 a
