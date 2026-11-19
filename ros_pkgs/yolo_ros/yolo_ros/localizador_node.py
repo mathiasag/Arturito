@@ -5,11 +5,14 @@ Entra: /yolo/detecciones (sobre /left/image_rect), /disparity y /left/camera_inf
 Sale: /limon/posicion (geometry_msgs/PointStamped, metros, marco óptico de la cámara izquierda
 rectificada: x a la derecha, y hacia abajo, z hacia adelante), el de mayor confianza entre los
 que se pudieron localizar. El punto es la superficie del limón que ve la cámara, no su centro.
+También /limon/todos (geometry_msgs/PoseArray, mismo marco y stamp): TODOS los que se pudieron
+localizar en esa imagen, de mayor a menor confianza (solo position; orientation sin usar). Para
+elegir entre varios limones (punta.py de pruebas-esp32, cosechar).
 Ojo: es el marco RECTIFICADO, no el óptico físico de la cámara (difieren en la rotación R de
 camera_info). Tenerlo en cuenta al armar la TF hacia el brazo.
 """
 
-from geometry_msgs.msg import PointStamped
+from geometry_msgs.msg import Point, PointStamped, Pose, PoseArray
 from message_filters import Subscriber, TimeSynchronizer
 import numpy as np
 import rclpy
@@ -45,6 +48,7 @@ class LocalizadorNode(Node):
             queue_size=20)
         sync.registerCallback(self.al_recibir)
         self.pub = self.create_publisher(PointStamped, '/limon/posicion', 10)
+        self.pub_todos = self.create_publisher(PoseArray, '/limon/todos', 10)
         self.get_logger().info('Esperando /yolo/detecciones, /disparity y /left/camera_info')
 
     def al_recibir_info(self, msg):
@@ -52,14 +56,14 @@ class LocalizadorNode(Node):
         self.info = msg
 
     def al_recibir(self, dets, disp_msg):
-        """Localiza cada detección y publica la de mayor confianza."""
+        """Localiza cada detección; publica la de mayor confianza y todas."""
         if self.info is None or not dets.detections:
             return
         img = disp_msg.image
         disp = np.frombuffer(img.data, dtype=np.float32).reshape(img.height, img.width)
         cx, cy = self.info.p[2], self.info.p[6]
 
-        mejor = None
+        todos = []
         for d in dets.detections:
             if not d.results:
                 continue
@@ -70,18 +74,24 @@ class LocalizadorNode(Node):
                     d.bbox.size_x, d.bbox.size_y)
             p = posicion(disp, caja, disp_msg.f, disp_msg.t, cx, cy, self.z_min, self.z_max,
                          disp_msg.min_disparity)
-            if p is not None and (mejor is None or hip.score > mejor[0]):
-                mejor = (hip.score, hip.class_id, p)
-        if mejor is None:
+            if p is not None:
+                todos.append((hip.score, hip.class_id, p))
+        if not todos:
             return
+        todos.sort(key=lambda t: t[0], reverse=True)
 
-        score, clase, (x, y, z, n) = mejor
+        arr = PoseArray()
+        arr.header = disp_msg.header
+        arr.poses = [Pose(position=Point(x=float(p[0]), y=float(p[1]), z=float(p[2]))) for _, _, p in todos]
+        self.pub_todos.publish(arr)
+
+        score, clase, (x, y, z, n) = todos[0]
         salida = PointStamped()
         salida.header = disp_msg.header
         salida.point.x, salida.point.y, salida.point.z = x, y, z
         self.pub.publish(salida)
         self.get_logger().info(
-            f'{clase} ({score:.2f}): x={x:+.3f} y={y:+.3f} z={z:.3f} m ({n} px)',
+            f'{clase} ({score:.2f}): x={x:+.3f} y={y:+.3f} z={z:.3f} m ({n} px); {len(todos)} en total',
             throttle_duration_sec=1.0)
 
 
