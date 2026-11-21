@@ -6,6 +6,7 @@
 #   MODELO=~/vision_estereo/modelos/limon_yolo26n_ncnn_model CLASE=limon ./start_limon.sh
 #   ALGORITMO=0 ./start_limon.sh                                      # disparidad con BM (más rápido)
 MODELO=${MODELO:-$HOME/vision_estereo/modelos/yolo26n_ncnn_model}
+IMGSZ=${IMGSZ:-480}  # lado de entrada de YOLO: el del export del modelo (v3: 480; v4 NCNN: 640 fijo)
 CLASE=${CLASE:-}
 # SGBM por defecto (01/10): con un limón real, error y ruido menores que BM (ver RULES.md), a ~2,5 Hz
 ALGORITMO=${ALGORITMO:-1}
@@ -29,6 +30,6 @@ sleep 8  # el launch arranca la disparidad a los 6 s
 
 FILTRO=(); SOLO=()
 [ -n "$CLASE" ] && FILTRO=(-p "clases:=[$CLASE]") && SOLO=(-p "clase:=$CLASE")
-ros2 run yolo_ros detector_node --ros-args -p modelo:="$MODELO" -p imagen:=/left/image_rect "${FILTRO[@]}" &
+ros2 run yolo_ros detector_node --ros-args -p modelo:="$MODELO" -p imgsz:="$IMGSZ" -p imagen:=/left/image_rect "${FILTRO[@]}" &
 ros2 run yolo_ros localizador_node --ros-args -p z_min:="$Z_MIN" -p z_max:="$Z_MAX" "${SOLO[@]}" &
 wait
