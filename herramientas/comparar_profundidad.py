@@ -165,7 +165,7 @@ def main(carpeta):
     for caso in casos:
         nombre, real = caso['caso'], float(caso['distancia_cm']) / 100
         pares, P, imgs = leer(carpeta / nombre)
-        fx, cx, cy = P[0], P[2], P[6]
+        cx, cy = P[2], P[6]
         filas = []
         for s, cajas, (disp, f, t, mind) in pares:
             caja = min(cajas, key=lambda b: (b[0] - cx) ** 2 + (b[1] - cy) ** 2)
