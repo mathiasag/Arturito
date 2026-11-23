@@ -11,8 +11,6 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **27/11/2026** (demo). Estado:
       `firmware/lib/EnlaceMicroRos` (espera del ping 100 → 250 ms o 5 pings para corte; reflashear con 12 V apagados).
    1b. **Probar el mando manual nuevo (app 0.15.1, 23/11):** combinado (base + brazo) sin cortes de "Brazo ocupado";
       giro a 1 rad/s con cuidado; velocidades de la pinza. Si corta, la hora y `bridge.log` (anota el estado del brazo).
-   1c. **Reset de la S3 tras reiniciar la Pi:** hoy a mano ("reseteá la base", 12 V apagados). Automatizarlo en
-      `arrancar_pi.sh` solo si se resuelve cómo saber que los 12 V están apagados.
    2. **Altura del limonero:** con el objeto de 19 cm los limones quedan a ~63 cm del piso y el agarre pasa ~3 cm abajo.
       Bajarlo (~10 cm) para limones a 45–55 cm. Opcional: no intentar agarres por encima de ~56 cm, o bajar el limón
       antes de ir a la canasta (cambio en `punta.py`, probar con cuidado).
