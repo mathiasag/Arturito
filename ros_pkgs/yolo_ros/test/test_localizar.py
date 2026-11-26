@@ -117,7 +117,8 @@ def test_con_el_diametro_descarta_lo_cercano_que_no_coincide_con_el_tamano():
     disp = escena(1.5)
     poner_objeto(disp, 320, 240, lado, 0.95)
     poner_objeto(disp, 320, 240, lado // 3, 0.42)   # lo que tapa el centro
-    assert posicion(disp, (320, 240, lado, lado), F, T, CX, CY, z_max=1.15)[2] == pytest.approx(0.42, abs=1e-3)
+    # sin el diámetro también: el limón tiene más puntos que lo que tapa
+    assert posicion(disp, (320, 240, lado, lado), F, T, CX, CY, z_max=1.15)[2] == pytest.approx(0.95, abs=1e-3)
     _, _, z, _ = posicion(disp, (320, 240, lado, lado), F, T, CX, CY, z_max=1.15, diametro=d)
     assert z == pytest.approx(0.95, abs=1e-3)
 

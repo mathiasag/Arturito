@@ -3,7 +3,7 @@ Posición 3D de un objeto a partir de su caja y de la disparidad estéreo.
 
 Sin ROS, para poder probarlo solo. Mismo criterio que herramientas/medir_objeto_cercano.py: se
 ordenan las profundidades y se corta en el primer salto grande, que separa el objeto del fondo.
-Acá se mira solo el centro de la caja de YOLO y se toma el primer grupo con suficientes puntos
+Acá se mira solo el centro de la caja de YOLO y se toma el grupo con más puntos (26/11; antes el primero)
 (así se descartan unos pocos píxeles sueltos más cerca, que suelen ser ruido). Del grupo se usa
 solo el frente (EXTENSION_M): una cadena de saltos chicos no lo une con el fondo. El punto sale
 de los píxeles del grupo, no del centro de la caja (revisión técnica del 28/09).
@@ -67,11 +67,13 @@ def posicion(disp, caja, f, t, cx, cy, z_min=0.15, z_max=2.0, min_disparidad=0.0
         zg, ug, vg = z[ini:ini + n_frente], uu[ini:ini + n_frente], vv[ini:ini + n_frente]
         if zg.size < MIN_PUNTOS:
             continue
-        if z_tamano is None:
-            elegido = (zg, ug, vg)
-            break
-        razon = (float(np.median(zg)) + diametro / 2.0) / z_tamano
-        if BANDA_TAMANO[0] <= razon <= BANDA_TAMANO[1] and (elegido is None or zg.size > elegido[0].size):
+        # 26/11, en el robot: el grupo con más puntos (antes el primero, el más cercano). Un limón a 95 cm con
+        # algo a 61 cm en su caja (~100 px contra 110-214 del limón) salía a 61 cm
+        if z_tamano is not None:
+            razon = (float(np.median(zg)) + diametro / 2.0) / z_tamano
+            if not BANDA_TAMANO[0] <= razon <= BANDA_TAMANO[1]:
+                continue
+        if elegido is None or zg.size > elegido[0].size:
             elegido = (zg, ug, vg)
     if elegido is None:
         return None

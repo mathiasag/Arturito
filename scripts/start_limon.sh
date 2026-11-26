@@ -30,6 +30,8 @@ sleep 8  # el launch arranca la disparidad a los 6 s
 
 FILTRO=(); SOLO=()
 [ -n "$CLASE" ] && FILTRO=(-p "clases:=[$CLASE]") && SOLO=(-p "clase:=$CLASE")
-ros2 run yolo_ros detector_node --ros-args -p modelo:="$MODELO" -p imgsz:="$IMGSZ" -p imagen:=/left/image_rect "${FILTRO[@]}" &
+# 26/11: el localizador primero. Arrancando a la vez que el detector a veces quedaba colgado sin publicar
 ros2 run yolo_ros localizador_node --ros-args -p z_min:="$Z_MIN" -p z_max:="$Z_MAX" "${SOLO[@]}" &
+sleep 3
+ros2 run yolo_ros detector_node --ros-args -p modelo:="$MODELO" -p imgsz:="$IMGSZ" -p imagen:=/left/image_rect "${FILTRO[@]}" &
 wait
