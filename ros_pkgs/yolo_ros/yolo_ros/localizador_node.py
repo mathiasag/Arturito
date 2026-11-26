@@ -33,9 +33,13 @@ class LocalizadorNode(Node):
         self.declare_parameter('clase', '')  # vacío = cualquier clase
         self.declare_parameter('z_min', 0.15)
         self.declare_parameter('z_max', 2.0)
+        # 26/11: diámetro del limón [m] para descartar profundidades que no coinciden con su tamaño (0 = sin chequeo).
+        # Apagado: con 5,26 cm (limón de utilería del 22/11) descartaba también limones bien medidos (MEDIR el de la demo)
+        self.declare_parameter('diametro', 0.0)
         self.clase = self.get_parameter('clase').value
         self.z_min = float(self.get_parameter('z_min').value)
         self.z_max = float(self.get_parameter('z_max').value)
+        self.diametro = float(self.get_parameter('diametro').value) or None
 
         self.info = None
         self.create_subscription(CameraInfo, '/left/camera_info', self.al_recibir_info, 10)
@@ -73,7 +77,7 @@ class LocalizadorNode(Node):
             caja = (d.bbox.center.position.x, d.bbox.center.position.y,
                     d.bbox.size_x, d.bbox.size_y)
             p = posicion(disp, caja, disp_msg.f, disp_msg.t, cx, cy, self.z_min, self.z_max,
-                         disp_msg.min_disparity)
+                         disp_msg.min_disparity, self.diametro)
             if p is not None:
                 todos.append((hip.score, hip.class_id, p))
         if not todos:

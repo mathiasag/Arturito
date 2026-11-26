@@ -11,7 +11,7 @@ CLASE=${CLASE:-}
 # SGBM por defecto (01/10): con un limón real, error y ruido menores que BM (ver RULES.md), a ~2,5 Hz
 ALGORITMO=${ALGORITMO:-1}
 Z_MIN=${Z_MIN:-0.40}  # rango de trabajo [m]: la ventana de disparidad sale de acá y de la calibración
-Z_MAX=${Z_MAX:-0.95}
+Z_MAX=${Z_MAX:-1.15}  # 26/11: 0,95 -> 1,15 (limones a 85-95 cm sin profundidad estable); la ventana del SGBM sigue en 112
 REPO="$(dirname "$(readlink -f "$0")")/.."
 
 source /opt/ros/jazzy/setup.bash

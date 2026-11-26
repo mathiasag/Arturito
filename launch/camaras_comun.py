@@ -46,6 +46,9 @@ def nodo_camara(cfg, lado, fps=None, foco=None):
             "AfMode": 0,  # foco manual
             "LensPosition": float(cfg[lado]["foco"] if foco is None else foco),
             "FrameDurationLimits": [periodo_us, periodo_us],
+            # 26/11: sincronización por software de libcamera (rpi.sync): la izquierda avisa sus tiempos y la
+            # derecha alinea sus cuadros. Sin esto cada par salía con 41 ms de diferencia (a 10 FPS)
+            "SyncMode": 1 if lado == "left" else 2,
             "camera_info_url": archivo_calibracion(cfg, lado).as_uri(),
         }],
     )

@@ -108,3 +108,21 @@ def test_caja_en_el_borde_de_la_imagen():
 
 def test_caja_fuera_de_la_imagen():
     assert posicion(escena(), (900, 900, 20, 20), F, T, CX, CY) is None
+
+
+def test_con_el_diametro_descarta_lo_cercano_que_no_coincide_con_el_tamano():
+    # 26/11, en el robot: un limón a ~95 cm salía a 42 cm (algo más cerca dentro de su caja)
+    d = 0.0526
+    lado = int(round(F * d / (0.95 + d / 2)))   # caja de un limón a 95 cm
+    disp = escena(1.5)
+    poner_objeto(disp, 320, 240, lado, 0.95)
+    poner_objeto(disp, 320, 240, lado // 3, 0.42)   # lo que tapa el centro
+    assert posicion(disp, (320, 240, lado, lado), F, T, CX, CY, z_max=1.15)[2] == pytest.approx(0.42, abs=1e-3)
+    _, _, z, _ = posicion(disp, (320, 240, lado, lado), F, T, CX, CY, z_max=1.15, diametro=d)
+    assert z == pytest.approx(0.95, abs=1e-3)
+
+
+def test_con_el_diametro_sin_grupo_coherente_no_hay_posicion():
+    disp = escena(1.5)
+    poner_objeto(disp, 320, 240, 60, 0.42)   # caja de 60 px: un limón de 5,26 cm estaría a ~0,94 m
+    assert posicion(disp, (320, 240, 60, 60), F, T, CX, CY, z_max=1.15, diametro=0.0526) is None
