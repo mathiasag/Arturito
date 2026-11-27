@@ -22,7 +22,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
    8. Después de la demo: YOLO exportado a 480 (~1,7 veces más rápido; solo si la CPU vuelve a cortar la base);
       disparidad solo en las cajas; `sinCuentasMs` de J1 y `BATERIA_DIVISOR`; que el firmware frene J1 con su final de
       carrera fuera del homing.
-000y. **J1 con engranajes doble helicoidales 15 → 80 (27/11, sin montar):** al montarlos, relación 80/15 (47,41
+000y. ~~**J1 con engranajes doble helicoidales 15 → 80 (27/11, sin montar):**~~ **Descartado el 27/11: J1 sigue con la correa 18 → 84 (problemas de montaje); no hay nada que cambiar.** al montarlos, relación 80/15 (47,41
    cuentas/°) y **signos de J1 invertidos** (el engranaje gira al revés que la correa) en `pruebas-esp32/20` y
    `firmware/brazo`; cubo del engranaje grande sin modelar; medir de nuevo zona muerta y feedforward. Lista completa en
    `ENGRANAJES_J1.md`. **Esperar a que el usuario avise que están montados**; ahí se hacen todos los pasos en orden,
