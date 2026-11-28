@@ -179,6 +179,7 @@ class CollectionMission:
         self.pot_m = None   # Rodear árbol: lidar a la maceta en esta parada (m), si se pudo leer
         self.avoid, self.obstacles = False, []   # Rodear árbol: esperar y esquivar objetos (marco odom, m)
         self.stop_requested = False
+        self.cleanup = False   # la tarea ya está cerrando (finally): Detener no la cancela
         self.events = []
         self.status = {'state': 'INACTIVO', 'message': 'Sin recolección en curso.'}
         self._planners = None
@@ -228,7 +229,7 @@ class CollectionMission:
         # Navegación y un agarre ~3 min; cada limón más, ida y vuelta a la canasta con su medición (~2 min)
         # 21/11: 180 -> 360 s: con un limón alto cada plan de punta.py tarda ~30 s en la Pi (y a veces dos por parada)
         self.run_until = monotonic() + 360. + 120. * (lemons - 1) + (60. if origin['lemon_in_arm'] is None else 0.)
-        self.stop_requested = False
+        self.stop_requested = self.cleanup = False
         self.zone = None
         self.events = []
         self.update('BUSCANDO', 'Planeando el acercamiento al limón más cercano.')
@@ -250,7 +251,7 @@ class CollectionMission:
         self.owner, self.operator = f'regreso-{uuid4()}', operator
         self.deadline = monotonic() + 1.25
         self.run_until = monotonic() + 150.
-        self.stop_requested = False
+        self.stop_requested = self.cleanup = False
         self.zone = None
         self.events = []
         self.update('NAVEGANDO', 'Volviendo al reposo y al cero.')
@@ -272,7 +273,7 @@ class CollectionMission:
         self.owner, self.operator = f'recolector-{uuid4()}', operator
         self.deadline = monotonic() + 1.25
         self.run_until = monotonic() + 180.   # hasta el escaneo; después, según cuántos limones vio (23/11)
-        self.stop_requested = False
+        self.stop_requested = self.cleanup = False
         self.zone = None
         self.events = []
         self.update('BUSCANDO', f'Modo Recolector: escaneo de {seconds:.0f} s con el Móvil quieto.')
@@ -422,6 +423,7 @@ class CollectionMission:
             logging.exception('Falló el modo Recolector')
             self.update('RECUPERACION', 'Falló el modo Recolector. Consultá el registro de la Raspberry Pi.')
         finally:
+            self.cleanup = True
             self.avoid = False
             if paused:
                 self.vision_hold = False
@@ -806,6 +808,7 @@ class CollectionMission:
             logging.exception('Falló el regreso al cero')
             self.update('RECUPERACION', 'Falló el regreso al cero. Consultá el registro de la Raspberry Pi.')
         finally:
+            self.cleanup = True
             if self.control.owner == owner:
                 self.control.stop()
             self.save_log()
@@ -952,7 +955,9 @@ class CollectionMission:
 
     async def stop(self, operator=None):
         if self.active and (operator is None or self.operator == operator):
-            if not self.stop_requested and self.status['state'] not in ('FINALIZADO', 'RECUPERACION', 'INACTIVO'):
+            # 28/11 (revisor, pedido del usuario): también corta la RECUPERACION en curso (brazo a la canasta o
+            # regreso al cero tras una falla); antes la esperaba hasta el final
+            if not self.stop_requested and not self.cleanup and not self.task.done():
                 self.stop_requested = True
                 self.task.cancel()
             try:
@@ -1438,6 +1443,7 @@ class CollectionMission:
             logging.exception('Falló la recolección')
             self.update('RECUPERACION', 'Falló la recolección. Consultá el registro de la Raspberry Pi.')
         finally:
+            self.cleanup = True
             self.zone = None
             try:
                 if self.control.owner == owner:

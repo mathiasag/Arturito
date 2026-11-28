@@ -819,6 +819,31 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.mission.status['state'], 'INACTIVO')
 
 
+    async def test_stop_also_cancels_a_recovery_in_progress(self):
+        # 28/11 (revisor #2, pedido del usuario): Detener corta también la RECUPERACION (antes la esperaba entera)
+        self.navigation.planear.return_value = []
+
+        async def open_robot(owner, body, *, autonomous):
+            self.control.owner = owner
+
+        self.control.open.side_effect = open_robot
+        recovering = asyncio.Event()
+
+        async def harvest(*args, **kwargs):   # como recover_to_basket: marca RECUPERACION y sigue moviendo el brazo
+            self.mission.update('RECUPERACION', 'Llevando lo que tiene la pinza a la canasta.')
+            recovering.set()
+            await asyncio.sleep(30)
+
+        with (self.planners(), patch.object(self.mission, 'start_recording', new=AsyncMock(return_value=None)),
+              patch.object(self.mission, 'harvest', side_effect=harvest),
+              patch.object(self.mission, 'settle', new=AsyncMock())):
+            self.mission.start('operator', self.origin)
+            await asyncio.wait_for(recovering.wait(), 2)
+            await asyncio.wait_for(self.mission.stop('operator'), 2)
+        self.assertTrue(self.mission.task.done())
+        self.control.stop.assert_called_once()
+        self.assertEqual(self.mission.status['state'], 'INACTIVO')
+
 # ---------------------------------------------------------------- agarre con punta.py (20/11, Héctor + asistente de desarrollo)
 import importlib
 import os
