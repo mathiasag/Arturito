@@ -397,7 +397,8 @@ class CollectionMission:
                             notes.append(f'no volvió al lugar del primer escaneo: {error}')
                         self.obstacles = []
             self.stage = 'regreso del brazo al reposo'
-            await self.arm_to_rest(owner, grasp)
+            if not await self.arm_to_rest(owner, grasp):   # 28/11 (revisor): la base no anda con el brazo extendido
+                raise RuntimeError('No hay un camino seguro del brazo al reposo: hacé el homing antes de mover el Móvil.')
             if not around:   # 26/11, usuario: el Recolector termina donde arrancó (antes del paso del lidar), como Recolección
                 self.stage = 'regreso al origen'
                 odom = source_value(self.control.snapshot(), 'odom')
@@ -468,8 +469,8 @@ class CollectionMission:
                 if found is not None:
                     steps = found[0]
                     self.stage = 'reubicación del Móvil'
-                    if not folded:
-                        await self.arm_to_rest(owner, grasp)
+                    if not folded and not await self.arm_to_rest(owner, grasp):   # 28/11 (revisor), ídem
+                        raise RuntimeError('No hay un camino seguro del brazo al reposo: hacé el homing antes de mover el Móvil.')
                     self.update('NAVEGANDO', f'{name}reubicando el Móvil para el limón {number} de {len(targets)}: '
                                 + navigation.texto(steps))
                     try:
@@ -479,7 +480,7 @@ class CollectionMission:
                         self.obstacles.append(blocked.point)
                         results.append((here[index], f'salteado: {blocked} al reubicarse'))
                         remaining.pop(index)
-                        retried.pop(index)
+                        tries.pop(index)   # 28/11 (revisor): decía retried (NameError cortaba la misión)
                         continue
                     await self.settle(owner, 1.)
             self.stage = 'medición'

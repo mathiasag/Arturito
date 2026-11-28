@@ -186,7 +186,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
             await self.mission.task
         self.assertEqual(self.mission.status['state'], 'FINALIZADO', self.mission.status['message'])
 
-    async def recolector_run(self, views, count=2, extra=(), around=False, stops=4, misses=0):
+    async def recolector_run(self, views, count=2, extra=(), around=False, stops=4, misses=0, rest=True):
         """Modo Recolector: views = lo que ve la visión en cada medición, en orden (el escaneo primero; la última se
         repite). scan_frames(owner, 0.) solo espera pares nuevos: no consume una vista. Un limón agarrado deja de verse,
         salvo los primeros `misses` agarres (la pinza no lo arrancó)."""
@@ -247,7 +247,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
               patch.object(self.mission, 'measure_frames', side_effect=measure),
               patch.object(self.mission, 'run_task', side_effect=task),
               patch.object(self.mission, 'grasp_plan', side_effect=grasp_plan),
-              patch.object(self.mission, 'arm_to_rest', new=AsyncMock(return_value=True)),
+              patch.object(self.mission, 'arm_to_rest', new=AsyncMock(return_value=rest)),
               patch.object(self.mission, 'set_vision_paused', side_effect=pause),
               patch.object(self.mission, 'settle', new=AsyncMock()),
               patch.object(self.mission, 'start_recording', new=AsyncMock(return_value=None))):
@@ -326,6 +326,35 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(planned, [(-520, 195)], self.mission.status['message'])
         self.assertLess(math.hypot(self.odom['x_m'], self.odom['y_m']), .005, self.odom)
         self.assertLess(abs(math.degrees(self.odom['yaw_rad'])) % 360, 1.6, self.odom)
+
+    async def test_recolector_does_not_drive_home_when_the_arm_cannot_reach_rest(self):
+        # 28/11 (revisor): si arm_to_rest no encuentra camino, la base no se mueve con el brazo extendido
+        a = (-520., 195., 140.)
+        drive = AsyncMock()
+        original_pick = self.mission.pick_here
+
+        async def pick_and_drift(*args, **kwargs):   # quedó lejos del origen: habría que volver
+            done = await original_pick(*args, **kwargs)
+            self.odom.update({'x_m': .30, 'y_m': .10})
+            return done
+        await self.recolector_run([[[a]] * 3], count=1, rest=False, extra=(
+            patch.object(self.mission, 'drive_step', new=drive),
+            patch.object(self.mission, 'pick_here', new=pick_and_drift)))
+        drive.assert_not_called()
+        self.assertNotEqual(self.mission.status['state'], 'FINALIZADO', self.mission.status['message'])
+        self.assertIn('camino seguro del brazo al reposo', self.mission.status['message'])
+
+    async def test_recolector_skips_a_lemon_when_blocked_while_repositioning(self):
+        # 28/11 (revisor): un Blocked al reubicarse saltea ese limón (antes, NameError con retried y se cortaba todo)
+        from collection_mission import Blocked
+        a, b, c = (-520., 195., 140.), (-480., 40., 130.), (-600., 330., 130.)
+        self.navigation.planear.return_value = [('giro', 12.)]
+        drive = AsyncMock(side_effect=[Blocked('algo adelante', (.5, 0.)), None, None, None])
+        events, planned = await self.recolector_run([[[a, b, c]] * 3, [[a]] * 3, [[c]] * 3], count=1, extra=(
+            patch.object(self.mission, 'drive_step', new=drive),))
+        self.assertEqual(planned, [(-520, 195), (-600, 330)], self.mission.status['message'])
+        self.assertEqual(self.mission.status['state'], 'FINALIZADO', self.mission.status['message'])
+        self.assertIn('al reubicarse', self.mission.status['message'])
 
     async def test_recolector_scan_keeps_only_lemons_with_steady_depth(self):
         # 26/11, usuario: los limones que aparecen y desaparecen (el estéreo les da profundidad a veces) no se cosechan
