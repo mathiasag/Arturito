@@ -8,3 +8,13 @@ graphify-out/
 .git/
 # La página del diagrama duplica docs/CONEXIONES.md
 docs/html/conexiones.html
+# Entregas ya entregadas, fotos, dataset de YOLO y páginas HTML (no aportan al grafo)
+docs/TPF R1/
+docs/fotos/
+vision/entrenamiento_limon/
+docs/html/
+# Capturas y sonidos de la app, sonidos de la entrega, requirements y diagnósticos
+app/android-app/evidencias/
+*.ogg
+app/robot-bridge/requirements*.txt
+docs/diagnosticos/
