@@ -1,4 +1,4 @@
-# Estado actual (al 2026-11-27)
+# Estado actual (al 2026-11-27, noche)
 
 Foto del estado (se reescribe en cada `/cerrar`). Historia: `BITACORA.md`; lo que falta y el plan hasta la demo
 del **viernes 4/12/2026** (antes 27/11): `PENDIENTES.md`. **El estado va acá, nunca en `RULES.md`.**
@@ -9,8 +9,10 @@ del **viernes 4/12/2026** (antes 27/11): `PENDIENTES.md`. **El estado va acá, n
   correa de J1, homing, ajuste fino si se movió algo y un Recolector completo con la visión nueva.
 - **Riesgos:** **correa de J1** (saltó 2 veces el 26/11 con la pinza enganchada en una rama; 51°); enlace USB de la S3;
   batería (< 11 V el brazo sin fuerza); **visión al sol sin probar** (NoIR, detector v4); hoja delante del limón.
-- **J1 sigue con la correa GT2 18 → 84 (27/11):** los engranajes 15 → 80 se descartaron por problemas de montaje.
-  El firmware no cambia (84/18, signos de siempre); `ENGRANAJES_J1.md` queda solo como registro.
+- **J1 sigue con la correa GT2 18 → 84** (engranajes 15 → 80 descartados el 27/11; firmware sin cambios).
+  **J1-J3 no se mueven a mano** (reductoras duras, rompe lo impreso): probar con el joystick, en pasos cortos.
+- **H8 (guía R2):** faltan luz, buzzer y habilitación del brazo. Buzzer: MH-FMD pasivo del Keepon, VCC 3,3 V, I/O al
+  GPIO 27 de la Pi, activo en bajo (`gpio=27=op,dh`); sin montar ni nodo. Planilla de componentes al día (27/11).
 - **Guía del día de la demo:** `docs/html/checklist_demo.html` (publicada, ID en `CONEXIONES.md`).
 - **Al cierre:** visión pausada (la prende la pestaña «Visión» de la app); arbolito en el lab con 3 limones a 74-79 cm.
 
