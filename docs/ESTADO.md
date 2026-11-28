@@ -1,7 +1,6 @@
-# Estado actual (al 2026-11-27, noche)
+# Estado actual (al 2026-11-28)
 
-Foto del estado (se reescribe en cada `/cerrar`). Historia: `BITACORA.md`; lo que falta y el plan hasta la demo
-del **viernes 4/12/2026** (antes 27/11): `PENDIENTES.md`. **El estado va acá, nunca en `RULES.md`.**
+Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo del **viernes 4/12**: `PENDIENTES.md`.
 
 ## Avance
 - **El brazo se rompió (26/11 tarde): se está reimprimiendo.** Hasta entonces, Recolector y Rodear árbol andaban de
@@ -11,15 +10,16 @@ del **viernes 4/12/2026** (antes 27/11): `PENDIENTES.md`. **El estado va acá, n
   batería (< 11 V el brazo sin fuerza); **visión al sol sin probar** (NoIR, detector v4); hoja delante del limón.
 - **J1 sigue con la correa GT2 18 → 84** (engranajes 15 → 80 descartados el 27/11; firmware sin cambios).
   **J1-J3 no se mueven a mano** (reductoras duras, rompe lo impreso): probar con el joystick, en pasos cortos.
-- **Buzzer (H8):** `ros2 run mision nodo_buzzer`, probado en la Pi sin el buzzer (GPIO 27); falta reiniciar, conectarlo
-  y oírlo (`PENDIENTES` 1b). Faltan luz y habilitación del brazo. Planilla de componentes al día (27/11).
+- **Buzzer (H8):** `nodo_buzzer` probado en la Pi sin el buzzer (GPIO 27); falta conectarlo y oírlo. Faltan luz y habilitación.
 - **Guía del día de la demo:** `docs/html/checklist_demo.html` (publicada, ID en `CONEXIONES.md`).
-- **Al cierre:** visión pausada (la prende la pestaña «Visión» de la app); arbolito en el lab con 3 limones a 74-79 cm.
+- **Sin sincronizar con la Pi** (en `d30846e`): `4df2279`, `262c106`, `90d2d0e` del puente (28/11). Antes de usarlos:
+  `/verificar-robot` y `/pi-sync`. Brazo reimpreso: J1 gira más a la derecha y golpeó el mástil (límites el lunes 30/11).
 
 ## Recolector y Rodear árbol (`app/robot-bridge/collection_mission.py`, en la Pi)
-- **Recolector:** lidar a la maceta (franja 30–36 cm) sin paradas → escaneo → por limón reubica la base para dejarlo a
+- **Recolector:** arranca solo con el lidar a 32–34 cm de la maceta (`START_LIDAR_M`; si no, pide reubicar) → escaneo → por limón reubica la base para dejarlo a
   **55 cm de J1** (zona 53–58, `LEMON_STOP_MM`, `STOP_RADIUS_MM`, `REACH_MM`) → al final brazo al reposo y **vuelta
-  al origen** (marcha atrás sin sensor atrás).
+  al origen** (marcha atrás sin sensor atrás). Si el brazo no llega al reposo, la base no se mueve. «Detener» corta
+  también la recuperación.
 - **Rodear árbol:** paradas antihorario cada 90° en arco (`ARC_AROUND_TREE`), lidar en cada parada (franja 30–36 cm),
   saltea limones más allá del tronco (`beyond_trunk`) y a más de **63 cm de J1** (`AROUND_MAX_MM`).
 - **Escaneo:** solo limones con profundidad en el 60 % de las imágenes (`SCAN_STABLE_FRACTION`).
@@ -49,8 +49,8 @@ del **viernes 4/12/2026** (antes 27/11): `PENDIENTES.md`. **El estado va acá, n
 - **Correa saltada:** el puente corta el brazo si J1 aprieta su final de carrera con el encoder > 6° (`J1_SWITCH_MAX_Q`),
   salvo en el homing del firmware y con el joystick del brazo. Recuperación a mano: J2/J3 al reposo con J1 quieta
   (`mv <J1> 17 4` por `/brazo/comando`) y `h`.
-- Suite del puente: 138 pruebas OK **en la Pi** (rsync a `/tmp/puente_pruebas`, `~/arturito-bridge-0.4.1/.venv/bin/python
-  -m unittest discover -s tests`); la local falla 13 por el entorno.
+- Suite del puente: 143 OK (3 salteadas) en la notebook con un venv de Linux (`requirements.txt` + `numpy`; el `.venv`
+  del repo es de Windows). En la Pi: rsync a `/tmp/puente_pruebas` y `~/arturito-bridge-0.4.1/.venv/bin/python -m unittest discover -s tests`.
 
 ## Brazo (WROOM)
 - **`pruebas-esp32/20-brazo-coordinado` env `ros` con TFmini-S** (`~/arturito-build/20261125_lidar/firmware.bin`, app en

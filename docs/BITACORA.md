@@ -1277,3 +1277,32 @@ Resumen; detalle y cifras en `pruebas-esp32/notas/BITACORA.md` (18/11 y 19/11) y
   (194 658 lecturas en 0,5 s, ninguna en bajo; con tono, 50 %) (`d30846e`). Nodo probado en la Pi: arranca y cierra limpio.
 - `/verificar-robot` corregido: `ssh $PI 'cat ~/.../.commit'` con comillas (`fcce68b`). `/pi-sync` hecho sin
   `Entrega 7` (sin commitear); Pi en `d30846e`.
+
+## 2026-11-28 — graphify al día, revisión técnica del puente y arreglos del Recolector (agente, sin la Pi)
+- **graphify** rehecho con `--update` (el grafo era del 18/10): 3048 nodos, 5861 aristas, 172 comunidades (antes 1376 /
+  2164 / 90); ~423 k tokens (121 archivos de código por AST, 30 docs con 4 subagentes). `.graphifyignore` ahora deja
+  afuera `docs/TPF R1/`, `docs/fotos/`, `vision/entrenamiento_limon/`, `docs/html/`, `app/android-app/evidencias/`,
+  `*.ogg`, `requirements*.txt` y `docs/diagnosticos/` (`48e58fd`). Quedan nodos viejos de lo excluido (sin podar);
+  `BridgeConnection.kt` y `PhysicalControlScreen.kt` con errores de sintaxis para tree-sitter (extracción parcial).
+- **Revisión técnica** (`revisor-cli exec -s read-only -c model_reasoning_effort=high`, ~176 k tokens; por defecto salía con
+  `reasoning effort: none`) enfocada en lo que puede fallar en la demo: Recolector (`collection_mission.py`,
+  `punta.py`), seguridad, misión ROS y arranque. 11 puntos para antes del 4/12 y 2 para después; los pendientes en
+  `PENDIENTES.md`. Lo más grande (#7): la FSM de `ros2_ws/src/mision` (banderín, hilera) no está integrada con el
+  puente ni con la WROOM montada; hoy anda la cosecha desde la app junto a la maceta.
+- **Arreglos en `collection_mission.py`** (código de Mathias; avisarle), cada uno con una prueba que falla con el
+  código anterior:
+  - #11: `retried.pop` → `tries.pop` (un `Blocked` al reubicarse daba `NameError` y cortaba la misión) y #5: si
+    `arm_to_rest()` no llega al reposo, la base no vuelve al origen ni se reubica (`4df2279`).
+  - #2: «Detener» cancela también la `RECUPERACION` en curso (antes la esperaba); no corta el cierre (grabación y
+    registro), bandera `cleanup` (`262c106`).
+  - **Arranque a 33 cm** (usuario): el Recolector no arranca si el lidar no lee la maceta a 32-34 cm
+    (`START_LIDAR_M`, mediana de 5 lecturas) y pide reubicar el Móvil, en vez de corregir con dos giros de 90° antes
+    del escaneo; también en la 1.ª parada de Rodear árbol (`90d2d0e`).
+- Decisiones charladas con el usuario: primero la cosecha completa en el primer árbol (sin segundo árbol todavía); sin
+  ArUco por ahora (un solo marcador ya da la pose; dos no hacen falta); para rodear el árbol, el arco actual mejor que
+  un rectángulo (radio constante, menos giros en el lugar, esquinas fuera del alcance).
+- **Pruebas del puente en la notebook:** el `app/robot-bridge/.venv` es de Windows (sin `bin/`); venv temporal con
+  `requirements.txt` + `numpy` (falta en `requirements.txt`): **143 OK, 3 salteadas**.
+- Pendiente del usuario para el lunes 30/11: límites del brazo reimpreso, J1 gira más a la derecha y golpeó el mástil
+  (`88613e4`).
+- Commits: `48e58fd`, `4df2279`, `262c106`, `90d2d0e`, `88613e4`. Sin `/pi-sync` (la Pi no estaba): la Pi sigue en `d30846e`.

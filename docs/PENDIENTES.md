@@ -8,6 +8,21 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
    si el cero del homing de J1 (final de carrera) se corrió con el montaje, y ajustar los límites en el firmware de la
    WROOM (`pruebas-esp32/20-brazo-coordinado`) y en `punta.py`/`brazo_ik` (`Q1_LIM`) para que coincidan. Recién
    después, el ajuste fino de agarre (punto 1 de abajo).
+   - Al conectar la Pi: `/verificar-robot` y `/pi-sync` (puente `4df2279`, `262c106`, `90d2d0e`; Pi en `d30846e`).
+     Arrancar el Recolector con el lidar a **33 cm** de la maceta, paralelo a la hilera (marcas en el piso).
+     Avisar a Mathias de los cambios en `collection_mission.py`.
+0000x. **Revisión técnica del 28/11, lo que queda** (salida completa en la bitácora; #2, #5 y #11 hechos):
+   - #4 `punta.py`: achicar u omitir `TIRON_J1` hasta probarlo con el brazo reimpreso; exigir plegado medido antes del
+     giro a la canasta, también en la recuperación.
+   - #3 vuelta al origen en diagonal y marcha atrás sin sensor: despejar atrás o desandar los tramos en orden inverso.
+   - #1 seta: al soltarla el brazo podría corregir al volver los 12 V; probar en el robot (inhibir el brazo y rearme).
+   - #7 banderín → hilera → cosecha: la FSM de `mision` no habla con el puente ni con la WROOM montada. Por ahora la
+     demo es la cosecha desde la app en el primer árbol (decisión del usuario, 28/11); el segundo árbol, después.
+   - #9/#10 `arrancar_pi.sh`: puede dar bien con la WROOM muda o YOLO caído; chequear datos frescos de cada parte.
+   - #6 watchdog del brazo solo cubre el joystick (firmware de la WROOM, no tocar antes de la demo) y #8 pose
+     congelada en `navegacion.py` (solo si se usa la misión ROS).
+   - Después de la demo: verificación que cuenta como depositado un limón no relocalizado; escaneo vacío sin regreso;
+     `numpy` en `app/robot-bridge/requirements.txt`.
 0000z. **Para la demo (27/11 en adelante), en orden** (detalle en la bitácora del 26/11):
    0. Revisar la guía de la demo (`docs/html/checklist_demo.html`): cómo se apaga la Pi y si hay video de respaldo.
    1. **Brazo reimpreso:** montar, tensar la correa de J1, cada articulación con el joystick (nunca a mano), servos,
