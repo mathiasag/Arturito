@@ -2,6 +2,12 @@
 
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; era el 27/11). Estado: `ESTADO.md`.
 
+0000y. **Lunes 30/11: límites del brazo reimpreso** (usuario, 28/11). Con la pieza nueva, J1 gira más a la derecha que
+   antes y la pinza **golpeó el mástil de las cámaras**. Antes de cualquier agarre: con el joystick y despacio (nunca a
+   mano), llevar J1 hacia el mástil y anotar el ángulo donde queda a ~2-3 cm; ídem J2 y J3 en sus extremos. Revisar
+   si el cero del homing de J1 (final de carrera) se corrió con el montaje, y ajustar los límites en el firmware de la
+   WROOM (`pruebas-esp32/20-brazo-coordinado`) y en `punta.py`/`brazo_ik` (`Q1_LIM`) para que coincidan. Recién
+   después, el ajuste fino de agarre (punto 1 de abajo).
 0000z. **Para la demo (27/11 en adelante), en orden** (detalle en la bitácora del 26/11):
    0. Revisar la guía de la demo (`docs/html/checklist_demo.html`): cómo se apaga la Pi y si hay video de respaldo.
    1. **Brazo reimpreso:** montar, tensar la correa de J1, cada articulación con el joystick (nunca a mano), servos,
