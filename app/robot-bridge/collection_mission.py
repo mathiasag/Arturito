@@ -119,6 +119,9 @@ OBSTACLE_CLEAR_MM = 450.    # ~20 cm de medio ancho del Móvil + el radio supues
 # ajuste fino se hizo con 33 cm; con 20-30 los limones quedaban a ~40 cm de J1 y la pinza no entraba de frente)
 LIDAR_BAND_M = (.30, .36)
 LIDAR_TRUST_M = (.12, .60)   # el TFmini-S mide desde 10 cm
+# 28/11, usuario: el Recolector arranca siempre con la maceta a 33 cm del lidar (la del ajuste fino); fuera de esto
+# no arranca y pide reubicar el Móvil, en vez de corregir con dos giros de 90° antes del escaneo
+START_LIDAR_M = (.32, .34)
 LIDAR_TO_TRUNK_MM = 273.    # J1 -> eje del árbol = lectura del lidar + esto (con las medidas de arriba)
 # El tronco en cada parada: a la distancia del medio de la franja (60 cm de J1 con 30-36 cm) y 15 cm adelante de J1
 # (26-sim; antes 70 cm a la izquierda)
@@ -336,6 +339,13 @@ class CollectionMission:
                         continue
                 # 26/11, usuario: el Recolector también se ubica con el lidar respecto a la maceta (sin paradas)
                 self.stage = 'distancia a la maceta'
+                if not stop:   # 28/11, usuario: control al inicio (START_LIDAR_M), sin mover la base
+                    meters = await self.lidar_reading(owner)
+                    if meters is None or not START_LIDAR_M[0] <= meters <= START_LIDAR_M[1]:
+                        raise RuntimeError(
+                            f'Reubicá el Móvil: al arrancar el lidar tiene que leer la maceta a '
+                            f'{START_LIDAR_M[0] * 100:.0f}-{START_LIDAR_M[1] * 100:.0f} cm, paralelo a la hilera '
+                            + ('(sin lectura).' if meters is None else f'(lee {meters * 100:.1f} cm).'))
                 note = await self.lidar_trim(owner, name)
                 if note:
                     notes.append(note)
@@ -633,19 +643,24 @@ class CollectionMission:
                 continue
             hop += 1
 
-    async def lidar_trim(self, owner, name):
-        """Rodear árbol (25/11): deja la maceta a LIDAR_BAND_M del TFmini-S (al medio) con un paso al costado: girar
-        90° -> recto -> volver a girar (nunca atrás; el árbol a la izquierda). Sin una lectura confiable no se mueve.
-        Devuelve una nota para el informe o None si ya estaba bien."""
-        self.pot_m, readings = None, []
+    async def lidar_reading(self, owner):
+        """Mediana de 5 lecturas del TFmini-S (m), con la base quieta; None con menos de 3 válidas."""
+        readings = []
         for _ in range(5):
             meters = front_distance(self.control.snapshot(), 'range_lidar_left')
             if meters is not None and math.isfinite(meters):
                 readings.append(meters)
             await self.settle(owner, .1)   # quieto, pero mandando: sin consignas el control corta la recolección
-        if len(readings) < 3:
+        return statistics.median(readings) if len(readings) >= 3 else None
+
+    async def lidar_trim(self, owner, name):
+        """Rodear árbol (25/11): deja la maceta a LIDAR_BAND_M del TFmini-S (al medio) con un paso al costado: girar
+        90° -> recto -> volver a girar (nunca atrás; el árbol a la izquierda). Sin una lectura confiable no se mueve.
+        Devuelve una nota para el informe o None si ya estaba bien."""
+        self.pot_m = None
+        meters = await self.lidar_reading(owner)
+        if meters is None:
             return f'{name}sin lectura del lidar, sin corregir la distancia'
-        meters = statistics.median(readings)
         if not LIDAR_TRUST_M[0] <= meters <= LIDAR_TRUST_M[1]:
             return f'{name}lidar a {meters * 100:.0f} cm (no parece la maceta), sin corregir'
         if LIDAR_BAND_M[0] <= meters <= LIDAR_BAND_M[1]:
