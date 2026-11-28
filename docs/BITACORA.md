@@ -1306,3 +1306,7 @@ Resumen; detalle y cifras en `pruebas-esp32/notas/BITACORA.md` (18/11 y 19/11) y
 - Pendiente del usuario para el lunes 30/11: límites del brazo reimpreso, J1 gira más a la derecha y golpeó el mástil
   (`88613e4`).
 - Commits: `48e58fd`, `4df2279`, `262c106`, `90d2d0e`, `88613e4`. Sin `/pi-sync` (la Pi no estaba): la Pi sigue en `d30846e`.
+- **Después del cierre:** `/verificar-robot` (firmware de las dos placas: pruebas y `pio run` sin warnings; `colcon test`
+  85 OK; FALLA solo la Pi, no accesible) y push a GitHub. `ESTADO.md` recortado a 79 líneas (`e25a099`).
+  **Entrega 7 de R2 commiteada** (`docs/TPF R2/Entrega 7/`: md, ipynb, 11 figuras, 4 drawio, 8 sonidos y una captura
+  suelta del 27/11; 2,3 MB) (`50d1e05`). GitHub en `50d1e05`.
