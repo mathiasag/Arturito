@@ -10,8 +10,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
   batería (< 11 V el brazo sin fuerza); **visión al sol sin probar** (NoIR, detector v4); hoja delante del limón.
 - **J1 sigue con la correa GT2 18 → 84** (engranajes 15 → 80 descartados el 27/11; firmware sin cambios).
   **J1-J3 no se mueven a mano** (reductoras duras, rompe lo impreso): probar con el joystick, en pasos cortos.
-- **Buzzer (H8):** `nodo_buzzer` probado en la Pi sin el buzzer (GPIO 27); falta conectarlo y oírlo. Faltan luz y habilitación.
-- **Guía del día de la demo:** `docs/html/checklist_demo.html` (publicada, ID en `CONEXIONES.md`).
+- **Buzzer (H8):** `nodo_buzzer` probado en la Pi sin el buzzer (GPIO 27); falta oírlo. Guía de la demo: `checklist_demo.html`.
 - **Sin sincronizar con la Pi** (en `d30846e`): `4df2279`, `262c106`, `90d2d0e` del puente (28/11). Antes de usarlos:
   `/verificar-robot` y `/pi-sync`. Brazo reimpreso: J1 gira más a la derecha y golpeó el mástil (límites el lunes 30/11).
 
