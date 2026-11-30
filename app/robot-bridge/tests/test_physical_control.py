@@ -320,10 +320,13 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         # 25/11: dos homings cortados por RANGE_FRONT_TOO_OLD con la base quieta
         front = next(source for source in self.evidence['sources'] if source['key'] == 'range_front')
         front['age_ms'] = 5000
+        # 30/11: lo mismo con los bumpers (cortes del enlace de la S3 moviendo el brazo)
+        next(source for source in self.evidence['sources'] if source['key'] == 'bumpers')['age_ms'] = 5000
         for mode in ('arm', 'homing'):
-            self.assertFalse(any('RANGE_FRONT' in r for r in self.control.blockers(mode)), mode)
+            self.assertFalse(any('RANGE_FRONT' in r or 'BUMPERS' in r for r in self.control.blockers(mode)), mode)
         for mode in ('base', 'combined'):
             self.assertIn('RANGE_FRONT_TOO_OLD', self.control.blockers(mode), mode)
+            self.assertIn('BUMPERS_TOO_OLD', self.control.blockers(mode), mode)
 
     async def test_j1_pressing_its_switch_far_from_zero_stops_the_recovery_but_not_the_firmware_homing(self):
         # 26/11, en el robot: la correa de J1 saltó 51°; el mv de la recuperación la empujaba contra su final de carrera
