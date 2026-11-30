@@ -45,8 +45,8 @@ PARK_TIMEOUT = 30
 PARK_COMMAND = 'mv 3 17 4'
 FOLDED_Q3, UNFOLD_Q2, UNFOLD_Q3 = 70., 46.7, 50.   # punta.py: de la canasta pasa por (J2 46,7°, J3 50°) al reposo
 # 25/11, en el robot: homing con J1 en la canasta (130,03°): el intermedio con J1 ahí estaba fuera de rango (hasta 130°) y,
-# con J1 > 118°, el firmware solo deja poses plegadas. Primero J1 a UNFOLD_Q1 sin desplegar (punta.DESPLEGAR)
-BASKET_Q1, UNFOLD_Q1 = 118., 100.
+# con J1 > J1_MAX_NORMAL (111° desde el 30/11; antes 118), el firmware solo deja poses plegadas. Primero J1 a UNFOLD_Q1 sin desplegar (punta.DESPLEGAR)
+BASKET_Q1, UNFOLD_Q1 = 111., 100.
 # Homing rechazado por el firmware con el cero ya conocido (20/11): el brazo frenado se asienta abajo (J2 2,2°, J3 2,9°),
 # fuera de la franja del cuatro barras (con J2 < 3,4° J3 puede llegar a ~1°), o J2 quedó más arriba de 25°. Como pide el
 # firmware, primero "j 2 <grados>" (también valida la franja) y otra vez "h". Un solo intento por homing
