@@ -30,7 +30,7 @@ TRABAJO PRÁCTICO FINAL 2026S2
 ---
 ## **Resumen**
 
-Esta entrega presenta Arturito, la aplicación de celular con la que se maneja el robot "Arturito R2D2". La app no habla directamente con los motores ni con los sensores: se conecta a un programa en la Raspberry Pi, el puente, que traduce los botones de la app a mensajes de ROS 2 y los mensajes de ROS 2 a datos que la app puede mostrar. La versión descrita es la 0.15.6, instalada en un Poco X6 Pro y en una tablet Xiaomi Pad 5.
+Esta entrega presenta Arturito, la aplicación de celular con la que se maneja el robot "Arturito R2D2". La app no habla directamente con los motores ni con los sensores: se conecta a un programa en la Raspberry Pi, el puente, que traduce los botones de la app a mensajes de ROS 2 y los mensajes de ROS 2 a datos que la app puede mostrar. La versión descrita es la 0.15.7, instalada en un Poco X6 Pro.
 
 El informe sigue los puntos de la consigna:
 
@@ -86,7 +86,7 @@ Se usan dos formas de comunicación sobre esa red:
 - HTTP para las órdenes. Cada botón de la app es un pedido HTTP (POST, PUT, DELETE o GET) a una dirección del puente, por ejemplo `POST /api/v1/physical/input` para mover el robot. El puente responde si aceptó o rechazó la orden y por qué.
 - WebSocket para la telemetría. Es una conexión que queda abierta [2]: el puente envía al celular, una vez por segundo, un resumen en JSON con el estado de la base y del brazo, la batería, los sensores, las alarmas y los limones detectados. La app no tiene que preguntar cada vez.
 
-Todas las rutas exigen una clave de conexión que la app manda en la cabecera `Authorization: Bearer <clave>` [3]. La clave la genera la Pi la primera vez y se carga una sola vez en la pantalla Conexión. Sin clave, el puente responde 401 y no acepta la conexión.
+Todas las rutas exigen una clave de conexión que la app manda en la cabecera `Authorization: Bearer <clave>`. La clave la genera la Pi la primera vez y se carga una sola vez en la pantalla Conexión. Sin clave, el puente responde 401 y no acepta la conexión.
 
 Las rutas principales del puente son:
 
@@ -105,14 +105,14 @@ Las rutas principales del puente son:
 <!-- celda -->
 #### El puente en la Raspberry Pi
 
-El puente es un programa en Python hecho con FastAPI [4], el servidor web que atiende a la app, que además es un nodo de ROS 2 (con `rclpy`). Por eso puede hacer las dos cosas: recibir pedidos HTTP y publicar o leer tópicos de ROS 2. Arranca solo al prender la Pi con un servicio de `systemd` que, en orden, lanza los agentes micro-ROS de los dos ESP32, la visión y el puente.
+El puente es un programa en Python hecho con FastAPI, el servidor web que atiende a la app, que además es un nodo de ROS 2 (con `rclpy`). Por eso puede hacer las dos cosas: recibir pedidos HTTP y publicar o leer tópicos de ROS 2. Arranca solo al prender la Pi con un servicio de `systemd` que, en orden, lanza los agentes micro-ROS de los dos ESP32, la visión y el puente.
 
 El puente no deja pasar las órdenes sin revisarlas: verifica que la telemetría de la placa esté vigente, limita la velocidad (0,25 m/s y 1 rad/s, los mismos máximos del firmware), rechaza mover las articulaciones del brazo si no se hizo el homing y admite un solo dueño del mando a la vez.
 
 <!-- celda -->
 #### Tramo 2: ROS 2 dentro de la Pi
 
-En ROS 2 cada programa es un nodo y los nodos se pasan datos por tópicos: uno publica en un tópico con nombre (por ejemplo `/cmd_vel`) y cualquier otro que se suscriba a ese nombre recibe los mensajes [5]. El que publica no necesita saber quién escucha. Así el puente, la visión y los ESP32 funcionan como piezas separadas que se pueden probar por su cuenta.
+En ROS 2 cada programa es un nodo y los nodos se pasan datos por tópicos: uno publica en un tópico con nombre (por ejemplo `/cmd_vel`) y cualquier otro que se suscriba a ese nombre recibe los mensajes [3]. El que publica no necesita saber quién escucha. Así el puente, la visión y los ESP32 funcionan como piezas separadas que se pueden probar por su cuenta.
 
 La Fig. 2 muestra los tópicos que usa la app a través del puente. Los amarillos los publica el robot y el puente los lee para la telemetría; los rojos los publica el puente para dar órdenes.
 
@@ -138,29 +138,31 @@ La Fig. 2 muestra los tópicos que usa la app a través del puente. Los amarillo
 | `/limon/todos` | `geometry_msgs/PoseArray` | Visión | Posición 3D de cada limón detectado (m, marco de la cámara izquierda) |
 | `/yolo/left/image_annotated` | `sensor_msgs/Image` | Visión | Imagen con las cajas de YOLO, para la pantalla Visión |
 
-Todos los valores van en unidades del SI y con el marco de referencia indicado en el mensaje, como pide la convención de ROS [6].
+Todos los valores van en unidades del SI y con el marco de referencia indicado en el mensaje, como pide la convención de ROS [4].
 
 <!-- celda -->
 #### Tramo 3: micro-ROS entre la Pi y los ESP32
 
-Los ESP32 no tienen memoria para correr ROS 2 completo. Usan micro-ROS [7], una versión reducida que habla el protocolo DDS-XRCE [8] por el cable USB. En la Pi corre un agente micro-ROS por placa: recibe los mensajes del ESP32 por el puerto serie y los publica como tópicos normales de ROS 2, y al revés. Para el resto del sistema, la S3 y la WROOM son dos nodos más.
+Los ESP32 no tienen memoria para correr ROS 2 completo. Usan micro-ROS [5], una versión reducida que habla el protocolo DDS-XRCE por el cable USB. En la Pi corre un agente micro-ROS por placa: recibe los mensajes del ESP32 por el puerto serie y los publica como tópicos normales de ROS 2, y al revés. Para el resto del sistema, la S3 y la WROOM son dos nodos más.
 
 La variable `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` hace que los tópicos queden dentro de la Pi y no se mezclen con otras computadoras de la red que también usan ROS 2.
 
 <!-- celda -->
 ### **1.2 La aplicación y la pantalla Conexión**
 
-La app es nativa de Android, escrita en Kotlin con Jetpack Compose [9] para la interfaz. Usa OkHttp [10] para HTTP y WebSocket, y MapLibre [11] con la cartografía de OpenStreetMap [12] para el mapa. Funciona desde Android 8.0 y se adapta a tablet o celular acostado (en vertical pide girarlo, porque los joysticks no entran).
+La app es nativa de Android, escrita en Kotlin con Jetpack Compose para la interfaz. Usa OkHttp para HTTP y WebSocket, y MapLibre con la cartografía de OpenStreetMap para el mapa. Funciona desde Android 8.0 y se adapta a tablet o celular acostado (en vertical pide girarlo, porque los joysticks no entran).
 
 Arriba hay una barra con cinco pestañas: Control, Visión, Mapa, Estado y Conexión, un botón de modo claro u oscuro y, debajo del título de cada pantalla, una luz con el estado del enlace («Puente conectado» o «Buscando el robot»).
 
-Las capturas de las Fig. 3, 4, 6, 8, 9, 10 y 11 son de la versión 0.15.6 en el Poco X6 Pro, tomadas el 27/11 con la Raspberry Pi apagada: muestran la interfaz completa, pero sin datos del robot («Sin mensajes», «Sin lectura»).
+Las capturas de las Fig. 3, 4, 6, 8, 9, 10 y 11 son de la versión 0.15.7 en el Poco X6 Pro, tomadas el 30/11 con la app conectada al robot en el laboratorio, frente al arbolito con 3 limones.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/1AK_hc3tIhg4W_999mZz5Q_erFMGTyjeZ=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/1AK_hc3tIhg4W_999mZz5Q_erFMGTyjeZ=w2401" width="800" />
   <br>
-  <b>Fig. 3.</b> Pantalla Conexión, buscando el robot.
+  <b>Fig. 3.</b> Pantalla Conexión con el robot conectado: puente, ROS 2, móvil y brazo en línea.
 </p>
+
+En la Fig. 3 la app está conectada al robot: la luz de arriba dice «Puente conectado» y las cuatro tarjetas están en línea, es decir, el puente responde, ROS 2 corre en la Pi y llegan mensajes de las dos ESP32. El recuadro verde «Acceso al robot» indica que la conexión está activa; para cambiar la dirección hay que tocar Desconectar.
 
 | Elemento | Qué hace |
 |---|---|
@@ -176,10 +178,12 @@ Las capturas de las Fig. 3, 4, 6, 8, 9, 10 y 11 son de la versión 0.15.6 en el 
 En la pestaña Control se elige el modo: Modo manual, Modo Recolector, Modo Recolección o Rodear árbol. En el modo manual se elige qué mandar: el móvil, el brazo o ambos, y se toca Habilitar mando.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/1huspY9vVmlV6LWnBntKXkMHfyhGdsblk=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/1huspY9vVmlV6LWnBntKXkMHfyhGdsblk=w2401" width="800" />
   <br>
-  <b>Fig. 4.</b> Control, modo manual con el móvil y el brazo. Sin telemetría, Habilitar mando y Hacer homing quedan desactivados y el límite de velocidad queda en 4 cm/s hasta que el puente anuncia el suyo (25 cm/s).
+  <b>Fig. 4.</b> Control, modo manual con el móvil y el brazo, antes de tocar Habilitar mando. El puente anuncia su límite (25 cm/s) y la velocidad medida por la odometría (0 cm/s).
 </p>
+
+En la Fig. 4 están marcados Control del móvil y Control del brazo, así que se ven los dos tableros: a la izquierda el joystick de tracción con su deslizador de velocidad (4 cm/s pedidos, sobre un máximo de 25 cm/s; la franja roja del final marca la zona que pide confirmación) y a la derecha el joystick de hombro y codo, los botones de giro de J1 y los deslizadores de la pinza. Los joysticks están en gris porque el mando todavía no se habilitó, y el texto junto a Hacer homing avisa que, hasta buscar el cero, solo responden la pinza y la muñeca.
 
 | Control | Qué hace | Qué publica el puente |
 |---|---|---|
@@ -245,10 +249,12 @@ La recolección se maneja desde la pestaña Control, en tres modos:
 - Rodear árbol: igual que el anterior, pero con paradas cada 90° alrededor del árbol (la cantidad de paradas se elige en la app).
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/11mtUCXO4vW8-mG-aaJDuglyr-CJ9cgNy=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/11mtUCXO4vW8-mG-aaJDuglyr-CJ9cgNy=w2401" width="800" />
   <br>
-  <b>Fig. 6.</b> Control en Modo Recolector: estado del brazo, visión estéreo y botón para iniciar la misión.
+  <b>Fig. 6.</b> Control en Modo Recolector: estado del brazo, imagen de la cámara con los 3 limones detectados y su distancia, coordenadas de cada limón y botón para iniciar la misión.
 </p>
+
+En la Fig. 6 la cámara izquierda ve el arbolito del laboratorio con 3 limones, cada uno con su caja de YOLO y su distancia (64, 83 y 90 cm); a la derecha está la lista con las coordenadas de cada limón respecto de la cámara. El brazo todavía no tiene el homing hecho (etiqueta roja «Buscar finales de carrera»), por eso el botón Iniciar Modo Recolector está desactivado y el estado de la misión es Inactivo.
 
 Las tres pantallas de recolección tienen la misma forma (Fig. 6): arriba el estado del brazo con su botón de homing, en el medio la imagen de la cámara con los limones localizados y abajo los controles de la misión. Cambian los controles de abajo; los de la misión son:
 
@@ -281,12 +287,14 @@ Mientras la misión corre, la app manda un latido cada 250 ms. Si el puente no r
 ### **2.3 Pantalla Visión**
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/17mqeKN6Qhd8GGDQ3efY3Iea130XHoajH=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/17mqeKN6Qhd8GGDQ3efY3Iea130XHoajH=w2401" width="800" />
   <br>
-  <b>Fig. 8.</b> Pantalla Visión, con las cámaras sin enlace.
+  <b>Fig. 8.</b> Pantalla Visión en vivo: cámara izquierda con las cajas de YOLO, la confianza y la distancia de cada limón, y sus coordenadas.
 </p>
 
-Antes y durante la recolección, el operador puede ver lo que ve el robot. El interruptor Ver cámaras pide las imágenes al puente y la luz de al lado indica si están En vivo, Conectando, Sin imagen o Apagadas. Los botones Izquierdo, Central y Derecho eligen la vista: la cámara izquierda con las cajas de YOLO, la izquierda rectificada y la derecha rectificada; en todas se marca cada limón con su distancia. Para no cargar la Pi, el puente se suscribe a una cámara solo mientras la app la pide y deja de hacerlo 3 s después. Si la visión estaba apagada, el puente la prende.
+En la Fig. 8 la vista Izquierdo está en vivo y muestra los 3 limones del arbolito: cada caja azul lleva la clase y la confianza de YOLO (entre 0,65 y 0,84), el círculo amarillo marca el limón y el número, su distancia a la cámara (64, 84 y 89 cm). Debajo, la lista «Limones localizados · 3» da la posición de cada uno en centímetros: X hacia la derecha, Y hacia abajo y Z hacia adelante de la cámara.
+
+Antes y durante la recolección, el operador puede ver lo que ve el robot. El interruptor Ver cámaras pide las imágenes al puente y la luz de al lado indica si están En vivo, Conectando, Sin imagen o Apagadas. Los botones Izquierdo, Central y Derecho eligen la vista: la cámara izquierda con las cajas de YOLO, la izquierda rectificada y la derecha rectificada; en todas se marca cada limón con su caja, la confianza del detector y su distancia. Debajo de la imagen está la lista de limones localizados con sus coordenadas X, Y, Z en centímetros respecto de la cámara izquierda. Para no cargar la Pi, el puente se suscribe a una cámara solo mientras la app la pide y deja de hacerlo 3 s después. Si la visión estaba apagada, el puente la prende.
 
 <!-- celda -->
 ### **2.4 Cómo funciona con ROS 2**
@@ -310,10 +318,12 @@ En cada paso el puente actualiza el estado de la misión, que viaja en la teleme
 ### **3.1 Pantalla Mapa**
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/1gdg3YksCcYVpKtyJPEFRbLg-gghdOR07=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/1gdg3YksCcYVpKtyJPEFRbLg-gghdOR07=w2401" width="800" />
   <br>
   <b>Fig. 9.</b> Pestaña Mapa: cartografía de OpenStreetMap, área de trabajo frente a la facultad y estado del GPS.
 </p>
+
+En la Fig. 9 el mapa muestra el área de trabajo guardada (el polígono rojo de 4 vértices) sobre la cartografía de OpenStreetMap, frente a la facultad. La etiqueta «GPS sin datos» indica que todavía no llega una posición real del robot. A la derecha, «Área lista» confirma que hay un polígono válido y el botón Enviar área a la Pi está habilitado.
 
 El mapa se carga con MapLibre y la cartografía de OpenStreetMap, y se puede desplazar y ampliar. Cuando la telemetría trae una coordenada GPS, la app dibuja el robot como un punto, con una línea que marca su recorrido (hasta 600 puntos) y la cámara lo sigue. Una luz indica «Posición recibida» o «GPS sin datos».
 
@@ -325,10 +335,12 @@ Estado actual: la capa de posición se probó el 19/11 (versión 0.4) con el GPS
 ### **3.2 Pantalla Estado: el robot en línea**
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/12BMaFRFRigs3_kfcaSE20J4lA8CGRRg4=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/12BMaFRFRigs3_kfcaSE20J4lA8CGRRg4=w2401" width="800" />
   <br>
-  <b>Fig. 10.</b> Pantalla Estado: conexiones, sensores y alertas (sin lecturas, con la Pi apagada).
+  <b>Fig. 10.</b> Pantalla Estado con el robot conectado: batería a 11,86 V, móvil quieto, distancias de los ultrasonidos y del lidar, bumpers sin contacto y brazo con el homing pendiente.
 </p>
+
+En la Fig. 10 el robot está quieto en el laboratorio: la LiPo tiene 11,86 V, la odometría mide 0,0 cm/s, el ultrasonido del frente ve un obstáculo a 40 cm, el izquierdo a 133 cm y el derecho a 37 cm, el lidar izquierdo mide 50 cm hasta la maceta y ningún bumper está tocado. Arriba a la derecha, «Ningún sensor activo» indica que no hay alertas de sensores. En Alertas aparece «Seguridad del móvil: sin comandos», que es el estado normal de la base cuando nadie la está manejando, y el brazo figura con el homing pendiente.
 
 Es el tablero del robot en línea, que se actualiza con cada mensaje de telemetría:
 
@@ -434,10 +446,12 @@ Los archivos están en la carpeta `sonidos/` (Sonido1 a Sonido8, en el orden de 
 ### **4.1 Editor de la geocerca**
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/1zvlSqct6MWQ6ZUSUvF1dzz12PzM7tvM5=w2400" width="800" />
+  <img src="https://lh3.googleusercontent.com/d/1zvlSqct6MWQ6ZUSUvF1dzz12PzM7tvM5=w2401" width="800" />
   <br>
   <b>Fig. 11.</b> Editor de la geocerca: polígono de 4 vértices y 732 m² sobre el mapa.
 </p>
+
+En la Fig. 11 el editor está abierto («Edición de área»): el polígono «Zona de operación» tiene 4 vértices y 732,1 m², y el mensaje «Geocerca guardada cargada. Sin enviar al robot.» aclara que es la copia del celular. Para mover o agregar puntos hay que activar Editar puntos y tocar el mapa.
 
 | Control | Qué hace |
 |---|---|
@@ -446,7 +460,7 @@ Los archivos están en la carpeta `sonidos/` (Sonido1 a Sonido8, en el orden de 
 | Deshacer / Vaciar | Quita el último cambio o todos los puntos |
 | Cerrar polígono | Cierra el área; la app rechaza polígonos con lados cruzados |
 | Guardar geocerca / Cargar guardada | Guarda el polígono en el celular o lo recupera |
-| Exportar GeoJSON | Guarda el polígono como archivo GeoJSON [13] |
+| Exportar GeoJSON | Guarda el polígono como archivo GeoJSON [6] |
 | Enviar área a la Pi | Manda el polígono al puente (`PUT /api/v1/geofence`) |
 
 La app muestra la cantidad de vértices (3 a 64) y el área aproximada en m².
@@ -462,7 +476,9 @@ Estado actual: el polígono queda guardado en la Pi, pero el robot todavía no l
 ---
 ## **5. Video demo y código**
 
-Video demo (YouTube): PENDIENTE (enlace).
+Video demo (YouTube): lista de reproducción «Entrega 7 Robótica 2». Tocar la imagen para abrirla.
+
+<p align="center"><a href="https://www.youtube.com/watch?v=fHViPpditls&list=PLUWFQWl_KQVU"><img src="https://img.youtube.com/vi/fHViPpditls/hqdefault.jpg" width="560" /></a><br><a href="https://www.youtube.com/playlist?list=PLUWFQWl_KQVU">Ver la lista completa</a></p>
 
 El código está en la carpeta del proyecto: la app en `app/android-app/` (Kotlin) y el puente en `app/robot-bridge/` (Python). El puente tiene 138 pruebas automáticas (validación de órdenes, cortes del enlace, geocerca, sesiones), que pasan en la Pi; la app tiene pruebas unitarias del protocolo y de la geocerca, y compila sin errores con `assembleDebug` y `lintDebug`.
 
@@ -476,7 +492,7 @@ Los diagramas de este cuaderno están hechos en draw.io y se pueden editar: carp
 |---|---|---|
 | El GPS UP501 no publica en ROS 2 | Con el robot real el mapa muestra «GPS sin datos» | Nodo que publique `/gps/fix` (`NavSatFix`) y leerlo en el puente |
 | La geocerca no se aplica al movimiento | El robot puede salir del polígono | Frenar el móvil fuera del área; con el error del GPS (varios metros), sirve solo para áreas grandes |
-| El brazo se está reimprimiendo (se rompió el 26/11) | No se pueden repetir todavía las pruebas de recolección completas | Montarlo, hacer el homing y repetir una recolección para el video |
+| El brazo se reimprimió después de romperse el 26/11 y la pieza nueva deja girar más a J1 (llegó a tocar el mástil) | Hasta ajustar sus límites no se repite una recolección completa | Medir los límites de J1, J2 y J3 con el joystick, hacer el homing y grabar una recolección para el video |
 | Enlace por Wi-Fi o datos móviles | Con mala señal el mando se corta seguido | Las protecciones de la sección 1.5 frenan el robot; en la demo, operar cerca del robot |
 
 <!-- celda -->
@@ -490,27 +506,13 @@ Las referencias siguen el formato IEEE y se citan en el texto con su número ent
 
 [2] I. Fette y A. Melnikov, "The WebSocket protocol," IETF, RFC 6455, dic. 2011. [En línea]. Disponible en: [https://www.rfc-editor.org/rfc/rfc6455](https://www.rfc-editor.org/rfc/rfc6455)
 
-[3] M. Jones y D. Hardt, "The OAuth 2.0 authorization framework: Bearer token usage," IETF, RFC 6750, oct. 2012. [En línea]. Disponible en: [https://www.rfc-editor.org/rfc/rfc6750](https://www.rfc-editor.org/rfc/rfc6750)
+[3] Open Robotics, "Understanding topics," ROS 2 Documentation: Jazzy. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html)
 
-[4] S. Ramírez, "WebSockets," FastAPI Documentation. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://fastapi.tiangolo.com/advanced/websockets/](https://fastapi.tiangolo.com/advanced/websockets/)
+[4] T. Foote y M. Purvis, "Standard units of measure and coordinate conventions," ROS Enhancement Proposal REP 103, oct. 2010. [En línea]. Disponible en: [https://www.ros.org/reps/rep-0103.html](https://www.ros.org/reps/rep-0103.html)
 
-[5] Open Robotics, "Understanding topics," ROS 2 Documentation: Jazzy. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html)
+[5] micro-ROS, "Features and architecture," micro-ROS Documentation. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://micro.vulcanexus.org/docs/overview/features/](https://micro.vulcanexus.org/docs/overview/features/)
 
-[6] T. Foote y M. Purvis, "Standard units of measure and coordinate conventions," ROS Enhancement Proposal REP 103, oct. 2010. [En línea]. Disponible en: [https://www.ros.org/reps/rep-0103.html](https://www.ros.org/reps/rep-0103.html)
-
-[7] micro-ROS, "Features and architecture," micro-ROS Documentation. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://micro.vulcanexus.org/docs/overview/features/](https://micro.vulcanexus.org/docs/overview/features/)
-
-[8] Object Management Group, "DDS for eXtremely Resource Constrained Environments (DDS-XRCE), versión 1.0," OMG, formal/20-02-01, feb. 2020. [En línea]. Disponible en: [https://www.omg.org/spec/DDS-XRCE/](https://www.omg.org/spec/DDS-XRCE/)
-
-[9] Google, "Jetpack Compose," Android Developers. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://developer.android.com/compose](https://developer.android.com/compose)
-
-[10] OkHttp, "Overview," OkHttp Documentation. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://lysine.dev/okhttp/](https://lysine.dev/okhttp/)
-
-[11] MapLibre, "MapLibre Native Android," API Documentation. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://maplibre.org/maplibre-native/android/api/](https://maplibre.org/maplibre-native/android/api/)
-
-[12] OpenStreetMap Foundation, "Copyright and license," OpenStreetMap. Consultado: 27 nov. 2026. [En línea]. Disponible en: [https://www.openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)
-
-[13] H. Butler, M. Daly, A. Doyle, S. Gillies, S. Hagen y T. Schaub, "The GeoJSON format," IETF, RFC 7946, ago. 2016. [En línea]. Disponible en: [https://www.rfc-editor.org/rfc/rfc7946](https://www.rfc-editor.org/rfc/rfc7946)
+[6] H. Butler, M. Daly, A. Doyle, S. Gillies, S. Hagen y T. Schaub, "The GeoJSON format," IETF, RFC 7946, ago. 2016. [En línea]. Disponible en: [https://www.rfc-editor.org/rfc/rfc7946](https://www.rfc-editor.org/rfc/rfc7946)
 
 <!-- celda -->
 ---
