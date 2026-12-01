@@ -50,7 +50,7 @@ G = {
  ],
  'placas': [
   (R1/'Entrega 6/Imagenes/fig1.png', 'g_36gp555', 'Motor 36GP-555 con encoder Hall (J1, J2 y J3).'),
-  (R1/'Entrega 6/Imagenes/fig9.png', 'g_encoder_optico', 'Encoder óptico (el del motor 5840 de la E5, descartado).'),
+  (R1/'Entrega 6/Imagenes/fig9.png', 'g_encoder_optico', 'Encoder óptico 38S6G5 de 1000 PPR (J2 y J3 en la E6).'),
   (D/'fotos/TFmini-S lidar/WhatsApp Image 2026-11-25 at 20.30.14 (1).jpeg', 'g_tfmini_etiqueta', 'TFmini-S: 5~V, interfaz UART.'),
   (D/'fotos/TFmini-S lidar/WhatsApp Image 2026-11-25 at 20.30.15.jpeg', 'g_tfmini_mano', 'TFmini-S, el lidar lateral izquierdo, con su caja.'),
   (D/'fotos/TFmini-S lidar/WhatsApp Image 2026-11-25 at 20.30.14.jpeg', 'g_tfmini_cables', 'TFmini-S con sus cables (verde TX, rojo 5~V, negro GND).'),
