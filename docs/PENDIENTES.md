@@ -20,7 +20,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
       por parada). Preguntar al usuario antes de hacerlos.
    8. **Rodear árbol completo con la entrada desde abajo** (solo se probó con `punta.py` y en el Recolector). Ver si
       el buzzer pita por la maceta en cada parada.
-   9. `arrancar_pi.sh`: `timeout -k 2 3` en los `ros2 topic echo` (dejan Fast DDS trabado) y lanzar `nodo_buzzer`.
+   9. `arrancar_pi.sh`: `timeout -k 2 3` en los `ros2 topic echo` (dejan Fast DDS trabado). ~~Lanzar `nodo_buzzer`~~ (1/12).
    10. Lista día por día hasta el viernes: página "Puesta a punto Arturito" (bitácora del 1/12); lo más urgente,
       **la visión al sol** (ítem 2 de 0000z).
    - **Después de la demo:** **D** (antes del 2.º intento, reubicarse exacto a 61 cm; hoy reintenta sin mover la base);
@@ -43,7 +43,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
    0. Revisar la guía de la demo (`docs/html/checklist_demo.html`): cómo se apaga la Pi y si hay video de respaldo.
    1. ~~**Brazo reimpreso:** montar, límites, homing, ajuste fino~~ (30/11: con la biela nueva se rehízo todo; bitácora).
    1b. **H8 (guía R2), buzzer:** conectado (VCC pin 17, GND pin 9, I/O GPIO 27 pin 13) y probado el 1/12 (`listo` y
-      `mision` se oyen). Falta: que el nodo arranque con `arrancar_pi.sh` (jueves, si no molesta) y, después de la demo,
+      `mision` se oyen). Ya arranca con `arrancar_pi.sh` (1/12). Después de la demo:
       que el puente publique `mision`/`fin` en `/buzzer/aviso`.
       Luego: LED al GPIO 17 si hay y habilitación física del brazo con estado visible.
    2. **Prueba de la visión al sol** (robot quieto afuera, 2-3 limones a 60-100 cm, sol y sombra): detección del v4 con

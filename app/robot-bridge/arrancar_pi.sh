@@ -62,6 +62,15 @@ else
   echo "puente lanzado en $HOST:18006 (log $DIR/bridge.log)"
 fi
 
+# 1/12: buzzer (H8, GPIO 27): avisos de seta, bumpers, HC-SR04, enlace, homing y batería. Sin él, todo sigue igual.
+if pgrep -f "^/usr/bin/python3 .*/lib/mision/nodo_buzzer" > /dev/null; then
+  echo "buzzer: ya corre"
+else
+  ( source ~/recolector_de_frutas/ros2_ws/install/setup.bash && FASTDDS_BUILTIN_TRANSPORTS=UDPv4 \
+    nohup setsid ros2 run mision nodo_buzzer > ~/logs/buzzer.log 2>&1 < /dev/null & )
+  echo "buzzer lanzado (log ~/logs/buzzer.log)"
+fi
+
 # Espera corta y resumen: placas y visión
 for _ in $(seq 1 20); do timeout 3 ros2 topic echo /brazo/estado --once > /dev/null 2>&1 && break; sleep 1; done
 printf "brazo: "; timeout 4 ros2 topic echo /brazo/estado --once --field data 2>/dev/null | head -1 || echo "sin mensajes"
