@@ -41,6 +41,11 @@ docs/manual/*.out
 docs/manual/*.toc
 # PDF compilado del manual (~6 MB): se comparte por Drive
 docs/manual/manual.pdf
+# Resumen de las entregas (una hoja por entrega, 3,4 MB): se comparte por Drive
+docs/resumen_entregas/*.pdf
+docs/resumen_entregas/*.aux
+docs/resumen_entregas/*.log
+docs/resumen_entregas/*.out
 
 # Fotos y pesos de las piezas en PDF (30 MB): están en Drive; las fotos van en Imagenes/Fig18a de la Entrega 7
 docs/**/Partes_del_brazo/*.pdf
