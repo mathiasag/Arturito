@@ -1405,3 +1405,35 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   `~/logs/agente_base_caido_20261201.log`).
 - Respaldos en la Pi: `collection_mission.py.antes_20261201`, `.antes_{zona,lidar,tronco,plegado63}_20261201` y
   `punta.py.antes_plegado63_20261201`.
+- **Tarde (Recolector y Rodear árbol, a pedido del usuario):**
+  - **Lidar en los dos modos:** arranca con 20-60 cm (antes 25-40 en Rodear árbol; el Recolector solo con 32-34 y sin
+    moverse, decisión del 28/11 que se revierte) y se corre solo a 32-34 con 2 reintentos (cada corrección extiende
+    `run_until` 60 s). `START_LIDAR_M` eliminado.
+  - **Escaneo de 8 s** como mínimo en los dos modos (`AROUND_SCAN_SECONDS`, en `start_scan`; la app manda 3).
+  - **Alcance y zona más angostos en Rodear árbol:** en la 2.ª parada quiso agarrar un limón lejos y fallaban los que
+    no quedaban a ~67 cm (lo que muestra la app es la distancia a la cámara). Con los 11 puntos del ajuste fino, lo que
+    hace falta adelante crece ≈ +0,55 cm por cm de distancia (R² 0,60; error típico 1,4 cm contra 2,2 con el +8 fijo;
+    LOO 1,8): a 58-59 cm en la visión la pinza quedaba ~2 cm corta. `AROUND_REACH_MM` 585-635 → 595-625 y
+    `ZONA_SEGURA_DIST_MM` 499-632 → 520-580. La recta no se aplicó (plan B, después de la demo).
+  - **Homing:** a las 13:29 el cero de J1 se había corrido −0,82° en 1 h: la correa no es la causa principal.
+  - **Entrada desde abajo** (`punta.py`, firmware serie): con la pinza horizontal entra 8 cm abajo y sube vertical
+    (`ENTRADA_ABAJO_MM` 80, `PASO_SUBIDA` 30); en los videos (VID_20261201_142423/143309) pasaba de largo y el limón
+    quedaba sobre la muñeca → meta 6 cm atrás (`ABAJO_ATRAS_MM` 60): 3 de 3 (VID_20261201_144015). Comando
+    `abajo <mm> [<atrás>]`. A < ~55 cm de J1 no hay salida ("no puede retroceder ni 1 cm"): opción B del usuario,
+    mensaje "no se puede agarrar desde abajo: muy cerca de J1" y no se intenta.
+  - **Recolector completo con todo lo nuevo: anduvo** (usuario).
+  - Suite del puente: 157 OK (pruebas nuevas: reubicación 610/550 y sin movimiento, tronco por la visión, pinza corta,
+    lidar en float32 y con 2 reintentos, arranque 20-60 en los dos modos, escaneo de 8 s, `VEL_TRAMO`).
+  - **Puente trabado en `rclpy.create_node`** (~15:56): 19 puertos de Fast DDS abandonados en `/dev/shm` (probable:
+    `ros2 topic echo` colgados de `arrancar_pi.sh`, cuyo `timeout` va sin `-k`, y procesos cerrados con `kill -9`).
+    Diagnóstico con `PYTHONFAULTHANDLER` y `timeout -s ABRT`; arreglo: `parar_vision.sh`, `fastdds shm clean`,
+    `arrancar_pi.sh`. Volvió a pasar y lo arregló reiniciar la Pi. Con la Pi recién prendida (carga 5,5) el homing se
+    cortó: esperar 1-2 min. Propuesto (sin hacer): `timeout -k 2 3` en los `ros2 topic echo` de `arrancar_pi.sh`.
+  - **Buzzer (H8) conectado y probado:** VCC al pin 17 (3V3, para no poner dos cables en el tornillo del pin 1 del
+    GPS), GND pin 9, I/O pin 13 (GPIO 27); `gpio=27=op,dh` ya estaba. Suenan `listo`, `mision`, bumpers y seta. Nuevo
+    aviso `obstaculo` (3 pips) con cualquier HC-SR04 a < 0,20 m (donde frena la base), despejado a 0,25 m. Subido a la
+    Pi (`nodo_buzzer.py.antes_20261201`, `colcon build --packages-select mision`); se lanza a mano.
+  - `pi5.html`: buzzer cableado (dibujo del módulo y del header) y el LiDAR va a la WROOM, no a la Pi; `todo.html`
+    republicado. Página "Puesta a punto Arturito" (lista por día hasta el viernes y recetas si algo falla):
+    publicacion-historica/artifact/DUvrsVFUvDwZ3sF2YppoPC (privada).
+  - Respaldos en la Pi: `collection_mission.py.antes_*` de cada paso y `punta.py.antes_*`.

@@ -120,3 +120,12 @@ el Recolector y Recolección siguen como estaban.
   `punta.py` (5 plegados) y recién después en la tarea.
 - **Homing de J1 con cero a 8 °/s** (antes 3; iba a pulsos y vibraba la pinza). Sin cero sigue a 1,5 °/s: después de la demo.
 - Se mantiene `PICK_TRIES` 2. No se tocan la visión, las cámaras, el mástil, la TF ni el firmware (salvo el homing de J1).
+- **Tarde, el Recolector también** (pedido del usuario; revierte el 28/11): arranca con el lidar a 20-60 cm y se
+  corrige solo a 32-34 (2 reintentos), y escanea 8 s como mínimo, igual que Rodear árbol.
+- **Rodear árbol, alcance 59,5-62,5 y zona 52-58 cm** (en la visión): el ajuste fino fijo (+8 cm adelante) queda corto
+  lejos de los 11 puntos. Se prefiere angostar a cambiar el modelo antes de la demo; la corrección que dependa de la
+  distancia queda para después.
+- **Entrada desde abajo** para el agarre (`punta.py`): 6 cm atrás y 8 abajo del limón, subiendo vertical. Si no hay
+  plan desde abajo (limón a < ~55 cm de J1), **se saltea con un mensaje claro** (opción B), sin probar de frente.
+- **Buzzer con los HC-SR04** (usuario): pita una vez cuando algo entra a < 20 cm de cualquiera de los 3. Si en Rodear
+  árbol pita por la maceta en cada parada, bajar la distancia o dejar solo el del frente.

@@ -87,7 +87,7 @@
   <header>
     <div class="eyebrow">Grupo 2 · Arturito R2D2 · conexionado v0.6 · cerebro</div>
     <h1>Raspberry Pi 5: GPS, cámaras y USB</h1>
-    <p class="lede">La Pi corre ROS 2 Jazzy (visión, cinemática inversa y misión) y va arriba del mástil junto a las cámaras. No toca ningún motor: habla por USB con los dos ESP32. El único periférico en sus GPIO es el <b>GPS UP501</b>, por el UART0 del header, atornillado en un <b>HAT pasivo de borneras</b> de 40 pines. Fuente: <code>docs/CONEXIONES.md</code> y <code>firmware/base/README.md</code>.</p>
+    <p class="lede">La Pi corre ROS 2 Jazzy (visión, cinemática inversa y misión) y va arriba del mástil junto a las cámaras. No toca ningún motor: habla por USB con los dos ESP32. En sus GPIO van el <b>GPS UP501</b> (por el UART0 del header) y el <b>buzzer MH-FMD</b> (GPIO 27), los dos atornillado en un <b>HAT pasivo de borneras</b> de 40 pines. Fuente: <code>docs/CONEXIONES.md</code> y <code>firmware/base/README.md</code>.</p>
   </header>
 
   <section aria-labelledby="h-diag">
@@ -97,11 +97,11 @@
       <span><i style="background:var(--w-v33)"></i>3,3 V</span>
       <span><i style="background:var(--w-supply)"></i>5 V</span>
       <span><i style="background:var(--w-gnd)"></i>GND</span>
-      <span><i style="background:var(--w-res);height:2px"></i>Trazo cortado: después de la prueba integrada</span>
+      <span><i style="background:var(--w-res);height:2px"></i>Punteado: reservado (luz)</span>
     </div>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1200 790" role="img" aria-label="Foto de la Raspberry Pi 5 con cada conexión dibujada desde su conector real. A la izquierda, la cámara izquierda en CAM/DISP 0 y la derecha en CAM/DISP 1, y el power bank en el USB-C. A la derecha, desde el header de 40 pines por el HAT de borneras, el GPS UP501: pin 1 a 3,3 V, pin 6 a GND, pin 8 (GPIO 14, TXD) al RX del GPS y pin 10 (GPIO 15, RXD) al TX del GPS; luz y buzzer en los pines 11 y 13 (GPIO 17 y 27), para más adelante. Abajo, desde los USB-A, la ESP32-S3 de la base, la ESP32-WROOM del brazo y el LiDAR, fuera del mínimo. Arriba, Wi-Fi con Tailscale.">
+        <svg viewBox="0 0 1200 790" role="img" aria-label="Foto de la Raspberry Pi 5 con cada conexión dibujada desde su conector real. A la izquierda, la cámara izquierda en CAM/DISP 0 y la derecha en CAM/DISP 1, y el power bank en el USB-C. A la derecha, desde el header de 40 pines por el HAT de borneras, el GPS UP501: pin 1 a 3,3 V, pin 6 a GND, pin 8 (GPIO 14, TXD) al RX del GPS y pin 10 (GPIO 15, RXD) al TX del GPS; el buzzer MH-FMD: pin 17 a 3,3 V, pin 9 a GND y pin 13 (GPIO 27) a su I/O; el pin 11 (GPIO 17) queda reservado para la luz. Abajo, desde los USB-A, la ESP32-S3 de la base y la ESP32-WROOM del brazo; el LiDAR TFmini-S va a la WROOM, no a la Pi. Arriba, Wi-Fi con Tailscale.">
           <!-- Foto de la Pi 5 (recorte de docs/fotos/HAT_pi_5/pi5_pines.png), escala 1,2 -->
           <rect x="419" y="114" width="362" height="540" rx="8" fill="#ffffff"/>
           <image href="fotos/HAT_pi_5/pi5_placa.jpg" x="425" y="120" width="350" height="528"/>
@@ -152,11 +152,14 @@
           <path class="w c-data" d="M755 241 H900 V466 H1121 V422"/>
           <path class="w c-data" d="M755 226 H880 V481 H1139 V422"/>
           <circle class="f-v33" cx="1066" cy="436" r="3.5"/>
-          <path class="w c-res" d="M739 257 V262 H820 V582 H960" stroke-dasharray="6 4"/>
-          <path class="w c-res" d="M739 272 V278 H805 V604 H960" stroke-dasharray="6 4"/>
+          <!-- Header → buzzer: pin 9 GND, pin 13 GPIO 27, pin 17 3V3 (el pin 1 ya tiene el GPS) -->
+          <path class="w c-gnd" d="M739 241 V249 H835 V586 H960"/>
+          <path class="w c-data" d="M739 272 V278 H820 V606 H960"/>
+          <path class="w c-v33" d="M739 301 V306 H805 V626 H960"/>
           <circle class="f-v33" cx="739" cy="181" r="4.5"/><circle class="f-gnd" cx="755" cy="211" r="4.5"/>
           <circle class="f-data" cx="755" cy="226" r="4.5"/><circle class="f-data" cx="755" cy="241" r="4.5"/>
-          <circle class="f-res" cx="739" cy="257" r="4"/><circle class="f-res" cx="739" cy="272" r="4"/>
+          <circle class="f-res" cx="739" cy="257" r="4"/>
+          <circle class="f-gnd" cx="739" cy="241" r="4.5"/><circle class="f-data" cx="739" cy="272" r="4.5"/><circle class="f-v33" cx="739" cy="301" r="4.5"/>
 
           <!-- GPS: foto a escala 0,389 desde (975, 216) -->
           <text class="t" x="975" y="190">GPS Fastrax UP501</text>
@@ -173,19 +176,20 @@
             <text x="850" y="518"><tspan class="f-gnd">3 GND ← pin 6</tspan> · <tspan class="f-v33">4 VDD y 5 VDD_B ← pin 1 (3V3)</tspan> · 6 PPS libre</text>
           </g>
 
-          <!-- Luz y buzzer -->
-          <rect class="box opt" x="960" y="560" width="224" height="64" rx="5"/>
-          <text class="t" x="974" y="582">Luz y buzzer (H8)</text>
-          <text class="s" x="974" y="600">pin 11 · GPIO 17 · pin 13 · GPIO 27</text>
-          <text class="s" x="974" y="616">después de la prueba integrada</text>
+          <!-- Buzzer (H8) -->
+          <rect class="box" x="960" y="556" width="224" height="92" rx="5"/>
+          <text class="t" x="974" y="576">Buzzer MH-FMD (H8)</text>
+          <text class="p" x="974" y="590"><tspan class="f-gnd">GND ← pin 9</tspan></text>
+          <text class="p" x="974" y="610"><tspan class="f-data">I/O ← pin 13 · GPIO 27</tspan></text>
+          <text class="p" x="974" y="630"><tspan class="f-v33">VCC ← pin 17 · 3V3 (no 5 V)</tspan></text>
+          <text class="s" x="974" y="644">luz: pin 11 · GPIO 17, reservado</text>
 
           <!-- USB-A → ESP32 y LiDAR -->
           <rect x="567" y="550" width="100" height="98" rx="4" fill="none" class="c-data" stroke-width="2.5"/>
           <rect x="675" y="550" width="82" height="98" rx="4" fill="none" class="c-data" stroke-width="2.5"/>
           <path class="w c-data" d="M600 648 V675 H205 V690"/>
           <path class="w c-data" d="M716 648 V690"/>
-          <path class="w c-res" d="M640 648 V665 H1010 V690" stroke-dasharray="6 4"/>
-          <text class="s" x="790" y="662">600 mA en total con el power bank</text>
+                    <text class="s" x="790" y="662">600 mA en total con el power bank</text>
           <rect class="box" x="60" y="690" width="290" height="80" rx="5"/>
           <text class="t" x="74" y="713">ESP32-S3 · base</text>
           <text class="s" x="74" y="731">micro-ROS · USB nativo (ttyACM0/1)</text>
@@ -194,9 +198,11 @@
           <text class="t" x="585" y="713">ESP32-WROOM · brazo</text>
           <text class="s" x="585" y="731">micro-ROS · CH340 a 115200 (ttyUSB0)</text>
           <text class="p" x="585" y="752">by-id/usb-1a86_USB_Serial…</text>
-          <rect class="box opt" x="900" y="690" width="240" height="80" rx="5"/>
-          <text class="t" x="914" y="713">LiDAR</text>
-          <text class="s" x="914" y="731">fuera del mínimo</text>
+          <path class="w c-data" d="M861 730 H900"/>
+          <rect class="box" x="900" y="690" width="240" height="80" rx="5"/>
+          <text class="t" x="914" y="713">LiDAR TFmini-S</text>
+          <text class="s" x="914" y="731">a la WROOM (GPIO 13), no a la Pi</text>
+          <text class="p" x="914" y="752">/range/lidar_izq · 10 Hz</text>
         </svg>
       </div>
       <figcaption>La Pi también alimenta a los dos ESP32 por el USB (la lógica de los encoders, la IMU, los HC-SR04 y los IBT-2 sale de ahí). Los 12 V de los motores nunca llegan a la Pi: el único punto en común es el GND, por el USB. Foto: la Pi 5 vista desde arriba, con los USB abajo. El HAT de borneras se enchufa en el header de 40 pines y cada pin queda en su tornillo con el mismo número, así que los cables del dibujo salen de esos tornillos.</figcaption>
@@ -231,7 +237,7 @@
 
   <section aria-labelledby="h-pines">
     <h2 id="h-pines">Header de 40 pines (pin 1 en la punta lejos de los USB, columna de adentro)</h2>
-    <p class="lede">En color, los que usamos. Con borde punteado, los reservados para luz y buzzer. El resto queda libre.</p>
+    <p class="lede">En color, los que usamos (GPS y buzzer). Con borde punteado, el reservado para la luz. El resto queda libre.</p>
     <div class="grid2">
       <div class="card"><div class="header40" id="h40" role="table" aria-label="Pines del header de la Raspberry Pi 5"></div></div>
       <figure class="card">
@@ -267,6 +273,86 @@ sudo apt install ros-jazzy-nmea-navsat-driver   # usuario en el grupo dialout</p
     </ol>
   </section>
 
+  <section aria-labelledby="h-buzzer">
+    <h2 id="h-buzzer">Buzzer MH-FMD, cable por cable y prueba</h2>
+    <figure class="card">
+      <div class="scroll">
+        <svg viewBox="-60 0 640 330" style="max-width:640px;display:block;margin:0 auto" role="img" aria-label="Dibujo del buzzer MH-FMD y los pines 1 a 18 del header de la Pi 5: el GND del buzzer va al pin 9, su I/O al pin 13 (GPIO 27) y su VCC al pin 17 (3,3 V). Los pines 1, 6, 8 y 10 son del GPS y el 11 queda reservado para la luz.">
+          <rect x="55" y="22" width="60" height="276" rx="4" fill="#20262b"/>
+          <text class="p" x="85" y="14" text-anchor="middle">header (pin 1 arriba)</text>
+          <rect x="62" y="32" width="16" height="16" rx="2" class="f-v33"  />
+          <text class="p" x="52" y="44" text-anchor="end">1 · 3V3</text>
+          <rect x="92" y="32" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="s" x="118" y="44">2 · 5V</text>
+          <rect x="62" y="62" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="p" x="52" y="74" text-anchor="end">3 · GPIO 2</text>
+          <rect x="92" y="62" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="s" x="118" y="74">4 · 5V</text>
+          <rect x="62" y="92" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="p" x="52" y="104" text-anchor="end">5 · GPIO 3</text>
+          <rect x="92" y="92" width="16" height="16" rx="2" class="f-gnd"  />
+          <text class="s" x="118" y="104">6 · GND (GPS)</text>
+          <rect x="62" y="122" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="p" x="52" y="134" text-anchor="end">7 · GPIO 4</text>
+          <rect x="92" y="122" width="16" height="16" rx="2" class="f-data"  />
+          <text class="s" x="118" y="134">8 · GPIO 14 (GPS)</text>
+          <rect x="62" y="152" width="16" height="16" rx="2" class="f-gnd"  stroke="var(--ink)" stroke-width="2"/>
+          <text class="p" x="52" y="164" text-anchor="end" font-weight="700">9 · GND</text>
+          <rect x="92" y="152" width="16" height="16" rx="2" class="f-data"  />
+          <text class="s" x="118" y="164">10 · GPIO 15 (GPS)</text>
+          <rect x="62" y="182" width="16" height="16" rx="2" class="f-res"  />
+          <text class="p" x="52" y="194" text-anchor="end">11 · GPIO 17</text>
+          <rect x="92" y="182" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="s" x="118" y="194">12 · GPIO 18</text>
+          <rect x="62" y="212" width="16" height="16" rx="2" class="f-data"  stroke="var(--ink)" stroke-width="2"/>
+          <text class="p" x="52" y="224" text-anchor="end" font-weight="700">13 · GPIO 27</text>
+          <rect x="92" y="212" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="s" x="118" y="224">14 · GND</text>
+          <rect x="62" y="242" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="p" x="52" y="254" text-anchor="end">15 · GPIO 22</text>
+          <rect x="92" y="242" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="s" x="118" y="254">16 · GPIO 23</text>
+          <rect x="62" y="272" width="16" height="16" rx="2" class="f-v33"  stroke="var(--ink)" stroke-width="2"/>
+          <text class="p" x="52" y="284" text-anchor="end" font-weight="700">17 · 3V3</text>
+          <rect x="92" y="272" width="16" height="16" rx="2" class="" fill="#c9ced3" />
+          <text class="s" x="118" y="284">18 · GPIO 24</text>
+          <path class="w c-gnd" d="M70 160 V175 H260 V190 H380"/>
+          <path class="w c-data" d="M70 220 V235 H280 V215 H380"/>
+          <path class="w c-v33" d="M70 280 V295 H300 V240 H380"/>
+          <!-- Módulo MH-FMD (dibujo) -->
+          <rect x="380" y="150" width="190" height="130" rx="8" fill="#1f4fa0"/>
+          <circle cx="500" cy="215" r="44" fill="#1b1b1b"/><circle cx="500" cy="215" r="30" fill="#2c2c2c"/><circle cx="500" cy="215" r="5" fill="#111"/>
+          <text x="500" y="272" fill="#ffffff" font-size="12" text-anchor="middle" font-family="monospace">MH-FMD</text>
+          <g fill="#d6b24a"><rect x="374" y="184" width="14" height="12"/><rect x="374" y="209" width="14" height="12"/><rect x="374" y="234" width="14" height="12"/></g>
+          <g fill="#ffffff" font-size="12" font-family="monospace"><text x="394" y="194">GND</text><text x="394" y="219">I/O</text><text x="394" y="244">VCC</text></g>
+          <text class="p f-gnd" x="305" y="184">pin 9</text>
+          <text class="p f-data" x="305" y="209">pin 13</text>
+          <text class="p f-v33" x="315" y="234">pin 17</text>
+        </svg>
+      </div>
+      <figcaption>Dibujo, no foto: el módulo está girado para que los cables no se crucen. Guiarse por lo que dice la placa junto a cada pin (VCC, I/O, GND), no por el orden. Los pines 19 a 40 no se usan.</figcaption>
+    </figure>
+    <div class="grid2">
+      <div class="card">
+        <div class="tablewrap"><table>
+          <thead><tr><th>Buzzer</th><th>Bornera del HAT</th><th>Nota</th></tr></thead>
+          <tbody>
+            <tr><td class="m">VCC</td><td class="m">pin 17 · 3V3</td><td><b>3,3 V, no 5 V.</b> Mismo riel que el pin 1 (que ya tiene el GPS).</td></tr>
+            <tr><td class="m">GND</td><td class="m">pin 9 · GND</td><td>Cualquier GND sirve.</td></tr>
+            <tr><td class="m">I/O</td><td class="m">pin 13 · GPIO 27</td><td>Pasivo y activo en bajo: el nodo le manda los tonos (lgpio).</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card"><ol class="pasos">
+        <li><b>Con la Pi apagada</b>, atornillar los 3 cables.</li>
+        <li>Una sola vez, para que no pite al prender: <code>echo 'gpio=27=op,dh' | sudo tee -a /boot/firmware/config.txt</code> y reiniciar.</li>
+        <li><code>ros2 run mision nodo_buzzer</code> (con Jazzy, el <code>install/setup.bash</code> del workspace y <code>ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</code>): al arrancar suena <code>listo</code>.</li>
+        <li>Cada sonido a pedido: <code>ros2 topic pub --once /buzzer/aviso std_msgs/msg/String "{data: mision}"</code> (<code>listo</code>, <code>armada</code>, <code>homing</code>, <code>mision</code>, <code>fin</code>, <code>bateria</code>, <code>enlace</code>, <code>emergencia</code>).</li>
+        <li>Si el registro dice <code>buzzer en gpiochip…</code> y no suena: <code>--ros-args -p activo_bajo:=false</code>.</li>
+      </ol></div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-puertos">
     <h2 id="h-puertos">Todos los puertos</h2>
     <div class="card"><div class="tablewrap"><table>
@@ -275,16 +361,16 @@ sudo apt install ros-jazzy-nmea-navsat-driver   # usuario en el grupo dialout</p
         <tr><td class="m">CSI0 · CSI1</td><td>Cámaras NoIR izquierda · derecha</td><td>Cinta de 15 a 22 pines. Conectar solo con la Pi apagada.</td></tr>
         <tr><td class="m">USB</td><td>ESP32-S3 (base)</td><td>Agente micro-ROS con <code>/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_*-if00</code> (el puerto salta entre ACM0 y ACM1).</td></tr>
         <tr><td class="m">USB</td><td>ESP32-WROOM (brazo)</td><td>Agente con <code>/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0</code>, a 115200.</td></tr>
-        <tr><td class="m">USB</td><td>LiDAR</td><td>Fuera del mínimo.</td></tr>
         <tr><td class="m">GPIO 14 · 15</td><td>GPS UP501</td><td>UART0, <code>/dev/ttyAMA0</code>, 9600.</td></tr>
-        <tr><td class="m">GPIO 17 · 27</td><td>Luz · buzzer</td><td>Reservados, después de la prueba integrada.</td></tr>
+        <tr><td class="m">GPIO 27</td><td>Buzzer MH-FMD (I/O)</td><td>VCC al pin 17 (3V3), GND al pin 9. Suena en bajo: <code>gpio=27=op,dh</code> en <code>config.txt</code>.</td></tr>
+        <tr><td class="m">GPIO 17</td><td>Luz</td><td>Reservado.</td></tr>
         <tr><td class="m">USB-C</td><td>Power bank PB2020MI</td><td>5 V 3 A: los USB quedan limitados a 600 mA, que alcanzan para los dos ESP32.</td></tr>
         <tr><td class="m">Wi-Fi</td><td>Celular y notebook por Tailscale</td><td><code>r2d2@100.116.96.71</code>. La Wi-Fi de FIUNA aísla los clientes: el celular entra solo por Tailscale.</td></tr>
       </tbody>
     </table></div></div>
   </section>
 
-  <footer>Fuente de verdad: <span class="mono">docs/CONEXIONES.md</span> (Raspberry Pi 5) y <span class="mono">firmware/base/README.md</span> (GPS en la Pi) y la hoja técnica del UP501 (Fastrax, rev. 1.2, tabla 4 y figura 1). Foto del HAT en <span class="mono">docs/fotos/HAT_pi_5/</span>.</footer>
+  <footer>Fuente de verdad: <span class="mono">docs/CONEXIONES.md</span> (Raspberry Pi 5) y <span class="mono">firmware/base/README.md</span> (GPS en la Pi) , <span class="mono">ros2_ws/src/mision/README.md</span> (buzzer) y la hoja técnica del UP501 (Fastrax, rev. 1.2, tabla 4 y figura 1). Foto del HAT en <span class="mono">docs/fotos/HAT_pi_5/</span>.</footer>
 </div>
 
 <script>
@@ -295,7 +381,8 @@ sudo apt install ros-jazzy-nmea-navsat-driver   # usuario en el grupo dialout</p
            'GPIO 9', 'GPIO 25', 'GPIO 11', 'GPIO 8', 'GND', 'GPIO 7', 'ID_SD', 'ID_SC', 'GPIO 5', 'GND',
            'GPIO 6', 'GPIO 12', 'GPIO 13', 'GND', 'GPIO 19', 'GPIO 16', 'GPIO 26', 'GPIO 20', 'GND', 'GPIO 21'];
   var USO = { 1: ['v33', 'VCC y VBACKUP del GPS'], 6: ['gnd', 'GND del GPS'], 8: ['uart', '→ RX del GPS'], 10: ['uart', '← TX del GPS'],
-              11: ['res', 'luz (reservado)'], 13: ['res', 'buzzer (reservado)'] };
+              9: ['gnd', 'GND del buzzer'], 11: ['res', 'luz (reservado)'], 13: ['uart', '→ I/O del buzzer'],
+              17: ['v33', 'VCC del buzzer'] };
   var h = document.getElementById('h40');
   function celda(txt, cls) { var d = document.createElement('div'); d.className = cls; d.innerHTML = txt; h.appendChild(d); }
   for (var i = 1; i <= 40; i += 2) {

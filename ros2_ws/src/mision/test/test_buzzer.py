@@ -39,3 +39,16 @@ def test_homing_y_enlace_perdido_y_recuperado():
 def test_todos_los_sonidos_son_audibles():
     for notas in SONIDOS.values():
         assert all(hz == 0 or 650 <= hz <= 4000 for hz, _ in notas)
+
+
+def test_hcsr04_suena_al_acercarse_con_histeresis():
+    a = Avisos()
+    assert a.rango('frente', float('inf')) == []      # primer dato: callado
+    assert a.rango('frente', 0.50) == []
+    assert a.rango('frente', 0.18) == ['obstaculo']
+    assert a.rango('frente', 0.22) == []              # en el borde no repite
+    assert a.rango('frente', float('nan')) == []      # sin eco: se ignora
+    assert a.rango('izq', 0.10) == []                 # otro sensor cerca mientras ya hay uno: no repite
+    assert a.rango('frente', 0.40) == []
+    assert a.rango('izq', float('inf')) == []         # despejado
+    assert a.rango('der', 0.15) == ['obstaculo']

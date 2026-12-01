@@ -9,8 +9,8 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
    2. ~~Rodear árbol de nuevo~~ (1/12: 3 de 3 en 4 paradas, con zona segura, parada a 61 cm, lidar 32-34 solo,
       plegado a 63 lento; bitácora). **Antes de la demo: despejar ramas y hojas delante y a los costados de cada limón**
       (~2 de 5 primeros intentos fallan por la pinza frenada o el limón que se cae; el 2.º intento los salvó).
-   3. **Recolector completo desde la app** con el brazo nuevo (2-3 limones), y la vuelta al origen (1/12: 2 de 3).
-   4. ~~`/verificar-robot`, `/pi-sync` y push~~ (1/12). Avisar a Mathias de `collection_mission.py`.
+   3. ~~Recolector completo desde la app~~ (1/12 tarde: anduvo con todo lo nuevo).
+   4. ~~`/verificar-robot`, `/pi-sync` y push~~ (1/12). **Avisar a Mathias** de los cambios de `collection_mission.py`.
    5. Sujetar el USB de la S3 (2 veces el 30/11; el 1/12 se cayó el agente de la base) y revisar la correa de J1.
    6. Si los desvíos del firmware ("El camino recto sale") cortan agarres: que `punta.py` revise el camino igual que
       el firmware (`excesoCaja` con J1 sobre la caja, `q3MaxFranja` con la zona de soltar).
@@ -18,9 +18,15 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
       J1 111, traba de J3 ~66, bordes de la franja) y **paso 5** (una falla de base, visión, enlace o arco en una
       parada: Móvil quieto, esperar el mando ~20 s, brazo seguro, repetir la parada una vez y seguir; tiempo propio
       por parada). Preguntar al usuario antes de hacerlos.
-   - **Después de la demo:** **D** (antes del 2.º intento, reubicarse exacto a 61 cm; hoy reintenta sin mover la base)
-     y la **opción 2 del homing de J1** (`homingAcelerar()` para J1 sin cero: el 1.er homing después de prender sigue
-     a 1,5 °/s, a pulsos).
+   8. **Rodear árbol completo con la entrada desde abajo** (solo se probó con `punta.py` y en el Recolector). Ver si
+      el buzzer pita por la maceta en cada parada.
+   9. `arrancar_pi.sh`: `timeout -k 2 3` en los `ros2 topic echo` (dejan Fast DDS trabado) y lanzar `nodo_buzzer`.
+   10. Lista día por día hasta el viernes: página "Puesta a punto Arturito" (bitácora del 1/12); lo más urgente,
+      **la visión al sol** (ítem 2 de 0000z).
+   - **Después de la demo:** **D** (antes del 2.º intento, reubicarse exacto a 61 cm; hoy reintenta sin mover la base);
+     la **opción 2 del homing de J1** (`homingAcelerar()` para J1 sin cero: el 1.er homing después de prender sigue
+     a 1,5 °/s, a pulsos); **ajuste fino que dependa de la distancia** (plan B: +0,55 cm adelante por cm, recta de los
+     11 puntos, LOO 1,8 cm) en el modelo de `punta.py`, y entonces volver a ensanchar alcance y zona.
 0000x. **Revisión técnica del 28/11, lo que queda** (salida completa en la bitácora; #2, #5 y #11 hechos):
    - #4 `punta.py`: achicar u omitir `TIRON_J1` hasta probarlo con el brazo reimpreso; exigir plegado medido antes del
      giro a la canasta, también en la recuperación.
@@ -36,9 +42,9 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
 0000z. **Para la demo (27/11 en adelante), en orden** (detalle en la bitácora del 26/11):
    0. Revisar la guía de la demo (`docs/html/checklist_demo.html`): cómo se apaga la Pi y si hay video de respaldo.
    1. ~~**Brazo reimpreso:** montar, límites, homing, ajuste fino~~ (30/11: con la biela nueva se rehízo todo; bitácora).
-   1b. **H8 (guía R2), buzzer:** nodo hecho y `python3-lgpio` instalado en la Pi. Falta: reiniciar la Pi, conectar el
-      MH-FMD (VCC 3,3 V pin 1, GND pin 9, I/O GPIO 27 pin 13) y oír el "listo" con `ros2 run mision nodo_buzzer`; después,
-      que el puente publique `mision`/`fin` en `/buzzer/aviso` y que el nodo arranque con `arrancar_pi.sh`.
+   1b. **H8 (guía R2), buzzer:** conectado (VCC pin 17, GND pin 9, I/O GPIO 27 pin 13) y probado el 1/12 (`listo` y
+      `mision` se oyen). Falta: que el nodo arranque con `arrancar_pi.sh` (jueves, si no molesta) y, después de la demo,
+      que el puente publique `mision`/`fin` en `/buzzer/aviso`.
       Luego: LED al GPIO 17 si hay y habilitación física del brazo con estado visible.
    2. **Prueba de la visión al sol** (robot quieto afuera, 2-3 limones a 60-100 cm, sol y sombra): detección del v4 con
       las NoIR, cobertura de profundidad, brillo de las dos cámaras (si difiere, fijar exposición y ganancia) y probar

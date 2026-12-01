@@ -117,7 +117,7 @@ más la TF `stereo_camera_link → camera` de `limon.launch.py`; ver Resultados.
 
 ## Buzzer (`nodo_buzzer`, H8 de la guía R2)
 
-Buzzer pasivo MH-FMD (el del Keepon): VCC a **3,3 V** (no 5 V), GND, I/O al **GPIO 27** de la Pi (pin 13). Se activa
+Buzzer pasivo MH-FMD (el del Keepon): VCC a **3,3 V** (pin 17; no 5 V), GND (pin 9), I/O al **GPIO 27** de la Pi (pin 13). Se activa
 por nivel bajo: agregar `gpio=27=op,dh` en `/boot/firmware/config.txt` para que arranque callado. Necesita
 `sudo apt install python3-lgpio`; sin eso corre igual pero solo escribe los avisos en el log.
 

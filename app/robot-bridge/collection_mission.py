@@ -80,11 +80,13 @@ MIN_BEARING_DEG = 8.   # J1 no baja de 3°: con el limón a 3° o más adelante 
 # 1/12, usuario (estabilizar para la demo): solo en Rodear árbol, la parada al limón en el medio de donde se hizo el
 # ajuste fino del 30/11 (11 agarres con el limón a 57,4-66,6 cm de J1 corregido, 51,9-61,2 en la visión). Con 550 el
 # limón quedaba a ~49,5 cm en la visión, más cerca que cualquier punto medido. Recolector y Recolección: 550 y (530, 580)
-AROUND_STOP_RADIUS_MM, AROUND_REACH_MM = 610., (585., 635.)
+# 1/12 tarde: alcance (585, 635) -> (595, 625): el ajuste fino corrige +8 cm adelante fijo y hace falta ~+0,55 cm más
+# por cm de distancia; con el limón a 58-59 cm (visión) la pinza quedaba ~2 cm corta. Así se reubica a 61 (~55 en la visión)
+AROUND_STOP_RADIUS_MM, AROUND_REACH_MM = 610., (595., 625.)
 # 1/12, usuario: zona segura de Rodear árbol = el rango de esos 11 puntos más ±2 cm y ±5°, en lo que mide la VISIÓN (el
 # centro del limón en el marco de J1, sin las correcciones del agarre; vision_view). Afuera se saltea en vez de agarrar.
 # La altura se filtra en el escaneo (reubicarse no la cambia); distancia y ángulo, con la medición final antes del agarre
-ZONA_SEGURA_DIST_MM = (499., 632.)            # 51,9-61,2 cm ± 2
+ZONA_SEGURA_DIST_MM = (520., 580.)            # 51,9-61,2 cm ± 2; 1/12 tarde: 52-58 (error del modelo de -1,9 a +1,4 cm)
 ZONA_SEGURA_ANG_DEG = (MIN_BEARING_DEG, 51.)  # ° adelante de J1 (0 = a su izquierda): 4,0-46,1 ± 5, pero no menos de 8
 ZONA_SEGURA_ALTURA_MM = (326., 562.)          # del piso: 34,6-54,2 cm ± 2 (si queda chica: ± 3 antes que lo demás)
 ZONE_M, ZONE_DEG = .04, 5.
@@ -130,16 +132,15 @@ OBSTACLE_CLEAR_MM = 450.    # ~20 cm de medio ancho del Móvil + el radio supues
 # ajuste fino se hizo con 33 cm; con 20-30 los limones quedaban a ~40 cm de J1 y la pinza no entraba de frente)
 LIDAR_BAND_M = (.30, .36)
 LIDAR_TRUST_M = (.12, .60)   # el TFmini-S mide desde 10 cm
-# 28/11, usuario: el Recolector arranca siempre con la maceta a 33 cm del lidar (la del ajuste fino); fuera de esto
-# no arranca y pide reubicar el Móvil, en vez de corregir con dos giros de 90° antes del escaneo
-START_LIDAR_M = (.32, .34)
 # 1/12, usuario: en Rodear árbol el robot se corrige solo hasta 32-34 cm (el ajuste fino se hizo con 33), al arrancar y en
 # cada parada: paso al costado hasta 33, vuelve a medir y, si sigue afuera, AROUND_LIDAR_RETRIES más; si tampoco, escanea
 # igual (la zona segura decide qué se cosecha). Al arrancar, fuera de AROUND_START_LIDAR_M no arranca (reubicar el Móvil).
-# El Recolector sigue con START_LIDAR_M y sin corregirse
+# 1/12 tarde, usuario: el Recolector también (antes, 28/11: arrancaba solo con 32-34 y sin corregirse)
 AROUND_LIDAR_BAND_M = (.32, .34)
-AROUND_START_LIDAR_M = (.25, .40)   # 1/12: 30-35 -> 25-40 (usuario: leía 28 y no arrancaba)
-AROUND_LIDAR_RETRIES = 1
+# 1/12: 30-35 -> 25-40 (leía 28 y no arrancaba) -> 20-60 (usuario: ubicarse solo con cualquier lectura de la maceta;
+# más de 60 puede no ser la maceta, LIDAR_TRUST_M; a menos de 20, al girar 90° la esquina delantera puede rozarla)
+AROUND_START_LIDAR_M = (.20, .60)
+AROUND_LIDAR_RETRIES = 2   # 1/12: 1 -> 2 (pasos largos: más error de rumbo y distancia)
 LIDAR_TO_TRUNK_MM = 273.    # J1 -> eje del árbol = lectura del lidar + esto (con las medidas de arriba)
 # El tronco en cada parada: a la distancia del medio de la franja (60 cm de J1 con 30-36 cm) y 15 cm adelante de J1
 # (26-sim; antes 70 cm a la izquierda)
@@ -157,6 +158,10 @@ TRUNK_CLEAR_MM = 450.       # centro de giro al tronco (en la parada, ~60 cm): ~
 # el brazo cosecha la lista guardada. Se pausa el procesamiento (rectificación, disparidad, YOLO y localizador:
 # ~1,9 núcleos de la Pi), no las cámaras: un SIGSTOP a camera_ros puede dejar colgada la cámara de libcamera.
 SCAN_SECONDS = 3.
+# 1/12, usuario: en Rodear árbol el escaneo de cada parada dura al menos esto (la app manda 3): con ~2,5 imágenes/s
+# son ~20 y un limón que se ve a ratos (hojas, borde de la imagen) llega más fácil a SCAN_STABLE_FRACTION. 6-8 s.
+# 1/12 tarde, usuario: también el Recolector
+AROUND_SCAN_SECONDS = 8.
 # Visión a pedido (21/11): se apaga y se prende entera (cámaras, estéreo y YOLO, el grupo de start_limon.sh). Un
 # SIGSTOP a la rectificación dejaba a la cámara izquierda sin publicar (Fast DDS por memoria compartida), por eso no
 # se congela: se apaga. Arrancar tarda ~15 s: margen de VISION_DEMAND_S sin pedido antes de apagarla.
@@ -297,6 +302,7 @@ class CollectionMission:
         self.stop_requested = self.cleanup = False
         self.zone = None
         self.events = []
+        seconds = max(seconds, AROUND_SCAN_SECONDS)   # 1/12, usuario: más tiempo de escaneo (los dos modos)
         self.update('BUSCANDO', f'Modo Recolector: escaneo de {seconds:.0f} s con el Móvil quieto.')
         self.task = asyncio.create_task(self.run_scan(self.owner, lemons, seconds, around, stops))
         return self.snapshot()
@@ -357,17 +363,16 @@ class CollectionMission:
                         continue
                 # 26/11, usuario: el Recolector también se ubica con el lidar respecto a la maceta (sin paradas)
                 self.stage = 'distancia a la maceta'
-                if not stop:   # 28/11, usuario: control al inicio (START_LIDAR_M), sin mover la base
+                if not stop:   # 28/11, usuario: control al inicio; 1/12: con AROUND_START_LIDAR_M y se corrige solo
                     meters = await self.lidar_reading(owner)
-                    window = AROUND_START_LIDAR_M if around else START_LIDAR_M   # 1/12: Rodear árbol se corrige solo
+                    window = AROUND_START_LIDAR_M   # 1/12 tarde: también el Recolector
                     # 1/12: ±1 mm; el TFmini-S mide en cm y llega en float32 (32 cm = 0,31999999: no arrancaba leyendo 32)
                     if meters is None or not window[0] - .001 <= meters <= window[1] + .001:
                         raise RuntimeError(
                             f'Reubicá el Móvil: al arrancar el lidar tiene que leer la maceta a '
                             f'{window[0] * 100:.0f}-{window[1] * 100:.0f} cm, paralelo a la hilera '
                             + ('(sin lectura).' if meters is None else f'(lee {meters * 100:.1f} cm).'))
-                note = await (self.lidar_trim(owner, name, AROUND_LIDAR_BAND_M, AROUND_LIDAR_RETRIES) if around
-                              else self.lidar_trim(owner, name))
+                note = await self.lidar_trim(owner, name, AROUND_LIDAR_BAND_M, AROUND_LIDAR_RETRIES)   # 1/12: los dos
                 if note:
                     notes.append(note)
                 if around:
@@ -715,7 +720,7 @@ class CollectionMission:
                 return f'{name}sin lectura del lidar, sin corregir la distancia'
             if not LIDAR_TRUST_M[0] <= meters <= LIDAR_TRUST_M[1]:
                 return f'{name}lidar a {meters * 100:.0f} cm (no parece la maceta), sin corregir'
-            if band[0] - .001 <= meters <= band[1] + .001:   # 1/12: ±1 mm (float32, como START_LIDAR_M)
+            if band[0] - .001 <= meters <= band[1] + .001:   # 1/12: ±1 mm (float32: 32 cm = 0,31999999)
                 self.pot_m = meters
                 return None if first is None else (f'{name}lidar a {first * 100:.0f} cm, corregido a '
                                                    f'{meters * 100:.0f} cm')
@@ -724,6 +729,8 @@ class CollectionMission:
                 return (f'{name}lidar a {first * 100:.0f} cm y, después de {attempt} corrección(es), a '
                         f'{meters * 100:.0f} cm: escanea igual')
             first = meters if first is None else first
+            if retries is not None:   # 1/12: hasta 3 pasos largos (20-60 cm al arrancar): que no corte por tiempo
+                self.run_until = max(self.run_until, monotonic() + 60.)
             shift = (meters - centre) * 1000   # mm; > 0: lejos, hacia el árbol (a la izquierda)
             turn = math.copysign(90., shift)
             self.update('NAVEGANDO', f'{name}maceta a {meters * 100:.0f} cm: me corro {abs(shift) / 10:.0f} cm '

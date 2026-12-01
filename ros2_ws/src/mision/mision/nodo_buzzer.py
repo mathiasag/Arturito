@@ -3,7 +3,8 @@
 El módulo trae un PNP y se activa por nivel BAJO: callado = pin en ALTO (en `/boot/firmware/config.txt`,
 `gpio=27=op,dh` lo deja en alto desde el arranque). VCC a 3,3 V, nunca a 5 V (el PNP no se apagaría).
 
-Escucha `/base/estado` (texto de la S3), `/bumpers` (bits frente, izq., der.) y `/brazo/estado` (texto de la WROOM).
+Escucha `/base/estado` (texto de la S3), `/bumpers` (bits frente, izq., der.), `/range/{frente,izq,der}` (HC-SR04)
+y `/brazo/estado` (texto de la WROOM).
 `/buzzer/aviso` (String con el nombre de un sonido) deja que otro nodo o el puente pida uno (p. ej. 'mision').
 Suena solo en los cambios: con la seta apretada desde el encendido no queda pitando.
 """
@@ -14,6 +15,8 @@ import time
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import Range
 from std_msgs.msg import String, UInt8
 
 # (frecuencia Hz, duración ms); 0 Hz = silencio. Arriba de ~650 Hz porque más abajo el buzzer suena débil (Keepon).
@@ -26,9 +29,13 @@ SONIDOS = {
     'bateria': [(880, 500), (0, 150), (880, 500)],
     'emergencia': [(1760, 180), (1175, 180)] * 5,
     'enlace': [(880, 150), (0, 100)] * 4,
+    'obstaculo': [(1047, 70), (0, 50)] * 3,
 }
 
 ENLACE_S = 3.0   # sin /base/estado ni /brazo/estado durante este tiempo = enlace perdido (llegan a 2 y 10 Hz)
+# 1/12 (pedido del usuario): HC-SR04 con algo a menos de OBSTACULO_M = la distancia a la que frena la base
+# (base_config.h, 0,20 m); despejado recién arriba de OBSTACULO_LIBRE_M para no pitar en el borde.
+OBSTACULO_M, OBSTACULO_LIBRE_M = 0.20, 0.25
 
 
 class Avisos:
@@ -53,6 +60,15 @@ class Avisos:
         s += self._cambio('emergencia_base', bool(re.search(r'\b(SETA|VUELCO)\b', texto)), 'emergencia')
         s += self._cambio('bateria', 'BATERIA_BAJA' in campos, 'bateria')
         return s
+
+    def rango(self, sensor, metros):
+        """HC-SR04: +Inf = nada al alcance; NaN = sin eco (se ignora). Suena al entrar alguno de los 3."""
+        if metros != metros:
+            return []
+        antes = self.prev.get('cerca_' + sensor, False)
+        self.prev['cerca_' + sensor] = metros < (OBSTACULO_LIBRE_M if antes else OBSTACULO_M)
+        cerca = any(v for k, v in self.prev.items() if k.startswith('cerca_'))
+        return self._cambio('obstaculo', cerca, 'obstaculo')
 
     def bumpers(self, bits):
         return self._cambio('bumper', bits != 0, 'emergencia')
@@ -118,6 +134,9 @@ class NodoBuzzer(Node):
         self.cola, self.fin_nota = [], 0.0
         self.create_subscription(String, '/base/estado', lambda m: self.tocar(self.avisos.base(m.data, time.monotonic())), 10)
         self.create_subscription(UInt8, '/bumpers', lambda m: self.tocar(self.avisos.bumpers(m.data)), 10)
+        for s in ('frente', 'izq', 'der'):
+            self.create_subscription(Range, '/range/' + s,
+                                     lambda m, s=s: self.tocar(self.avisos.rango(s, m.range)), qos_profile_sensor_data)
         self.create_subscription(String, '/brazo/estado', lambda m: self.tocar(self.avisos.brazo(m.data, time.monotonic())), 10)
         self.create_subscription(String, '/buzzer/aviso', lambda m: self.tocar([m.data.strip()]), 10)
         self.create_timer(0.01, self.paso)
