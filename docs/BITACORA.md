@@ -1383,3 +1383,25 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   nunca quieta; sin cortes. El usuario: "funciona mucho mejor, lo dejamos así". De los 5 homing previstos se
   midieron 2 en la grabación.
   Queda: el 1.er homing después de prender sigue a 1,5 °/s (a pulsos): `homingAcelerar()` para J1 sin cero, después de la demo.
+- **Rodear árbol, estabilizado (solo ese modo; constantes al principio de `collection_mission.py`):**
+  - Zona segura del ajuste fino (tabla de los 11 puntos en la visión: 51,9-61,2 cm, 4,0-46,1°, 34,6-54,2 cm; ±2 cm,
+    ±5°, ángulo desde 8°). Parada a 61 cm (`AROUND_STOP_RADIUS_MM`, `AROUND_REACH_MM` 585-635): plan de agarre en 54 de
+    54 casos (58,5/61/63,5 cm × 10/25/45° × 35-56 cm del piso).
+  - Arranque con el lidar: no arrancaba leyendo 32 o 34 cm (`float32`: 0,31999999 < 0,32) → ±1 mm. Después, a pedido
+    del usuario, Rodear árbol se corrige solo a 32-34 (arranca con 25-40; un reintento; si no, escanea igual).
+  - 1.ª prueba (11:40, 2 de 3): P1 dos al 1.º y 2.º intento; P2 se cortó al plegar ("J2 se mueve al revés" con J3
+    50 → 64) y el firmware rechazó la canasta ("J1 pasada 108°"); P3 salteado "muy cerca" porque la reubicación eligió
+    "59 cm sin moverse" (no hace rectos < 5 cm); P4 "del otro lado del tronco" (la regla usaba el punto de agarre, ~5 cm
+    más lejos que el limón). Arreglos: la reubicación simula los pasos reales (`lemon_after`) y descarta lo que no
+    queda en alcance; la regla del tronco, con el centro según la visión (`vision_xy`).
+  - Plegado a 63 en un tramo aparte "plegar" a `vel 0.25` (`punta.py` `PLEGADO_Q3`, `VEL_TRAMO`; el puente lo respeta
+    en `run_task`). 5 `soltar` seguidos con `punta_plegado63.py` y el firmware serie: OK. Después, en la tarea.
+  - **2.ª prueba (12:26): 3 de 3 en 4 paradas, sin ningún corte del brazo** (cinco plegados). Dos al 2.º intento: uno
+    "agarrado" que se cayó (la verificación lo vio en el árbol) y uno que pasó cerca; el usuario: a veces las ramas
+    frenan la pinza. Lidar corregido en las 4 paradas (38 → 32, 27 → 34, 29 → 34).
+  - Suite del puente: 155 OK (con el `punta.py` real, viejo y nuevo; una prueba vieja no conocía `j 3 55.0`).
+- **Agente de la base caído (11:25):** `BadParamException ... deserialize(bool)` (byte corrupto por el USB de la S3) →
+  "Datos vencidos" en la app. Relanzado con `~/scripts/agente_base.sh`, sin resetear la placa (log en
+  `~/logs/agente_base_caido_20261201.log`).
+- Respaldos en la Pi: `collection_mission.py.antes_20261201`, `.antes_{zona,lidar,tronco,plegado63}_20261201` y
+  `punta.py.antes_plegado63_20261201`.

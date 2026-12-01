@@ -10,6 +10,12 @@ from collection_mission import (GRASP_RAISE_MM, LEMON_STOP_MM, STOP_RADIUS_MM, R
                                 make_lemon_origin, stopped_near)
 
 
+def fake_view(original, tf, face):
+    """1/12: como el grasp falso (limon_de_cara da la cara tal cual), la visión ve el limón donde está."""
+    x, y, z = face[:3]
+    return math.hypot(x, y), math.degrees(math.atan2(y, -x)), 256. + 1.43 * z
+
+
 class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
     """21/11: cero relativo al limón más cercano; acercarse, cosechar y volver al cero desandando el camino."""
 
@@ -29,7 +35,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
             'arm_state': 'q=3,17,4;e=3,3,3;c=111',
             'sources': [{'key': 'odom', 'status': 'fresh', 'age_ms': 10, 'value': self.odom}],
         }
-        self.navigation = Mock(MAX_RECTO=1500)
+        self.navigation = Mock(MAX_RECTO=1500, CENTRO_GIRO=(80., -5.))
         self.navigation.texto.side_effect = lambda steps: str(steps)
 
     def planners(self, feasible=lambda target: True):
@@ -186,7 +192,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
             await self.mission.task
         self.assertEqual(self.mission.status['state'], 'FINALIZADO', self.mission.status['message'])
 
-    async def recolector_run(self, views, count=2, extra=(), around=False, stops=4, misses=0, rest=True):
+    async def recolector_run(self, views, count=2, extra=(), around=False, stops=4, misses=0, rest=True, view=fake_view):
         """Modo Recolector: views = lo que ve la visión en cada medición, en orden (el escaneo primero; la última se
         repite). scan_frames(owner, 0.) solo espera pares nuevos: no consume una vista. Un limón agarrado deja de verse,
         salvo los primeros `misses` agarres (la pinza no lo arrancó)."""
@@ -246,6 +252,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
             return await original_plan(owner, original, s, lemon, basket)
 
         with (patch.object(self.mission, 'planners', return_value=(self.navigation, grasp, None)),
+              patch('collection_mission.vision_view', side_effect=view),
               patch.object(self.mission, 'scan_frames', side_effect=measure),
               patch.object(self.mission, 'measure_frames', side_effect=measure),
               patch.object(self.mission, 'run_task', side_effect=task),
@@ -408,11 +415,104 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         # 30/11, usuario: el de la parada 4 (70 cm de J1 con el ajuste fino) se salteaba; ahora se acerca como el Recolector
         lemon = (-540., 450., 80.)   # 70 cm de J1
         self.navigation.planear.return_value = [('giro', 0.)]
-        with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
+        # 1/12: la visión simulada no se mueve con la base (después de reubicarse lo sigue viendo a 70 cm): acá la zona
+        # segura no corta por distancia (eso lo prueba test_going_around_the_tree_a_lemon_out_of_the_safe_zone_...)
+        with (patch('collection_mission.estimate_trunk', return_value=(-900., 150.)),
+              patch('collection_mission.ZONA_SEGURA_DIST_MM', (499., 750.))):
             events, planned = await self.recolector_run([[[lemon]] * 3], count=1, around=True, stops=1,
                                                         extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
         self.assertEqual(len(planned), 1, self.mission.status['message'])
         self.assertNotIn('salteados', self.mission.status['message'])
+
+    async def test_it_starts_with_the_lidar_exactly_at_32_or_34_cm_as_float32(self):
+        # 1/12, en el robot: leía 32 cm y no arrancaba (llega en float32: 0,31999999 < 0,32)
+        import struct
+        a = (-520., 195., 140.)
+        for cm in (32., 34.):
+            with self.subTest(cm=cm):
+                self.setUp()
+                meters = struct.unpack('f', struct.pack('f', cm / 100))[0]
+                self.control.snapshot.return_value['sources'].append(
+                    {'key': 'range_lidar_left', 'status': 'fresh', 'age_ms': 10,
+                     'value': {'kind': 'distance', 'meters': meters}})
+                events, planned = await self.recolector_run([[[a]] * 3], count=1)
+                self.assertNotIn('Reubicá el Móvil', self.mission.status['message'])
+                self.assertEqual(planned, [(-520, 195)], self.mission.status['message'])
+
+    async def test_going_around_the_tree_a_lemon_too_high_for_the_safe_zone_is_skipped_at_the_scan(self):
+        # 1/12, usuario: la altura de la zona segura (34,6-54,2 cm ± 2 del ajuste fino) se filtra en el escaneo
+        ok, high = (-570., 215., 140.), (-560., 240., 240.)   # 46 y 60 cm del piso (fake_view), los dos a ~61 cm
+        self.navigation.planear.return_value = [('giro', 0.)]
+        with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
+            events, planned = await self.recolector_run([[[ok, high]] * 3], count=1, around=True, stops=1,
+                                                        extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
+        self.assertEqual(planned, [(-570, 215)], self.mission.status['message'])
+        self.assertIn('salteado: fuera de la zona segura: muy alto (60 cm del piso)', self.mission.status['message'])
+
+    async def test_going_around_the_tree_a_lemon_out_of_the_safe_zone_at_the_last_measurement_is_skipped(self):
+        # 1/12, usuario: distancia y ángulo con la medición final, justo antes del agarre; afuera se saltea sin agarrar
+        lemon = (-350., 500., 140.)   # 61 cm de J1 (en AROUND_REACH_MM) pero 55° adelante (zona: hasta 51°)
+        self.navigation.planear.return_value = [('giro', 0.)]
+        with patch('collection_mission.estimate_trunk', return_value=(-900., 900.)):
+            events, planned = await self.recolector_run([[[lemon]] * 3], count=1, around=True, stops=1,
+                                                        extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
+        self.assertEqual(planned, [], self.mission.status['message'])
+        self.assertIn('salteado: fuera de la zona segura: muy adelante de J1 (55° adelante de J1)',
+                      self.mission.status['message'])
+
+    async def test_going_around_the_tree_repositions_to_61_cm_and_the_recolector_still_to_55(self):
+        # 1/12, usuario: AROUND_STOP_RADIUS_MM 610 solo en Rodear árbol; el Recolector sigue en STOP_RADIUS_MM (550)
+        from collection_mission import AROUND_STOP_RADIUS_MM
+        lemon = (-470., 175., 140.)   # 50 cm: fuera de REACH_MM y de AROUND_REACH_MM, adentro de la zona segura
+        self.navigation.planear.return_value = [('giro', 0.)]
+        for around, radius in ((True, AROUND_STOP_RADIUS_MM), (False, STOP_RADIUS_MM)):
+            with self.subTest(around=around):
+                self.setUp()
+                self.navigation.planear.return_value = [('giro', 0.)]
+                radii, original = [], self.mission.reposition
+
+                async def spy(*args, **kwargs):
+                    radii.append(args[6])
+                    return await original(*args, **kwargs)
+                with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
+                    await self.recolector_run([[[lemon]] * 3], count=1, around=around, stops=1, extra=(
+                        patch.object(self.mission, 'drive_step', new=AsyncMock()),
+                        patch.object(self.mission, 'reposition', side_effect=spy)))
+                self.assertEqual(radii, [radius], self.mission.status['message'])
+        self.assertEqual((AROUND_STOP_RADIUS_MM, STOP_RADIUS_MM), (610., 550.))
+
+    async def test_going_around_the_tree_a_reposition_that_does_not_move_the_base_is_not_taken(self):
+        # 1/12 (P3 en el robot): limón a 55 cm; la navegación no hace rectos < 5 cm y "59 cm sin moverse" quedaba
+        # elegido, pero el limón seguía a 55 y la zona segura lo salteaba. En Rodear árbol se mira dónde queda de verdad
+        from collection_mission import AROUND_REACH_MM, AROUND_STOP_RADIUS_MM
+        lemon = (-520., 190., 140.)
+        with patch.object(self.mission, 'grasp_plan', new=AsyncMock(return_value=([('ir', [])], []))):
+            self.navigation.planear.side_effect = lambda target, heading, stop, orientar: []
+            self.assertIsNone(await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 17., 4.)), lemon,
+                                                            True, None, AROUND_STOP_RADIUS_MM, AROUND_REACH_MM))
+            steps, expected = await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 17., 4.)), lemon,
+                                                            True)   # el Recolector, como antes
+            self.assertEqual(steps, [])
+            self.navigation.planear.side_effect = lambda target, heading, stop, orientar: [('recto', -100.)]
+            steps, expected = await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 17., 4.)), lemon,
+                                                            True, None, AROUND_STOP_RADIUS_MM, AROUND_REACH_MM)
+        self.assertEqual(steps, [('recto', -100.)])
+        self.assertEqual([round(v) for v in expected], [-520, 290, 140])   # 10 cm atrás: el limón, 10 cm más adelante
+
+    async def test_going_around_the_tree_the_trunk_rule_uses_the_lemon_centre_seen_by_the_vision(self):
+        # 1/12, usuario: el punto de agarre queda ~5,5 cm más lejos que el limón (ajuste fino); la regla del tronco va
+        # con el centro según la visión. Acá el punto de agarre pasa el tronco (x -610 < -603) y el limón no
+        lemon = (-610., 200., 140.)
+
+        def closer(original, tf, face):   # la visión lo ve 5,5 cm más cerca de J1 que el punto de agarre
+            dist, angle, height = fake_view(original, tf, face)
+            return dist - 55., angle, height
+        self.navigation.planear.return_value = [('giro', 0.)]
+        with patch('collection_mission.estimate_trunk', return_value=(-700., 150.)):
+            events, planned = await self.recolector_run([[[lemon]] * 3], count=1, around=True, stops=1, view=closer,
+                                                        extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
+        self.assertEqual(planned, [(-610, 200)], self.mission.status['message'])
+        self.assertNotIn('tronco', self.mission.status['message'])
 
     async def test_after_each_pick_it_checks_the_lemon_left_the_tree_and_tries_once_more(self):
         # 25/11, usuario: "hecho" no aseguraba el limón en la pinza; se mide otra vez y, si sigue ahí, otro intento
@@ -467,14 +567,14 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
     @patch('collection_mission.ARC_AROUND_TREE', False)   # los saltos (el respaldo del arco)
     async def test_recolector_goes_around_the_tree_and_back_to_the_first_scan(self):
         # 25/11, usuario: 4 paradas antihorario; una sin limones pasa a la siguiente; al final, al primer escaneo
-        a = (-520., 195., 140.)   # en la zona buena: se cosecha sin reubicarse
+        a = (-570., 215., 140.)   # 61 cm, en AROUND_REACH_MM (1/12): se cosecha sin reubicarse
         self.navigation.SEP_TRONCO = 450.
         self.navigation.distancia_minima.return_value = 480.
         self.navigation.planear.return_value = [('giro', 45.)]
         drive = AsyncMock()
         events, planned = await self.recolector_run([[[a]] * 3, [[a]] * 3, [[]] * 3], count=1, around=True, extra=(
             patch.object(self.mission, 'drive_step', new=drive),))
-        self.assertEqual(planned, [(-520, 195)], self.mission.status['message'])
+        self.assertEqual(planned, [(-570, 215)], self.mission.status['message'])
         # en saltos de 45° alrededor del árbol, antihorario (la odometría simulada no cambia: cada salto se mide desde
         # el inicio); con las 4 completa la vuelta
         turns = [round(c.args[1]) for c in self.navigation.planear.call_args_list]
@@ -521,6 +621,58 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
             self.assertGreaterEqual(self.control.mission_velocity.call_count, 5)
             self.control.mission_velocity.reset_mock()
 
+    async def test_going_around_the_tree_the_lidar_corrects_to_32_34_cm_and_retries_once(self):
+        # 1/12, usuario: en Rodear árbol se corrige solo hasta 32-34 cm (33, el del ajuste fino), vuelve a medir y, si
+        # sigue afuera, un reintento; si tampoco, escanea igual con una nota
+        from collection_mission import AROUND_LIDAR_BAND_M, AROUND_LIDAR_RETRIES
+        self.mission.deadline = self.mission.run_until = float('inf')
+        lidar = {'key': 'range_lidar_left', 'status': 'fresh', 'age_ms': 10, 'value': None}
+        self.control.snapshot.return_value['sources'].append(lidar)
+        side = [('giro', 90.), ('recto', 20.), ('giro', -90.)]   # a 35 cm: 2 cm hacia el árbol
+        for start, after, steps, note in ((.33, [], [], None),
+                                          (.35, [.33], side, 'lidar a 35 cm, corregido a 33 cm'),
+                                          (.35, [.345, .33], side + [('giro', 90.), ('recto', 15.), ('giro', -90.)],
+                                           'lidar a 35 cm, corregido a 33 cm'),
+                                          (.35, [.35, .35], side * 2, 'después de 2 corrección(es), a 35 cm: escanea igual'),
+                                          (.31, [.33], [('giro', -90.), ('recto', 20.), ('giro', 90.)],
+                                           'lidar a 31 cm, corregido a 33 cm')):
+            with self.subTest(start=start, after=after):
+                readings = list(after)
+                lidar['value'] = {'kind': 'distance', 'meters': start}
+
+                async def drive(owner, kind, value):
+                    if kind == 'giro' and readings and len(drive.calls) % 3 == 2:   # al terminar el paso al costado
+                        lidar['value'] = {'kind': 'distance', 'meters': readings.pop(0)}
+                    drive.calls.append((kind, round(value, 6)))
+                drive.calls = []
+                with patch.object(self.mission, 'drive_step', new=drive):
+                    got = await self.mission.lidar_trim('o', '', AROUND_LIDAR_BAND_M, AROUND_LIDAR_RETRIES)
+                self.assertEqual(drive.calls, steps, got)
+                if note is None:
+                    self.assertIsNone(got)
+                else:
+                    self.assertIn(note, got)
+
+    async def test_going_around_the_tree_starts_with_the_lidar_at_25_40_cm_and_the_recolector_still_needs_32_34(self):
+        # 1/12, usuario: Rodear árbol arranca con 25-40 cm (se corrige solo); fuera de eso, y el Recolector fuera de
+        # 32-34, piden reubicar el Móvil sin moverse
+        a = (-570., 215., 140.)
+        for around, meters, starts in ((True, .28, True), (True, .25, True), (True, .40, True), (True, .41, False),
+                                       (True, .24, False), (False, .31, False), (False, .33, True)):
+            with self.subTest(around=around, meters=meters):
+                self.setUp()
+                self.navigation.planear.return_value = [('giro', 0.)]
+                self.control.snapshot.return_value['sources'].append(
+                    {'key': 'range_lidar_left', 'status': 'fresh', 'age_ms': 10,
+                     'value': {'kind': 'distance', 'meters': meters}})
+                with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
+                    await self.recolector_run([[[a]] * 3], count=1, around=around, stops=1,
+                                              extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
+                message = self.mission.status['message']
+                self.assertEqual('Reubicá el Móvil' not in message, starts, message)
+                if not starts:
+                    self.assertIn('25-40 cm' if around else '32-34 cm', message)
+
     async def test_between_stops_it_goes_in_an_arc_around_the_trunk_and_stops_at_the_next(self):
         # 26/11, usuario: girar en círculo alrededor del árbol y parar igual en cada parada (90°)
         from collection_mission import TRUNK_STOP_MM, arm_to_world, world_to_arm
@@ -556,7 +708,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
     @patch('collection_mission.ARC_AROUND_TREE', False)   # los saltos (el respaldo del arco)
     async def test_with_two_stops_it_comes_back_the_way_it_went_facing_forward(self):
         # 25/11, usuario: poco espacio, 2 paradas; vuelve por donde vino (horario), nunca en marcha atrás
-        a = (-520., 195., 140.)
+        a = (-570., 215., 140.)   # 61 cm, en AROUND_REACH_MM (1/12): sin reubicarse
         self.navigation.planear.return_value = [('giro', 45.)]
 
         async def turn(owner, kind, value):   # cada salto simulado gira 45° (la odometría acompaña)
@@ -958,6 +1110,14 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
             'vel 0.5 4 0.5', 'mv 12.00 22.00 32.00', 'vel 1 4 0.5', 'pz 1200',
             'vel 0.5 4 0.5', 'mvp 13.00 23.00 33.00', 'vel 1 4 0.5'])
 
+    async def test_a_step_with_its_own_speed_uses_it_and_restores_the_normal_one(self):
+        # 1/12, usuario: plegar J3 (50 -> 63) más lento que la carga, para que empuje menos a J2 (punta.VEL_TRAMO)
+        self.original.VEL_TRAMO = {'plegar': 'vel 0.25 4 0.5'}
+        self.original.DE_PASO = {**self.original.DE_PASO, 'plegar': (True, True)}
+        await self.mission.run_task('mision', self.original, [('tirar', [(1, 2, 3)]), ('plegar', [(100, 46.7, 63)])])
+        self.assertEqual(self.control.arm.sent, ['vel 0.5 4 0.5', 'mvp 1.00 2.00 3.00', 'vel 1 4 0.5',
+                                                 'vel 0.25 4 0.5', 'mvp 100.00 46.70 63.00', 'vel 1 4 0.5'])
+
     async def test_retries_only_lag_cuts_and_restores_speed(self):
         self.control.arm = FakeArm(['no quedan firmes', 'no sigue la trayectoria (más de 10° de error, de paso)'])
         await self.mission.run_task('mision', self.original, [('tirar', [(1, 2, 3)])])
@@ -1122,8 +1282,10 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         await self.mission.run_task('mision', punta, plan)
         sent = self.control.arm.sent
         for command in sent:
-            self.assertTrue(COMMAND.match(command) or command in (punta.VEL_CARGA, punta.VEL_NORMAL)
-                            or re.match(r'^(pz|mn) (w )?-?\w+$', command), command)
+            self.assertTrue(COMMAND.match(command) or command in (punta.VEL_CARGA, punta.VEL_NORMAL,
+                                                                  *getattr(punta, 'VEL_TRAMO', {}).values())
+                            or re.match(r'^(pz|mn) (w )?-?\w+$', command)
+                            or re.match(r'^j [123] -?\d+(\.\d+)?$', command), command)   # 30/11: "j 3 55.0" (franja)
         self.assertIn('mvp', {c.split()[0] for c in sent})
         self.assertEqual(sent[-1], 'pz a')   # soltó en la canasta
 

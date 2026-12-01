@@ -97,3 +97,26 @@ Movido de `RULES.md` §6 el 22/10. Las de hardware y conexionado también en `CO
   centros (57 mm) y ancho (17,5 mm); doble helicoidal como J2/J3 para no tener empuje axial. Datos en `ENGRANAJES_J1.md`.
 - **Revertido el mismo 27/11: J1 vuelve a la correa GT2 18 → 84** por problemas de montaje de los engranajes. El firmware
   no cambia. Lo demás del robot sigue como estaba planeado (J2/J3 con helicoidales 15 → 75).
+
+## 2026-12-01
+Desde el 1/12, **estabilizar para la demo, no desarrollar** (usuario): cambios mínimos, con constantes ajustables, y
+mejor saltear un limón que un agarre dudoso o que la tarea se pare. Todo lo de abajo es **solo para Rodear árbol**;
+el Recolector y Recolección siguen como estaban.
+- **Zona segura = donde se hizo el ajuste fino** (11 puntos del 30/11) ± 2 cm y ± 5°, en lo que mide la **visión**
+  (centro del limón en el marco de J1, sin las correcciones del agarre): distancia 49,9-63,2 cm, ángulo 8-51° (el
+  mínimo es `MIN_BEARING_DEG`, no −1) y altura 32,6-56,2 cm. La altura se filtra en el escaneo (reubicarse no la
+  cambia); distancia y ángulo, con la medición final antes del agarre. Si queda chica: ±3 cm de altura antes que lo demás.
+- **Parada a 61 cm** (`AROUND_STOP_RADIUS_MM`, alcance 58,5-63,5) en vez de 55: con 55 el limón quedaba a ~49,5 cm en la
+  visión, más cerca que cualquier punto del ajuste fino (la distancia corregida es ~5,5 cm mayor que la de la visión).
+  Hay plan de agarre a 58,5-63,5 cm para limones de 35 a 56 cm del piso.
+- **El lidar se corrige solo** a 32-34 cm (como el ajuste fino, 33) al arrancar y en cada parada, con un reintento; si
+  no, escanea igual. Arranca con 25-40 cm (primero 30-35; el usuario lo amplió al leer 28). Revierte, solo para Rodear
+  árbol, la decisión del 28/11 de no corregirse antes del escaneo.
+- **La reubicación mira dónde queda de verdad el limón** (la navegación no hace rectos < 5 cm ni giros < 1,5°).
+- **La regla del tronco ("la pinza no pasa del tronco", 25/11) va con el centro del limón según la visión**: el ajuste
+  fino corrige el comando, pero la pinza termina en el limón real.
+- **J3 se pliega a 63** (no 64; ni 62, que el puente con `FOLDED_Q3_MIN` 62,3 puede no tomar como plegado), en un tramo
+  aparte a `vel 0.25`: plegando a 64 el cuatro barras empujaba a J2 y el firmware la cortaba. Se probó primero con
+  `punta.py` (5 plegados) y recién después en la tarea.
+- **Homing de J1 con cero a 8 °/s** (antes 3; iba a pulsos y vibraba la pinza). Sin cero sigue a 1,5 °/s: después de la demo.
+- Se mantiene `PICK_TRIES` 2. No se tocan la visión, las cámaras, el mástil, la TF ni el firmware (salvo el homing de J1).

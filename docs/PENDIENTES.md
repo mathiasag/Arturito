@@ -6,14 +6,21 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
    1. **Alimentación:** Pi con la **fuente oficial de 27 W** (o el power bank al 100 % y cambiado a mitad de jornada):
       con el power bank descargado los tres motores del brazo dejaron de moverse (servos y base sí). Si se repite,
       medir VCC–GND de un IBT-2 del brazo en ese momento (~5 V). Después de la demo: lógica de los IBT-2 con buck propio.
-   2. **Rodear árbol de nuevo** con el arreglo de la carrera (`5c6564b`: espera al brazo quieto y frena el desvío del
-      firmware) y la reubicación hasta 85 cm. Si corta, mirar `brazo <<` / `brazo >>` en `bridge.log`.
-   3. **Recolector completo desde la app** con el brazo nuevo (2-3 limones), y la vuelta al origen.
-   4. `/verificar-robot` y `/pi-sync` (la Pi tiene `collection_mission.py` parchado; le faltan `4df2279`, `262c106`,
-      `90d2d0e` del 28/11) y push de los dos repos si el usuario lo pide. Avisar a Mathias de `collection_mission.py`.
-   5. Sujetar el USB de la S3 (se colgó 2 veces el 30/11) y revisar la tensión de la correa de J1.
+   2. ~~Rodear árbol de nuevo~~ (1/12: 3 de 3 en 4 paradas, con zona segura, parada a 61 cm, lidar 32-34 solo,
+      plegado a 63 lento; bitácora). **Antes de la demo: despejar ramas y hojas delante y a los costados de cada limón**
+      (~2 de 5 primeros intentos fallan por la pinza frenada o el limón que se cae; el 2.º intento los salvó).
+   3. **Recolector completo desde la app** con el brazo nuevo (2-3 limones), y la vuelta al origen (1/12: 2 de 3).
+   4. ~~`/verificar-robot`, `/pi-sync` y push~~ (1/12). Avisar a Mathias de `collection_mission.py`.
+   5. Sujetar el USB de la S3 (2 veces el 30/11; el 1/12 se cayó el agente de la base) y revisar la correa de J1.
    6. Si los desvíos del firmware ("El camino recto sale") cortan agarres: que `punta.py` revise el camino igual que
       el firmware (`excesoCaja` con J1 sobre la caja, `q3MaxFranja` con la zona de soltar).
+   7. Del plan del 1/12 (estabilizar), sin hacer: **paso 4** (saltear un plan con algún punto a < 3-4° de un límite:
+      J1 111, traba de J3 ~66, bordes de la franja) y **paso 5** (una falla de base, visión, enlace o arco en una
+      parada: Móvil quieto, esperar el mando ~20 s, brazo seguro, repetir la parada una vez y seguir; tiempo propio
+      por parada). Preguntar al usuario antes de hacerlos.
+   - **Después de la demo:** **D** (antes del 2.º intento, reubicarse exacto a 61 cm; hoy reintenta sin mover la base)
+     y la **opción 2 del homing de J1** (`homingAcelerar()` para J1 sin cero: el 1.er homing después de prender sigue
+     a 1,5 °/s, a pulsos).
 0000x. **Revisión técnica del 28/11, lo que queda** (salida completa en la bitácora; #2, #5 y #11 hechos):
    - #4 `punta.py`: achicar u omitir `TIRON_J1` hasta probarlo con el brazo reimpreso; exigir plegado medido antes del
      giro a la canasta, también en la recuperación.
