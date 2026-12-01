@@ -111,7 +111,7 @@ borneras}, más una perforada chica de distribución con rieles de 5~V, 3,3~V, E
 4 & Servo de apertura & 50~Hz \\
 14 & Servo de giro (J4) & saca pulsos al arrancar: el servo puede moverse un instante \\
 32 · 33 · 27 & Finales de carrera J1 · J2 · J3 & NA a GND, pull-up interno \\
-13 & libre & reserva \\
+13 & TFmini-S (lidar lateral izquierdo): TX & UART, \topic{/range/lidar\_izq} a 10~Hz \\
 \bottomrule
 \end{longtable}}
 
@@ -147,6 +147,7 @@ CSI0 · CSI1 & Cámaras NoIR izquierda · derecha & cable plano de 15 a 22 pines
 USB & ESP32-S3 (base) & micro-ROS (\cod{/dev/serial/by-id/}\ldots) \\
 USB & ESP32-WROOM (brazo) & micro-ROS a 115\,200 baudios \\
 GPIO 14 · 15 (pines 8 · 10) & GPS UP501: RX · TX del GPS & UART0, \cod{/dev/ttyAMA0}, 9600 baudios, 3,3~V \\
+GPIO 27 (pin 13) & Buzzer MH-FMD: I/O & VCC al pin 17 (3,3~V, no 5~V), GND al pin 9; activo en bajo (\cod{gpio=27=op,dh}) \\
 USB-C & Power bank & 5~V 3~A \\
 \bottomrule
 \end{tabularx}}

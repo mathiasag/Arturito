@@ -5,6 +5,12 @@ saltear pasos. \textbf{Al 19/11 se hicieron los pasos 0 a 8} (base en el piso el
 18/11, TF el 12/11), pero los pasos 6--8 con el firmware de pruebas 20 del brazo, no con \archivo{firmware/brazo}. Los
 pasos 9 y 10 (misión y recorrido de ROS~2) solo se probaron en la simulación; la demo usa el capítulo~\ref{cap:demo}.
 
+\begin{nota}[Para la demo, el capítulo~\ref{cap:demo}]
+Desde el 21/11 todo arranca solo al prender la Pi (\cod{arturito.service}: agentes, visión, puente y buzzer) y el
+brazo va por micro-ROS, no por serie. Los pasos de este capítulo sirven para probar cada parte desde cero; para usar el
+robot, la sección ``El día de la demo''.
+\end{nota}
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=3mm,every node/.style={font=\small}]

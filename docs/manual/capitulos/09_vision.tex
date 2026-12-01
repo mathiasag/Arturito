@@ -40,9 +40,12 @@ estéreo da la profundidad de cada píxel.}
   \item Van en el \textbf{mástil}, adelante a la derecha, \textbf{mirando a la izquierda} (hacia el árbol), a
         $\sim$58~cm del piso y \textbf{cabeza abajo}: \cod{orientacion: 180} en \archivo{config/camaras.yaml}.
   \item \textbf{NoIR} significa sin filtro infrarrojo: al sol los colores salen rosados y el detector puede fallar.
-        La demo es adentro; al sol no se probó.
-  \item Las dos cámaras \textbf{no están sincronizadas}: cada una toma la foto en su momento. Con el robot en
-        movimiento la disparidad sale mal. Por eso \textbf{se localiza con el robot quieto}.
+        La demo es \textbf{afuera} y al sol \textbf{todavía no se probó}: es el riesgo más grande de la visión.
+  \item Desde el 26/11 las dos cámaras están \textbf{sincronizadas} (\cod{SyncMode} de libcamera: la izquierda
+        servidor, la derecha cliente; desfase de 41~ms a 0,03~ms). Las exposiciones igual no coinciden del todo:
+        \textbf{se localiza con el robot quieto}.
+  \item Una hoja delante del limón, dentro de su caja, \textbf{gana}: se toma el grupo de profundidad más cercano.
+        Para la demo, despejar las hojas delante de cada limón.
 \end{itemize}
 
 \section{Cómo funciona el estéreo}
@@ -99,7 +102,7 @@ Error RMS estéreo & 0,22~px \\
 Error epipolar medio (p95) & 0,19~px (0,62~px) \\
 Baseline & 100,3~mm \\
 Focal rectificada & 672,1~px (campo de visión 50,9° × 39,3°) \\
-Ventana de trabajo & 0,40--0,95~m (disparidad 71--168~px) \\
+Ventana de trabajo & 0,40--1,15~m (disparidad 58--169~px; 0,95~m hasta el 26/11) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -125,7 +128,7 @@ El nodo de disparidad calcula $d$ para cada píxel. Hay dos algoritmos:
   \item[SGBM] (\textit{semi-global}): más lento ($\sim$2,5~Hz), mucho más limpio, $\sim$1000 puntos por limón.
         \textbf{Es el que se usa} (por defecto desde el 01/10; \cod{ALGORITMO=0} vuelve a BM).
 \end{description}
-Solo se buscan disparidades entre 71 y 168~px (0,40 a 0,95~m). Eso tiene un costo: la \textbf{zona ciega}. Un punto en
+Solo se buscan disparidades entre 58 y 169~px (0,40 a 1,15~m, desde el 26/11; la ventana del SGBM sigue en 112~px). Eso tiene un costo: la \textbf{zona ciega}. Un punto en
 la columna $u$ de la imagen izquierda solo se puede emparejar si $u - d \geq 0$; con la ventana actual, la franja
 izquierda de la imagen ($u <$ $\sim$168~px) \textbf{se detecta pero no se localiza}. En el robot, además, el brazo tapa
 parte de la imagen: se localizan solo los limones con $u \geq 280$~px.

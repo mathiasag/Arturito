@@ -237,9 +237,11 @@ Rueda atascada o encoder con saltos & Base detenida & \cod{r} \\
 \section{Firmware del brazo (WROOM)}
 
 \begin{peligro}[La WROOM no tiene este firmware]
-Desde el 11/11 la WROOM tiene el firmware de pruebas \archivo{pruebas-esp32/20-brazo-coordinado} (env \cod{brazo}, por
-serie; hoy \cod{brazo20\_serie\_20261118h.bin}): homing con finales de carrera, franja segura, pose plegada, canasta y la
-pinza RDS3218. Lo usan \cod{punta.py} y la demo (capítulo~\ref{cap:demo}). \textbf{No flashear} \archivo{firmware/brazo}
+Desde el 11/11 la WROOM tiene el firmware de pruebas \archivo{pruebas-esp32/20-brazo-coordinado}, desde el 20/11 en
+micro-ROS (env \cod{ros}; hoy \cod{firmware\_ros\_homing\_j1\_8.bin}, y \cod{brazo20\_serie\_homing\_j1\_8.bin} por
+serie para \cod{punta.py}): homing con finales de carrera (J1 con cero a 8~°/s desde el 1/12), franja segura, J1
+hasta 111° (toca el mástil en $\sim$110), pose plegada (J2 46,7°, J3 63°), canasta (J1 130°), la pinza RDS3218 y el
+TFmini-S (GPIO~13). Lo usan \cod{punta.py} y la demo (capítulo~\ref{cap:demo}). \textbf{No flashear} \archivo{firmware/brazo}
 hasta pasarle lo de 20: tiene la franja, el homing y el reposo viejos. Lo que sigue describe \archivo{firmware/brazo}.
 \end{peligro}
 
