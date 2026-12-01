@@ -171,6 +171,7 @@ class RosArmLink:
         self.publisher = node.create_publisher(String, '/brazo/comando', 1)
         self._lock = Lock()
         self._home_feedback = (None, None)
+        self._last_jv = None
         self.home_detail = None
         self.home_error = None
         self.subscription = node.create_subscription(String, '/brazo/respuesta', self._read_reply, 10)
@@ -179,6 +180,8 @@ class RosArmLink:
         result, detail = None, None
         for line in message.data.splitlines():
             text = line.strip()
+            if text.startswith(('MV_ERROR', 'HOMING_ERROR', '>> El camino recto', 'Fuera de')) or 'CORTAD' in text:
+                print(f'{time.strftime("%H:%M:%S")} brazo >> {text[:160]}', flush=True)   # 30/11
             if text.startswith(('HOMING,', '>> Homing listo:')):
                 result = 'completed'
             elif text.startswith(('HOMING_ERROR,', '>> Homing CORTADO:', 'Homing:')):
@@ -208,6 +211,10 @@ class RosArmLink:
         return self.node.count_publishers('/brazo/comando') == 1 and self.node.count_subscribers('/brazo/comando') == 1
 
     def send(self, command):
+        # 30/11: cada comando al brazo en bridge.log (los jv repetidos, no), para saber qué cortó un movimiento
+        if not command.startswith('jv') or command != self._last_jv:
+            print(f'{time.strftime("%H:%M:%S")} brazo << {command}', flush=True)
+        self._last_jv = command if command.startswith('jv') else None
         self.publisher.publish(self.message(data=command))
 
 

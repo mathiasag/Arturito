@@ -936,6 +936,19 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
             CON_CARGA=('entrar de frente', 'tirar'), DE_PASO={'tirar': (True, True), 'ir frente al limón': (True, False)},
             VEL_CARGA='vel 0.5 4 0.5', VEL_NORMAL='vel 1 4 0.5')
 
+    async def test_a_move_waits_for_the_previous_one_and_a_firmware_detour_is_stopped(self):
+        # 30/11, Rodear árbol parada 4: el firmware se desvió ("El camino recto sale"), el vel siguiente lo cortó
+        # ("comando") y ese aviso llegó como respuesta del mv de la recuperación
+        moving = [True, True, False]
+        self.control.snapshot.side_effect = lambda: {
+            'arm_state': 'q=3,17,4;e={};c=111'.format('5,5,5' if moving and moving.pop(0) else '4,4,4'), 'sources': []}
+        await self.mission.move('mision', (10., 20., 30.))
+        self.assertEqual(self.control.arm.sent, ['mv 10.00 20.00 30.00'])   # esperó, sin "s"
+        self.control.arm = FakeArm(['>> El camino recto sale de la franja: pasa por J2 +45.0° J3 +45.0°.'])
+        with self.assertRaises(ArmRejected):
+            await self.mission.move('mision', (10., 20., 30.))
+        self.assertEqual(self.control.arm.sent, ['mv 10.00 20.00 30.00', 's'])
+
     async def test_task_follows_correr_tarea(self):
         steps = [('cmd', 'pz w 0'), ('servo', 'pz a'), ('ir frente al limón', [(10, 20, 30), (11, 21, 31)]),
                  ('entrar de frente', [(12, 22, 32)]), ('servo', 'pz 1200'), ('tirar', [(13, 23, 33)])]

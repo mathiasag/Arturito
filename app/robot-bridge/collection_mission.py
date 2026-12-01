@@ -30,6 +30,7 @@ from vision_3d import with_displacement
 MAX_LEMONS = 5
 PICK_TRIES = 2          # 25/11: agarres por limón (un corte del brazo o el limón todavía en el árbol)
 MEASURE_SECONDS = 8.     # 21/11: 5 -> 8 s (con el v4 y la disparidad a ~1-2 Hz llegan menos posiciones)
+ARM_STILL_WAIT_S = 3.   # 30/11: espera a que el brazo esté quieto antes de otro movimiento
 MV_TIMEOUT = 90.         # TIMEOUT_MV de recolectar.py
 MV_RETRIES = 2           # punta.ejecutar: cortes por atraso con carga
 # 25/11: J1 se trabó dos veces ("sin cuentas", batería a 10,9 V) yendo frente al limón y cortó la misión: también se
@@ -1155,6 +1156,8 @@ class CollectionMission:
 
     async def arm_instruction(self, owner, command, expected, timeout):
         self.cycle(owner)
+        if command.split(' ', 1)[0] in ('mv', 'mvp', 'j', 'h'):
+            await self.wait_arm_still(owner)
         started = monotonic()
         self.control.arm.send(command)
         while monotonic() - started < timeout:
@@ -1162,11 +1165,29 @@ class CollectionMission:
             received, answer = self.control.arm.home_feedback()
             if received is not None and received >= started:
                 if answer == 'park_failed':
-                    raise ArmRejected(self.control.arm.home_detail or 'El brazo rechazó un movimiento')
+                    detail = self.control.arm.home_detail or 'El brazo rechazó un movimiento'
+                    if detail.startswith('>> El camino recto sale'):
+                        # 30/11: como punta.ejecutar, el desvío que eligió el firmware no está revisado contra choques:
+                        # frenarlo (si no, seguía y lo cortaba el próximo comando: "comando")
+                        self.control.arm.send('s')
+                    raise ArmRejected(detail)
                 if answer == expected:
                     return
             await asyncio.sleep(.05)
         raise ArmRejected(f'El brazo no confirmó «{command}» en {timeout:.0f} s')
+
+    async def wait_arm_still(self, owner):
+        """30/11, en el robot (Rodear árbol, parada 4): un mv con otro en curso lo descarta el firmware y corta el anterior
+        ("comando"), y el aviso de ese corte llegaba como respuesta del nuevo. Espera a que ninguna articulación se mueva;
+        si no paran en ARM_STILL_WAIT_S, "s" y medio segundo."""
+        until = monotonic() + ARM_STILL_WAIT_S
+        while arm_moving(self.control.snapshot().get('arm_state')):
+            if monotonic() >= until:
+                self.control.arm.send('s')
+                await self.settle(owner, .5)
+                return
+            self.cycle(owner)
+            await asyncio.sleep(.05)
 
     async def jog_j1_out(self, owner, target):
         """Sacar J1 de la canasta con el joystick ("jv", reenviado antes de los 300 ms del hombre muerto) hasta `target`
@@ -1519,6 +1540,14 @@ class CollectionMission:
 def source_value(snapshot, key):
     return next((item['value'] for item in snapshot['sources'] if item['key'] == key
                  and item['status'] == 'fresh' and item['age_ms'] <= 500), None)
+
+
+def arm_moving(state):
+    """Alguna articulación siguiendo un mv (5) o en el homing (6), según "e=" de /brazo/estado (estadoTele del firmware)."""
+    try:
+        return any(e.strip() in ('5', '6') for e in state.split('e=', 1)[1].split(';')[0].split(','))
+    except (AttributeError, IndexError):
+        return False
 
 
 def arm_angles(state):
