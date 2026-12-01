@@ -3,6 +3,8 @@ package py.edu.fiuna.arturito.ui.screens
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -76,7 +78,7 @@ fun VisionScreen(address: String, token: String, active: Boolean, stereo: Stereo
             kotlinx.coroutines.delay(2000)
         }
     }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RobotCamera.entries.forEach { choice ->
                 ConsoleOption(selected = choice == camera, onClick = { camera = choice }, enabled = streaming,
@@ -95,7 +97,7 @@ fun VisionScreen(address: String, token: String, active: Boolean, stereo: Stereo
             }, if (frame != null) Signal.Ready else if (streaming) Signal.Notice else Signal.Off)
             if (streaming) Text(camera.description, style = MaterialTheme.typography.bodySmall)
         }
-        Surface(Modifier.fillMaxWidth().weight(1f), color = MaterialTheme.colorScheme.surfaceVariant,
+        Surface(Modifier.fillMaxWidth().aspectRatio(4f / 3f), color = MaterialTheme.colorScheme.surfaceVariant,
             shape = MaterialTheme.shapes.medium) {
             Box(contentAlignment = Alignment.Center) {
                 val picture = frame
