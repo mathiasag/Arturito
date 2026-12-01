@@ -39,10 +39,7 @@ docs/manual/*.aux
 docs/manual/*.log
 docs/manual/*.out
 docs/manual/*.toc
-# PDF compilado del manual (~6 MB): se comparte por Drive
-docs/manual/manual.pdf
-# Resumen de las entregas (una hoja por entrega, 3,4 MB): se comparte por Drive
-docs/resumen_entregas/*.pdf
+# Desde el 1/12 el manual.pdf y el resumen_entregas.pdf van a git (pedido del usuario); los auxiliares no
 docs/resumen_entregas/*.aux
 docs/resumen_entregas/*.log
 docs/resumen_entregas/*.out
