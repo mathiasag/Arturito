@@ -43,7 +43,7 @@ BASE_STOP_TIMEOUT = 1.5
 HOME_TIMEOUT = 120
 PARK_TIMEOUT = 30
 PARK_COMMAND = 'mv 3 17 4'
-FOLDED_Q3, UNFOLD_Q2, UNFOLD_Q3 = 70., 46.7, 50.   # punta.py: de la canasta pasa por (J2 46,7°, J3 50°) al reposo
+FOLDED_Q3, UNFOLD_Q2, UNFOLD_Q3 = 60., 46.7, 50.   # 30/11: FOLDED_Q3 70 -> 60 (plegado nuevo en J3 64)   # punta.py: de la canasta pasa por (J2 46,7°, J3 50°) al reposo
 # 25/11, en el robot: homing con J1 en la canasta (130,03°): el intermedio con J1 ahí estaba fuera de rango (hasta 130°) y,
 # con J1 > J1_MAX_NORMAL (111° desde el 30/11; antes 118), el firmware solo deja poses plegadas. Primero J1 a UNFOLD_Q1 sin desplegar (punta.DESPLEGAR)
 BASKET_Q1, UNFOLD_Q1 = 111., 100.

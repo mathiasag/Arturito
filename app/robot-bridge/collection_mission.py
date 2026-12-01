@@ -42,7 +42,7 @@ STUCK_NEAR_DEG = 2.
 # 21/11 (2.ª vez): J3 llegó a 79,96 y, al girar J1 hacia la canasta, el firmware igual la cortó por "sin cuentas" (con
 # destino 80 intentaba corregir 0,04° en la zona dura). Con J1 pasada J1_MAX_NORMAL el brazo tiene que estar plegado
 # (config.h SOLTAR_*): si J2 y J3 ya están dentro de esa zona, se quedan donde están y solo gira J1
-J1_MAX_NORMAL, FOLDED_Q2, FOLDED_Q3_MIN = 111., (42.3, 50.7), 78.3   # 30/11: 118 -> 111, como config.h
+J1_MAX_NORMAL, FOLDED_Q2, FOLDED_Q3_MIN = 111., (42.3, 50.7), 62.3   # 30/11: 118 -> 111 y 78,3 -> 62,3, como config.h
 # 25/11, en el robot: después de soltar J2 quedó en 53,9° (fuera de la zona plegada); con J1 afuera de la canasta el
 # brazo quedó 17° fuera de la franja y el firmware rechazaba todo mv ("volver adentro con j"). J3 a UNFOLD_J3 primero:
 # adentro de la franja para J2 entre ~51° y ~75° (con J2 en 53,9°: J3 de 29,8° a 61,9°).
@@ -931,7 +931,7 @@ class CollectionMission:
         s = arm_angles(self.control.snapshot().get('arm_state'))
         if max(abs(a - b) for a, b in zip(s, original.REPOSO)) <= 3.:
             return True
-        if s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= 78.:
+        if s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= FOLDED_Q3_MIN - .3:
             # J1 sale de la canasta con el joystick (move); un mv a (100, J2, J3) plegado quedaba fuera de la franja
             path = [(100., 46.7, 50.), tuple(original.REPOSO)]
         else:
@@ -1355,7 +1355,7 @@ class CollectionMission:
                 continue
             pending = lemon
         s = arm_angles(self.control.snapshot().get('arm_state'))
-        folded = s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= 78.
+        folded = s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= FOLDED_Q3_MIN - .3
         path = ([original.DESPLEGAR, (100., 46.7, 50.)] if folded else []) + [original.REPOSO]
         self.update('INTERVINIENDO', 'Brazo al reposo')
         for index, q in enumerate(path):

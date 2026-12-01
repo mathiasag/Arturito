@@ -946,13 +946,14 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_into_the_basket_only_j1_turns_when_the_arm_is_already_folded(self):
         # 21/11: J3 en 79,96 y J2 en 46,76; el mv a (130, 46,7, 80) cortaba J3 por "sin cuentas"
-        self.angles[:] = [99.92, 46.76, 79.96]
-        await self.mission.move('mision', (130., 46.7, 80.), passing=True)
-        self.assertEqual(self.control.arm.sent, ['mvp 130.00 46.76 79.96'])
-        self.angles[:] = [99.92, 46.76, 70.]   # sin plegar: el destino queda como está (el firmware lo rechaza)
+        # 30/11: pieza nueva, plegado en J3 64 (antes 80)
+        self.angles[:] = [99.92, 46.76, 63.96]
+        await self.mission.move('mision', (130., 46.7, 64.), passing=True)
+        self.assertEqual(self.control.arm.sent, ['mvp 130.00 46.76 63.96'])
+        self.angles[:] = [99.92, 46.76, 55.]   # sin plegar: el destino queda como está (el firmware lo rechaza)
         self.control.arm = FakeArm()
-        await self.mission.move('mision', (130., 46.7, 80.), passing=True)
-        self.assertEqual(self.control.arm.sent, ['mvp 130.00 46.70 80.00'])
+        await self.mission.move('mision', (130., 46.7, 64.), passing=True)
+        self.assertEqual(self.control.arm.sent, ['mvp 130.00 46.70 64.00'])
 
     async def test_a_joint_stuck_near_its_target_is_left_there_once(self):
         self.angles[:] = [60., 46.79, 78.37]
