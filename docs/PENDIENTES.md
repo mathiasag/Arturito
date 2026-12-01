@@ -2,15 +2,18 @@
 
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; era el 27/11). Estado: `ESTADO.md`.
 
-0000y. **Lunes 30/11: límites del brazo reimpreso** (usuario, 28/11). Con la pieza nueva, J1 gira más a la derecha que
-   antes y la pinza **golpeó el mástil de las cámaras**. Antes de cualquier agarre: con el joystick y despacio (nunca a
-   mano), llevar J1 hacia el mástil y anotar el ángulo donde queda a ~2-3 cm; ídem J2 y J3 en sus extremos. Revisar
-   si el cero del homing de J1 (final de carrera) se corrió con el montaje, y ajustar los límites en el firmware de la
-   WROOM (`pruebas-esp32/20-brazo-coordinado`) y en `punta.py`/`brazo_ik` (`Q1_LIM`) para que coincidan. Recién
-   después, el ajuste fino de agarre (punto 1 de abajo).
-   - Al conectar la Pi: `/verificar-robot` y `/pi-sync` (puente `4df2279`, `262c106`, `90d2d0e`; Pi en `d30846e`).
-     Arrancar el Recolector con el lidar a **33 cm** de la maceta, paralelo a la hilera (marcas en el piso).
-     Avisar a Mathias de los cambios en `collection_mission.py`.
+0000y. **Para la demo (desde el 1/12), en orden** (lo del 30/11 en la bitácora):
+   1. **Alimentación:** Pi con la **fuente oficial de 27 W** (o el power bank al 100 % y cambiado a mitad de jornada):
+      con el power bank descargado los tres motores del brazo dejaron de moverse (servos y base sí). Si se repite,
+      medir VCC–GND de un IBT-2 del brazo en ese momento (~5 V). Después de la demo: lógica de los IBT-2 con buck propio.
+   2. **Rodear árbol de nuevo** con el arreglo de la carrera (`5c6564b`: espera al brazo quieto y frena el desvío del
+      firmware) y la reubicación hasta 85 cm. Si corta, mirar `brazo <<` / `brazo >>` en `bridge.log`.
+   3. **Recolector completo desde la app** con el brazo nuevo (2-3 limones), y la vuelta al origen.
+   4. `/verificar-robot` y `/pi-sync` (la Pi tiene `collection_mission.py` parchado; le faltan `4df2279`, `262c106`,
+      `90d2d0e` del 28/11) y push de los dos repos si el usuario lo pide. Avisar a Mathias de `collection_mission.py`.
+   5. Sujetar el USB de la S3 (se colgó 2 veces el 30/11) y revisar la tensión de la correa de J1.
+   6. Si los desvíos del firmware ("El camino recto sale") cortan agarres: que `punta.py` revise el camino igual que
+      el firmware (`excesoCaja` con J1 sobre la caja, `q3MaxFranja` con la zona de soltar).
 0000x. **Revisión técnica del 28/11, lo que queda** (salida completa en la bitácora; #2, #5 y #11 hechos):
    - #4 `punta.py`: achicar u omitir `TIRON_J1` hasta probarlo con el brazo reimpreso; exigir plegado medido antes del
      giro a la canasta, también en la recuperación.
@@ -25,9 +28,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
      `numpy` en `app/robot-bridge/requirements.txt`.
 0000z. **Para la demo (27/11 en adelante), en orden** (detalle en la bitácora del 26/11):
    0. Revisar la guía de la demo (`docs/html/checklist_demo.html`): cómo se apaga la Pi y si hay video de respaldo.
-   1. **Brazo reimpreso:** montar, tensar la correa de J1, cada articulación con el joystick (nunca a mano), servos,
-      3 homing y un agarre suelto; si se movió el soporte de la cámara o del final de carrera, rehacer el ajuste fino
-      (10 puntos). Orden completo en la bitácora del 27/11.
+   1. ~~**Brazo reimpreso:** montar, límites, homing, ajuste fino~~ (30/11: con la biela nueva se rehízo todo; bitácora).
    1b. **H8 (guía R2), buzzer:** nodo hecho y `python3-lgpio` instalado en la Pi. Falta: reiniciar la Pi, conectar el
       MH-FMD (VCC 3,3 V pin 1, GND pin 9, I/O GPIO 27 pin 13) y oír el "listo" con `ros2 run mision nodo_buzzer`; después,
       que el puente publique `mision`/`fin` en `/buzzer/aviso` y que el nodo arranque con `arrancar_pi.sh`.

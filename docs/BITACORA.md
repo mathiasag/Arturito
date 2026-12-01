@@ -1310,3 +1310,54 @@ Resumen; detalle y cifras en `pruebas-esp32/notas/BITACORA.md` (18/11 y 19/11) y
   85 OK; FALLA solo la Pi, no accesible) y push a GitHub. `ESTADO.md` recortado a 79 líneas (`e25a099`).
   **Entrega 7 de R2 commiteada** (`docs/TPF R2/Entrega 7/`: md, ipynb, 11 figuras, 4 drawio, 8 sonidos y una captura
   suelta del 27/11; 2,3 MB) (`50d1e05`). GitHub en `50d1e05`.
+
+## 2026-11-30 — Brazo con la biela nueva: límites, franja, modelo recalibrado, canasta y Rodear árbol
+- **App 0.15.7 → 0.15.8:** imagen de Visión a todo el ancho en 4:3 (como en el Recolector) y la app siempre horizontal
+  (`sensorLandscape` + `configChanges`: en vertical la pausa soltaba el mando de la misión). Instalada en el Poco (adb:
+  con "Transferencia de archivos" hubo que reiniciar el servidor de adb).
+- **Entrega 7 R2:** capturas nuevas del usuario con el robot conectado, commiteadas y en GitHub (`10f46d7`).
+- **J1 abierto toca el mástil en ~110°:** `J1_MAX_NORMAL` 118 → 111 (joystick y `mv` hasta 108), `Q1_LIM` 108, puente
+  igual (`BASKET_Q1`, `J1_MAX_NORMAL` de la misión). Plegado sigue a 130. Cero del homing de J1 bien (88 leído ≈ 90 real).
+- **Puente:** moviendo solo el brazo no exige bumpers (cortes del enlace de la S3 daban `BUMPERS_TOO_OLD`).
+- **S3 muda dos veces** (15:34 USB desconectado; 17:19 sesión micro-ROS caída con el USB presente): con 12 V apagados,
+  `esptool --before default-reset --after hard-reset chip-id` y `agente_base.sh` → sesión a los 2 s.
+- **La pieza nueva es la biela marrón del cuatro barras (350 mm entre agujeros; foto `IMG_20261130_193240`):**
+  - Franja medida de nuevo con `17/tools/joystick.py --placa 20 --sin-franja --host 100.116.96.71`
+    (`resultados/limites_20261130_183011.csv`): abajo 56,1 → 18,0 A · 61,5 → 21,1 L · 70,5 → 28,35 A · 75,6 → 34,5 A
+    (17-20° más abajo; en 80 el valor viejo, el usuario no quiso forzar); arriba 55 → 71,7 · 62 → 79,4 · 70,3 → 89,5 ·
+    79,6 → 88,4 L. J3 firme con q3 − q2 = −34,9 y −34,2 → `Q2_MENOS_Q3_DESTINO` 25 → 34 (cinematica −34).
+  - J1 con pasos chicos hacia abajo cortaba "sin cuentas": `arranquePct` 25 → 45, `sinCuentasMs` 150 → 300,
+    `atascoDuty` 35 → 50. `FRANJA_HOLGURA` 0,5 → 1,5 (pedido del usuario: el brazo quedaba trabado 0,5° afuera).
+    `punta.py ajustar` acepta `j <n> <°>` para volver a la franja sin cancelar.
+  - **Modelo de la punta recalibrado** (`tools/calibrar_biela.py`: 12 poses con J1 en 3°, cinta desde la cara angosta
+    de la caja a 90 mm de J1 y altura desde el piso, tapa a 255 mm). El modelo viejo erraba ~10 cm (65-154 mm). Solo
+    el antebrazo no cerraba (59 mm, pedía 273 mm de antebrazo); con el brazo girado **+11,7°** y el antebrazo
+    reajustado, 17 mm de media dejando cada pose afuera (37 máx). `resultados/modelo_biela.json`, que `cinematica.py`
+    usa si existe (borrarlo = modelo del 11/11). Largos sin cambio: brazo 35, antebrazo 32,8 cm (`IMG-20261130-WA0029`).
+  - **Ajuste fino nuevo** (11 puntos; los del 26/11 y los 7 de hoy con el modelo viejo en `ajuste_viejo/`): +8,0 cm
+    adelante, ~+5,5 izquierda, +3,6 arriba (queda ±2,3 / ±2,3 / ±1,1 cm). Trampas: el limón tiene que estar en el centro
+    de la imagen (con el árbol al borde, "0 posiciones"); J2 tope 80 → acercar el robot.
+  - **Pose plegada J3 80 → 64** (con J2 46,7, J3 llega a 66 y se traba yendo a 68): `SOLTAR_Q3_MIN` 62,
+    `SOLTAR_Q3_MAX` 67, `CANASTA` (130, 46,7, 64), puente `FOLDED_Q3_MIN` 62,3 y `FOLDED_Q3` 60. Probado: J1 a 130
+    plegado sin tocar el mástil. Plegar en pasos: un `mv 100 46.7 64` desde el reposo traba J3 en 59,7.
+  - "Ir frente al limón" y "a la canasta" a media velocidad (`CON_CARGA`; el usuario: iba muy de golpe).
+  - Primer agarre con canasta con `punta.py` (49 s). WROOM de vuelta al env `ros`:
+    `~/arturito-build/20261130_j1_111/firmware_ros_plegado64.bin` (serie: `brazo20_serie_plegado64.bin`).
+- **Rodear árbol desde la app (22:12):** 4 paradas, 2 limones en la canasta, vuelta al origen. Salteó dos bajos
+  (32-34 cm del piso): con el ajuste fino quedaban a > 63 cm de J1 → `AROUND_MAX_MM` 630 → 850 (se reubica como el
+  Recolector; `3dec2bd`). Al final el brazo quedó en la canasta: el joystick no sacó a J1 y el `mv` desplegado lo rechazó
+  el firmware → si el joystick no la saca, un `mv` plegado con J1 sola (`855bed0`).
+- **Brazo sin fuerza ~22:18-22:48:** J1, J2 y J3 no se movían ("no sigue la trayectoria"; "sin cuentas" con ≥ 45 %;
+  homing de J3 sin avanzar con el duty al tope); la pinza y la base sí. Sin cables flojos (usuario). Coincidió con el
+  **power bank descargado** (la Pi se apagó): la WROOM y la lógica 5 V de los tres IBT-2 salen del USB de la Pi.
+  Volvió solo, con la Pi en el cargador. Hipótesis sin medir: 5 V bajos en los VCC de los IBT-2. Para salir de la
+  canasta sin homing: `zq 130 46.8 64` por `/brazo/comando` y el homing de la app (lo sacó cuando los motores volvieron).
+- **Rodear árbol (22:58), cortado en la parada 4 "durante cosecha. comando":** el firmware se desvió solo ("El camino
+  recto sale de la franja"), el puente lo tomó como rechazo, el `vel` del `finally` cortó el desvío ("comando") y ese
+  aviso llegó como respuesta del `mv` de la recuperación. Arreglo (`5c6564b`): antes de cada `mv`/`j`/`h` la misión espera
+  a que el brazo esté quieto (`e=` sin 5/6; si no, `s`), y frena el desvío del firmware como `punta.py`. `bridge.log`
+  anota cada comando al brazo (`brazo << ...`) y cada corte (`brazo >> ...`). 146 pruebas OK.
+- **Pi:** la copia del puente tiene `collection_mission.py` con los cambios de hoy aplicados de a parche (le siguen
+  faltando `4df2279`, `262c106`, `90d2d0e` del 28/11); `physical_control.py` y `control_gate.py` iguales al repo.
+- Commits: recolector `10f46d7`, `badb4c3`, `b0eb6e8`, `2740dcd`, `855bed0`, `3dec2bd`, `5c6564b`, `14fb680`;
+  pruebas-esp32 `50717f1`, `718a7c7`, `4b106df`, `98ac994`, `725178b`. Sin push (salvo `10f46d7`).

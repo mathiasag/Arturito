@@ -1,79 +1,77 @@
-# Estado actual (al 2026-11-28)
+# Estado actual (al 2026-11-30)
 
 Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo del **viernes 4/12**: `PENDIENTES.md`.
 
 ## Avance
-- **El brazo se rompió (26/11 tarde): se está reimprimiendo.** Hasta entonces, Recolector y Rodear árbol andaban de
-  punta a punta (última misión: 2 de 4 limones al 2.º intento, con agarre a 60 cm; ahora 55). Al volver: tensar la
-  correa de J1, homing, ajuste fino si se movió algo y un Recolector completo con la visión nueva.
-- **Riesgos:** **correa de J1** (saltó 2 veces el 26/11 con la pinza enganchada en una rama; 51°); enlace USB de la S3;
-  batería (< 11 V el brazo sin fuerza); **visión al sol sin probar** (NoIR, detector v4); hoja delante del limón.
-- **J1 sigue con la correa GT2 18 → 84** (engranajes 15 → 80 descartados el 27/11; firmware sin cambios).
-  **J1-J3 no se mueven a mano** (reductoras duras, rompe lo impreso): probar con el joystick, en pasos cortos.
-- **Buzzer (H8):** `nodo_buzzer` probado en la Pi sin el buzzer (GPIO 27); falta oírlo. Guía de la demo: `checklist_demo.html`.
-- **Sin sincronizar con la Pi** (en `d30846e`; GitHub al día): `4df2279`, `262c106`, `90d2d0e` del puente (28/11). Antes:
-  `/verificar-robot` y `/pi-sync`. Brazo reimpreso: J1 gira más a la derecha y golpeó el mástil (límites el lunes 30/11).
+- **Brazo con la biela nueva (marrón, 350 mm) armado y recalibrado el 30/11:** límites de J1, franja, J3 firme,
+  modelo de la punta, ajuste fino y pose plegada nuevos. Agarre con canasta OK con `punta.py`; **Rodear árbol** desde
+  la app: 4 paradas y 2 limones (22:12); la segunda prueba se cortó en la parada 4 por una carrera del puente ya
+  arreglada (`5c6564b`, sin probar en el robot).
+- **Riesgos:** alimentación del brazo (con el power bank descargado los tres motores dejaron de moverse; usar la
+  fuente de 27 W para la Pi); enlace USB de la S3 (se colgó 2 veces el 30/11); correa de J1; visión al sol sin probar.
+- **J1-J3 no se mueven a mano** (reductoras duras, rompe lo impreso): joystick o `j`, en pasos cortos.
+- **Buzzer (H8):** `nodo_buzzer` probado sin el buzzer (GPIO 27); falta oírlo. Guía de la demo: `checklist_demo.html`.
+- **Sin sincronizar con la Pi:** `collection_mission.py` de la Pi tiene los cambios del 30/11 aplicados de a parche
+  (le faltan `4df2279`, `262c106`, `90d2d0e` del 28/11); el resto del puente igual al repo. Sin push desde `10f46d7`.
 
-## Recolector y Rodear árbol (`app/robot-bridge/collection_mission.py`, en la Pi)
-- **Recolector:** arranca solo con el lidar a 32–34 cm de la maceta (`START_LIDAR_M`; si no, pide reubicar) → escaneo → por limón reubica la base para dejarlo a
-  **55 cm de J1** (zona 53–58, `LEMON_STOP_MM`, `STOP_RADIUS_MM`, `REACH_MM`) → al final brazo al reposo y **vuelta
-  al origen** (marcha atrás sin sensor atrás). Si el brazo no llega al reposo, la base no se mueve. «Detener» corta
-  también la recuperación.
-- **Rodear árbol:** paradas antihorario cada 90° en arco (`ARC_AROUND_TREE`), lidar en cada parada (franja 30–36 cm),
-  saltea limones más allá del tronco (`beyond_trunk`) y a más de **63 cm de J1** (`AROUND_MAX_MM`).
-- **Escaneo:** solo limones con profundidad en el 60 % de las imágenes (`SCAN_STABLE_FRACTION`).
-- **Verificación con reintento:** mide de nuevo tras cada agarre; si sigue ahí (< 60 mm), otro intento (`PICK_TRIES` 2).
-- **Camino a la canasta** (`punta.py`, pruebas-esp32 `af172b0`, **sin probar**): con el limón, tirón, muñeca,
-  arrastre 5° con J1, salida horizontal; después **pliega sin girar J1** (punta a ~25 cm) y recién gira a 130°.
+## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
+- En la WROOM `~/arturito-build/20261130_j1_111/firmware_ros_plegado64.bin` (app en 0x10000; serie para `punta.py`:
+  `brazo20_serie_plegado64.bin`). **No flashear `firmware/brazo`.** Flashear con 12 V apagados y el puerto libre
+  (puente y agente del brazo parados; `pkill -f "^python3 punta.py"` no: cerrarlo con `salir`).
+- **J1:** abierto hasta 111° (`J1_MAX_NORMAL`; joystick y `mv` hasta 108, toca el mástil en ~110); plegado hasta 130.
+  `arranquePct` 45, `sinCuentasMs` 300, `atascoDuty` 50.
+- **Franja** (`limites_20261130_183011`): abajo 56 → 18 · 61,5 → 21 · 70,5 → 28 · 75,6 → 34,5 (80: 57,5 viejo);
+  arriba 55 → 71,7 · 62 → 79,4 · 70,3 → 89,5. J3 firme hasta q3 − q2 = −34. `FRANJA_HOLGURA` 1,5°.
+- **Plegado / canasta:** J2 46,7 y **J3 64** (se traba en 66,2); plegado desde J3 62. `CANASTA` (130, 46,7, 64).
+  Plegar en pasos (J3 50 → 64 con J2 ya en 46,7). Salida de la canasta: joystick y, si no, `mv` plegado con J1 sola.
+- Finales de carrera solo en el homing. Homing: J3, J2 y al final J1 (J1 espera quieta a las otras dos).
+- Sin cero y lejos de los finales de carrera: `zq <q1> <q2> <q3>` por `/brazo/comando` y después el homing.
 
 ## Agarre
-- `ajuste_agarre.json` (Pi `~/scripts/20-brazo-coordinado/resultados/`): 10 puntos del 26/11, limones a 52–57 cm de J1;
-  constantes +31,9 / +38,6 / +11,9 mm (adelante, izquierda, arriba). `GRASP_RAISE_MM` 0. **No tocar de a una.**
-- Cámara (TF del 12/11, 9 puntos, error esperado ~22 mm): 13,8° hacia abajo, mira a la izquierda (90,6°).
+- **Modelo de la punta:** `cinematica.py` + `resultados/modelo_biela.json` (brazo +11,7°, antebrazo reajustado;
+  17 mm de error; recalibrar con `tools/calibrar_biela.py`). Largos: brazo 35, antebrazo 32,8 cm.
+- **Ajuste fino** (`ajuste_agarre.json`, 11 puntos del 30/11): +8,0 adelante, ~+5,5 izquierda, +3,6 arriba.
+- "Ir frente al limón", la entrada, el arranque y "a la canasta" a media velocidad (`CON_CARGA`). Agarre ~58 s.
+- Alcance: limones de 33 a ~64 cm del piso; con el limón a 55-60 cm de J1 llega hasta ~33 cm del piso.
+- Cámara (TF del 12/11, 9 puntos, ~22 mm): 13,8° hacia abajo, mira a la izquierda (90,6°).
+
+## Recolector y Rodear árbol (`app/robot-bridge/collection_mission.py`, en la Pi)
+- **Recolector:** arranca con el lidar a 32–34 cm de la maceta → escaneo → por limón reubica la base a **55 cm de J1**
+  (zona 53–58) → brazo al reposo y vuelta al origen (marcha atrás sin sensor atrás).
+- **Rodear árbol:** paradas antihorario cada 90° en arco, lidar en cada parada (30–36 cm), saltea limones más allá del
+  tronco y a más de **85 cm de J1** (`AROUND_MAX_MM`); los demás, reubicándose como el Recolector.
+- Escaneo: limones con profundidad en el 60 % de las imágenes. Verificación con reintento (`PICK_TRIES` 2).
+- Antes de cada movimiento espera al brazo quieto; frena el desvío del firmware ("El camino recto sale").
+  `bridge.log`: cada comando al brazo (`brazo << ...`) y cada corte (`brazo >> ...`).
 
 ## TFmini-S (lidar lateral izquierdo)
-- Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (Range, 10 Hz, NaN si inválido).
+- Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (10 Hz, NaN si inválido).
 - 14 cm del suelo, **19,1 cm adelante y 13 cm a la izquierda de J1**. Lectura ≈ D − 27,3 cm (D = J1 → eje del árbol).
 
 ## App Arturito y puente (`app/`)
-- **App 0.15.6** en el Poco X6 Pro; 0.15.3 en la Xiaomi Pad 5. Modos: manual | Recolector | Recolección | Rodear árbol.
+- **App 0.15.8** en el Poco X6 Pro (siempre horizontal); 0.15.3 en la Xiaomi Pad 5. Modos: manual | Recolector |
+  Recolección | Rodear árbol. adb: `~/Android/Sdk/platform-tools/adb` (USB en "Transferencia de archivos").
 - Conexión por Tailscale `http://100.116.96.71:18006`; clave en `~/arturito-bridge-0.4.0/data/.connection-token`.
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
-  arranca con `arturito.service`. **Cargar un cambio:** copiar el archivo (guardar el viejo `.antes_*`), cortar
-  `pkill -f "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y correr `arrancar_pi.sh`.
-  `bridge.log` (rechazos y cortes con el estado del brazo; los mensajes del homing no quedan). Informes: `data/missions/*.json`.
-- **Homing de la app** (`physical_control.home_recovery`, hasta 3): canasta → J1 a 100° plegado; plegado → intermedio
-  (J2 46,7 / J3 50); J2 > 25° → `mv <J1 actual> 17 4` (J1 no se mueve); fuera de la franja sube J2. Solo brazo y homing ya no exigen el
-  HC-SR04 del frente (base y misiones sí).
-- **Correa saltada:** el puente corta el brazo si J1 aprieta su final de carrera con el encoder > 6° (`J1_SWITCH_MAX_Q`),
-  salvo en el homing del firmware y con el joystick del brazo. Recuperación a mano: J2/J3 al reposo con J1 quieta
-  (`mv <J1> 17 4` por `/brazo/comando`) y `h`.
-- Suite del puente: 143 OK (3 salteadas) en la notebook con un venv de Linux (`requirements.txt` + `numpy`; el `.venv`
-  del repo es de Windows). En la Pi: rsync a `/tmp/puente_pruebas` y `~/arturito-bridge-0.4.1/.venv/bin/python -m unittest discover -s tests`.
-
-## Brazo (WROOM)
-- **`pruebas-esp32/20-brazo-coordinado` env `ros` con TFmini-S** (`~/arturito-build/20261125_lidar/firmware.bin`, app en
-  0x10000). Serie (para `punta.py ajustar`): `~/arturito-build/20261126_ajuste/brazo20_serie_67f5d7f.bin`.
-  **No flashear `firmware/brazo`.** Respaldo: `~/arturito-build/20261126_ajuste/respaldo_wroom_20261126.bin`.
-- Finales de carrera: el firmware los usa **solo en el homing** (los `mv` y el joystick no frenan con ellos). En el
-  homing con cero, si lo toca rápido se aleja ~2° y lo toma despacio.
-- J1 "sin cuentas" con pasos muy chicos (< ~1°). Tras soltar, J2 a veces queda en ~54° (fuera de la zona plegada).
+  arranca solo al prender la Pi (y toma el puerto del brazo: pararlo para usar `punta.py`). **Cargar un cambio:** copiar
+  el archivo (guardar el viejo `.antes_*`), `pkill -f "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y
+  `arrancar_pi.sh`. Informes: `data/missions/*.json` (hora UTC).
+- Homing de la app: canasta → J1 a 100° plegado → intermedio → reposo. Solo brazo y homing no exigen el HC-SR04 del
+  frente ni los bumpers. Corta el brazo si J1 aprieta su final de carrera con el encoder > 6°.
+- Suite del puente: 146 OK (2 salteadas). En la Pi: rsync a `/tmp/puente_pruebas` y
+  `~/arturito-bridge-0.4.1/.venv/bin/python -m unittest discover -s tests`.
 
 ## Base (S3, `firmware/base`)
 - En la S3 `~/firmware/base_ros_20261121_sin_r` (env `ros`). Si deja de publicar con el USB presente: 12 V apagados,
-  desenchufar el USB o reiniciar la Pi (`esptool --before usb-reset` dio Errno 71 el 26/11; sin sudo sin clave).
-  `arrancar_pi.sh` relanza el agente de la S3 aunque corra el del brazo (`agente_base.sh` mira solo el de la S3).
+  `esptool --before default-reset --after hard-reset chip-id` (`~/venvs/esptool`) y `bash ~/scripts/agente_base.sh`.
 
 ## Visión (repo `HecVelaz/vision_estereo`, `671ac3b`, igual en la Pi y en GitHub)
-- `bash ~/scripts/vision.sh` (la lanza el puente a pedido); apagar con `~/vision_estereo/scripts/parar_vision.sh`
-  (TERM al grupo de procesos, KILL a los 5 s: sin huérfanos). Nunca `pkill` sueltos.
-- Cámaras **sincronizadas** (`SyncMode` de libcamera, 0,03 ms entre izq. y der.), 640×480 a 10 FPS. Detector v4,
-  ~3 img/s; SGBM con los valores por defecto de `stereo_image_proc` (ventana 15) a ~1,7-2,5 pares/s.
-- Profundidad **0,40-1,15 m** (antes 0,95). Error contra cinta: −0,8 a −2,6 cm a 74-79 cm; ~±1,5 cm a ~1 m.
-- Localizador: el **grupo de profundidad más cercano** de la caja (el más grande o el más centrado elegían el fondo:
-  el limón liso solo tiene disparidad en el borde). **Una hoja delante, dentro de la caja, gana** (61 cm en vez de 94).
-  Chequeo por tamaño (`diametro`) programado y apagado: las cajas no sirven para estimar el diámetro (5,5-8,5 cm).
-- En la Pi `ros2 topic echo` se cuelga seguido: usar `timeout -k 2 8`. `pkill -f` siempre con patrón anclado.
+- `bash ~/scripts/vision.sh` (la lanza el puente a pedido); apagar con `~/vision_estereo/scripts/parar_vision.sh`.
+- Cámaras sincronizadas, 640×480 a 10 FPS. Detector v4, ~3 img/s. Profundidad **0,40-1,15 m**. Una hoja delante del
+  limón, dentro de la caja, gana. Foto de la cámara: `/yolo/left/image_annotated` (bgr8).
+- En la Pi `ros2 topic echo` se cuelga seguido: `timeout -k 2 8` y `FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+  ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`. `pkill -f` siempre con patrón anclado (y que no se encuentre a sí mismo).
 
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). Fuente oficial de 27 W. `arturito.service` al prender.
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W** (con el power bank bajo se apaga y el
+  brazo pierde fuerza). `.bashrc` sin ROS: para `punta.py`, `source /opt/ros/jazzy/setup.bash` y el `export` de arriba.
