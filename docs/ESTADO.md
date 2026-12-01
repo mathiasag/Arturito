@@ -11,7 +11,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
   fuente de 27 W para la Pi); enlace USB de la S3 (2 veces el 30/11; el 1/12 se cayó el agente: datos "vencidos" en
   la app, relanzar `~/scripts/agente_base.sh`); correa de J1; visión al sol sin probar.
 - **Buzzer (H8):** suena (1/12; VCC pin 17, GND 9, I/O 13 = GPIO 27), también con un HC-SR04 a < 20 cm. Lo lanza
-  `arrancar_pi.sh` (log `~/logs/buzzer.log`). Guía: `checklist_demo.html`; lista hasta el viernes: página "Puesta a punto".
+  `arrancar_pi.sh`. Guía: `checklist_demo.html`; manual v1.3 y `docs/resumen_entregas/` (PDF en git).
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
 - En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (app en 0x10000; serie para

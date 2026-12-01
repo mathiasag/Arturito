@@ -1437,3 +1437,22 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
     republicado. Página "Puesta a punto Arturito" (lista por día hasta el viernes y recetas si algo falla):
     publicacion-historica/artifact/DUvrsVFUvDwZ3sF2YppoPC (privada).
   - Respaldos en la Pi: `collection_mission.py.antes_*` de cada paso y `punta.py.antes_*`.
+- **Noche (agente, sin tocar el robot salvo el arranque):**
+  - `arrancar_pi.sh` lanza el buzzer si no corre (`4999b1a`; el `pgrep` con `[n]odo_buzzer` se encontraba a sí mismo
+    en el comando de ssh: patrón anclado `^/usr/bin/python3 .*/lib/mision/nodo_buzzer`) y `timeout -k 2` en los
+    `ros2 topic echo` del resumen (`fdc7ea0`). Probados en la Pi corriendo solo esos bloques; respaldos
+    `arrancar_pi.sh.antes_{buzzer,k2}_20261201`. Falta verlo en un arranque real (que suene "listo" al prender).
+  - **Manual v1.3** (`b32c133`): capítulo de la demo reescrito (lidar, Recolector, Rodear árbol, agarre desde abajo,
+    buzzer, recetas del día), estado y plan hasta el 4/12, diagnóstico con 8 fallas nuevas, visión, firmware y placas.
+    **Fotos** (`ebe37f9`, `fc6dd2a`): ~100 de `docs/fotos`, `~/Imágenes/{brazo,Lidar}`, `~/Documentos/arturito.jpeg` y
+    las entregas de R1 y R2, achicadas a 1400 px por `docs/manual/armar_galeria.py` (lista con los pies); sin las
+    capturas de tiendas, los `.avif` ni `camara.pdf`. Corregido: la foto del IBT-2 y el gráfico de lazo abierto
+    estaban cruzados, y las respuestas de J1/J3 eran de la simulación. **Capítulo 17 "Cálculos y ensayos de las
+    entregas"** (`2f1b6bd`): lo de las entregas que faltaba (E5 lazo abierto, E6 torques/ganancias/validación, E7/E9
+    diseño final y pinza, R2 E4 tracción, R2 E7 protecciones y geocerca, cumplimiento de objetivos). 105 páginas.
+  - **Resumen de las entregas** (`c4583bf`, `fc6dd2a`): `docs/resumen_entregas/resumen_entregas.pdf`, una hoja por
+    entrega (R1 1-9, R2 1-8) con la consigna, lo hecho, lo que cambió y fotos de lo que nombra. Fechas reales de R1 E7
+    (18/10) y E8 (01/11) según la tabla de la E9 (los `.md` las tienen cruzadas).
+  - R1 **Entrega 9** (27/11) bajada de Drive y commiteada (`87e4982`). PDFs del manual y del resumen en git
+    (`c3f861c`, pedido del usuario). Todo con push.
+

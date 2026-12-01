@@ -23,6 +23,8 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
    9. ~~`arrancar_pi.sh`: `timeout -k 2` en los `ros2 topic echo` y lanzar `nodo_buzzer`~~ (1/12).
    10. Lista día por día hasta el viernes: página "Puesta a punto Arturito" (bitácora del 1/12); lo más urgente,
       **la visión al sol** (ítem 2 de 0000z).
+   11. Ver en el próximo arranque de la Pi que el buzzer suene "listo" solo (`arrancar_pi.sh` nuevo, sin probar entero).
+      Pies de foto a confirmar en el manual: `CABLE_pi5` y el montaje de R1 ("Montaje del brazo (1)/(2)").
    - **Después de la demo:** **D** (antes del 2.º intento, reubicarse exacto a 61 cm; hoy reintenta sin mover la base);
      la **opción 2 del homing de J1** (`homingAcelerar()` para J1 sin cero: el 1.er homing después de prender sigue
      a 1,5 °/s, a pulsos); **ajuste fino que dependa de la distancia** (plan B: +0,55 cm adelante por cm, recta de los

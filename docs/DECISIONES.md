@@ -129,3 +129,5 @@ el Recolector y Recolección siguen como estaban.
   plan desde abajo (limón a < ~55 cm de J1), **se saltea con un mensaje claro** (opción B), sin probar de frente.
 - **Buzzer con los HC-SR04** (usuario): pita una vez cuando algo entra a < 20 cm de cualquiera de los 3. Si en Rodear
   árbol pita por la maceta en cada parada, bajar la distancia o dejar solo el del frente.
+- **`manual.pdf` y `resumen_entregas.pdf` van a git** (usuario, noche del 1/12; antes solo por Drive): commitearlos
+  solo cuando haya una versión para compartir (cada versión del manual suma ~18 MB al repo).
