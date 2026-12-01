@@ -71,10 +71,11 @@ else
   echo "buzzer lanzado (log ~/logs/buzzer.log)"
 fi
 
-# Espera corta y resumen: placas y visión
-for _ in $(seq 1 20); do timeout 3 ros2 topic echo /brazo/estado --once > /dev/null 2>&1 && break; sleep 1; done
-printf "brazo: "; timeout 4 ros2 topic echo /brazo/estado --once --field data 2>/dev/null | head -1 || echo "sin mensajes"
-printf "base:  "; timeout 4 ros2 topic echo /base/estado --once --field data 2>/dev/null | head -1 | cut -c1-70 || echo "sin mensajes"
+# Espera corta y resumen: placas y visión. 1/12: -k 2 = si el echo se cuelga e ignora el TERM, KILL a los 2 s (los
+# colgados dejaban puertos de Fast DDS en /dev/shm y el puente se trababa al arrancar)
+for _ in $(seq 1 20); do timeout -k 2 3 ros2 topic echo /brazo/estado --once > /dev/null 2>&1 && break; sleep 1; done
+printf "brazo: "; timeout -k 2 4 ros2 topic echo /brazo/estado --once --field data 2>/dev/null | head -1 || echo "sin mensajes"
+printf "base:  "; timeout -k 2 4 ros2 topic echo /base/estado --once --field data 2>/dev/null | head -1 | cut -c1-70 || echo "sin mensajes"
 LOG=$(ls -t ~/logs/start_limon_*.log 2>/dev/null | head -1)
 for _ in $(seq 1 40); do grep -q "FPS" "$LOG" 2>/dev/null && break; sleep 2; done
 printf "visión: "; grep "FPS" "$LOG" 2>/dev/null | tail -1 | sed 's/.*\]: //' || echo "todavía sin detector"

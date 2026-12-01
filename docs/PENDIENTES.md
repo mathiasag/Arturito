@@ -20,7 +20,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; e
       por parada). Preguntar al usuario antes de hacerlos.
    8. **Rodear árbol completo con la entrada desde abajo** (solo se probó con `punta.py` y en el Recolector). Ver si
       el buzzer pita por la maceta en cada parada.
-   9. `arrancar_pi.sh`: `timeout -k 2 3` en los `ros2 topic echo` (dejan Fast DDS trabado). ~~Lanzar `nodo_buzzer`~~ (1/12).
+   9. ~~`arrancar_pi.sh`: `timeout -k 2` en los `ros2 topic echo` y lanzar `nodo_buzzer`~~ (1/12).
    10. Lista día por día hasta el viernes: página "Puesta a punto Arturito" (bitácora del 1/12); lo más urgente,
       **la visión al sol** (ítem 2 de 0000z).
    - **Después de la demo:** **D** (antes del 2.º intento, reubicarse exacto a 61 cm; hoy reintenta sin mover la base);
