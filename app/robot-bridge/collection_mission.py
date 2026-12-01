@@ -73,7 +73,7 @@ LEMON_STOP_MM = (-527., 156.)   # 26/11: a 55 cm (antes -575, 170: 60 cm). Parad
 # Más cerca que REACH_MM (nunca retrocede): se cosecha sin moverse si hay plan, con entrada corta (lo de antes)
 # 26/11, usuario: a 55 cm (antes 60): el ajuste fino de 10 puntos se hizo a 52-57 cm; a 60-63 los 1.os intentos fallaban
 STOP_RADIUS_MM, REACH_MM = 550., (530., 580.)
-AROUND_MAX_MM = 630.   # 26/11, usuario: Rodear árbol saltea los limones más lejos que esto de J1 (no los va a buscar)
+AROUND_MAX_MM = 850.   # 30/11, usuario: Rodear árbol se reubica para cada limón (como el Recolector) hasta esto de J1; 26/11: 630 sin ir a buscarlo (con el ajuste fino de +8 cm salteaba uno a 62 cm)
 CLOSE_MM = 500.   # 21/11: punta.py necesita r > ~500 para entrar de frente
 MIN_BEARING_DEG = 8.   # J1 no baja de 3°: con el limón a 3° o más adelante de J1 hay agarre a 13-21 cm de z (21/11)
 ZONE_M, ZONE_DEG = .04, 5.

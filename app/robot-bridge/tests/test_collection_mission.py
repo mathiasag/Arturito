@@ -395,14 +395,24 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('corrido', self.mission.status['message'])
 
     async def test_going_around_the_tree_lemons_too_far_from_j1_are_skipped(self):
-        # 26/11, usuario: en Rodear árbol solo lo que se alcanza de enfrente (uno a 95 cm de la cámara iba a buscarse)
-        near, far = (-520., 195., 140.), (-560., 400., 140.)   # 55 y 69 cm de J1, los dos de este lado del tronco
+        # 26/11, usuario: en Rodear árbol solo lo que se alcanza de enfrente; 30/11: se reubica hasta 85 cm de J1
+        near, far = (-520., 195., 140.), (-500., 720., 140.)   # 55 y 88 cm de J1, los dos de este lado del tronco
         self.navigation.planear.return_value = [('giro', 0.)]
         with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
             events, planned = await self.recolector_run([[[near, far]] * 3], count=1, around=True, stops=1,
                                                         extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
         self.assertEqual(planned, [(-520, 195)], self.mission.status['message'])
-        self.assertIn('1 limón(es) a más de 63 cm de J1: salteados', self.mission.status['message'])
+        self.assertIn('1 limón(es) a más de 85 cm de J1: salteados', self.mission.status['message'])
+
+    async def test_going_around_the_tree_a_lemon_out_of_reach_from_the_stop_is_approached(self):
+        # 30/11, usuario: el de la parada 4 (70 cm de J1 con el ajuste fino) se salteaba; ahora se acerca como el Recolector
+        lemon = (-540., 450., 80.)   # 70 cm de J1
+        self.navigation.planear.return_value = [('giro', 0.)]
+        with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
+            events, planned = await self.recolector_run([[[lemon]] * 3], count=1, around=True, stops=1,
+                                                        extra=(patch.object(self.mission, 'drive_step', new=AsyncMock()),))
+        self.assertEqual(len(planned), 1, self.mission.status['message'])
+        self.assertNotIn('salteados', self.mission.status['message'])
 
     async def test_after_each_pick_it_checks_the_lemon_left_the_tree_and_tries_once_more(self):
         # 25/11, usuario: "hecho" no aseguraba el limón en la pinza; se mide otra vez y, si sigue ahí, otro intento
