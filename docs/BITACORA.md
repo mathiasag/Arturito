@@ -1361,3 +1361,25 @@ Resumen; detalle y cifras en `pruebas-esp32/notas/BITACORA.md` (18/11 y 19/11) y
   faltando `4df2279`, `262c106`, `90d2d0e` del 28/11); `physical_control.py` y `control_gate.py` iguales al repo.
 - Commits: recolector `10f46d7`, `badb4c3`, `b0eb6e8`, `2740dcd`, `855bed0`, `3dec2bd`, `5c6564b`, `14fb680`;
   pruebas-esp32 `50717f1`, `718a7c7`, `4b106df`, `98ac994`, `725178b`. Sin push (salvo `10f46d7`).
+
+## 2026-12-01
+
+Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
+- **Pi sincronizada:** el puente de `~/arturito-bridge-0.9.0` tenía `collection_mission.py` sin lo del 28/11
+  (`START_LIDAR_M`, corte sin camino seguro del brazo, `NameError` de `retried`) y `API_V1.md` viejo; nada propio de la
+  Pi (salvo `lanzar_puente.sh`, traído al repo en `e07a3aa`; `origen_guardado.json` queda afuera). Respaldo
+  `*.antes_20261201`, `/verificar-robot`, `/pi-sync`, copia al puente y reinicio: arrancó bien, archivos con el mismo sha256.
+- **App 0.15.9** (`37ca57a`): pantalla siempre encendida con la app abierta (`FLAG_KEEP_SCREEN_ON`). En el Poco
+  (HyperOS) la suspensión llega hasta 10 min y por adb vuelve a 10; al apagarse, la pausa suelta el mando y corta la tarea.
+- **Homing de J1 a pulsos (vibraba la pinza):** los hace el firmware (el puente manda una sola `h`). Las trayectorias
+  del 10-11/11 a 1,5 °/s: J1 se pega hasta ~30 % de duty, se dispara a ~6 °/s, se vuelve a pegar con ~18 %, cada
+  0,3-0,5 s (fricción estática > de marcha con el PI; no es el empujón de arranque, que en J1 es 0, ni el PWM, 20 kHz).
+  `/brazo/estado` a 10 Hz (`~/logs/homing_j1_20261201_1033.txt`): sin cero (1,5 °/s) quieta el 29 %; con cero (3 °/s)
+  1,4-4,9 °/s, y el usuario vio vibrar la pinza en los dos.
+  Cambio (pedido del usuario, solo la opción 1): `CFG_J1.homingVelRapida` 3 → 8 °/s. Flasheada la app con 12 V
+  apagados (`~/arturito-build/20261201_homing_j1_8/`; respaldo de la flash completa `respaldo_wroom_20261201_antes.bin`,
+  su app igual a `firmware_ros_plegado64.bin`; copia en `pruebas-esp32/.../resultados/`). Resultado
+  (`homing_j1_8_20261201_1044.txt`): dos homing con cero desde 34,7 y 42,8° a 8,0 °/s parejos (p10-p90 7,4-8,7),
+  nunca quieta; sin cortes. El usuario: "funciona mucho mejor, lo dejamos así". De los 5 homing previstos se
+  midieron 2 en la grabación.
+  Queda: el 1.er homing después de prender sigue a 1,5 °/s (a pulsos): `homingAcelerar()` para J1 sin cero, después de la demo.

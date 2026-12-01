@@ -1,4 +1,4 @@
-# Estado actual (al 2026-11-30)
+# Estado actual (al 2026-12-01)
 
 Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo del **viernes 4/12**: `PENDIENTES.md`.
 
@@ -11,20 +11,21 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
   fuente de 27 W para la Pi); enlace USB de la S3 (se colgó 2 veces el 30/11); correa de J1; visión al sol sin probar.
 - **J1-J3 no se mueven a mano** (reductoras duras, rompe lo impreso): joystick o `j`, en pasos cortos.
 - **Buzzer (H8):** `nodo_buzzer` probado sin el buzzer (GPIO 27); falta oírlo. Guía de la demo: `checklist_demo.html`.
-- **Sin sincronizar con la Pi:** `collection_mission.py` de la Pi tiene los cambios del 30/11 aplicados de a parche
-  (le faltan `4df2279`, `262c106`, `90d2d0e` del 28/11); el resto del puente igual al repo. Sin push desde `10f46d7`.
+- **Pi sincronizada (1/12):** el puente de `~/arturito-bridge-0.9.0` igual al repo (`e07a3aa`). Sin push desde `10f46d7`.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
-- En la WROOM `~/arturito-build/20261130_j1_111/firmware_ros_plegado64.bin` (app en 0x10000; serie para `punta.py`:
-  `brazo20_serie_plegado64.bin`). **No flashear `firmware/brazo`.** Flashear con 12 V apagados y el puerto libre
-  (puente y agente del brazo parados; `pkill -f "^python3 punta.py"` no: cerrarlo con `salir`).
+- En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (app en 0x10000; serie para
+  `punta.py`: `brazo20_serie_homing_j1_8.bin`; respaldo: `respaldo_wroom_20261201_antes.bin`, flash completa).
+  **No flashear `firmware/brazo`.** Flashear con 12 V apagados y el puerto libre (puente y agente del brazo
+  parados; `pkill -f "^python3 punta.py"` no: cerrarlo con `salir`).
 - **J1:** abierto hasta 111° (`J1_MAX_NORMAL`; joystick y `mv` hasta 108, toca el mástil en ~110); plegado hasta 130.
   `arranquePct` 45, `sinCuentasMs` 300, `atascoDuty` 50.
 - **Franja** (`limites_20261130_183011`): abajo 56 → 18 · 61,5 → 21 · 70,5 → 28 · 75,6 → 34,5 (80: 57,5 viejo);
   arriba 55 → 71,7 · 62 → 79,4 · 70,3 → 89,5. J3 firme hasta q3 − q2 = −34. `FRANJA_HOLGURA` 1,5°.
 - **Plegado / canasta:** J2 46,7 y **J3 64** (se traba en 66,2); plegado desde J3 62. `CANASTA` (130, 46,7, 64).
   Plegar en pasos (J3 50 → 64 con J2 ya en 46,7). Salida de la canasta: joystick y, si no, `mv` plegado con J1 sola.
-- Finales de carrera solo en el homing. Homing: J3, J2 y al final J1 (J1 espera quieta a las otras dos).
+- Finales de carrera solo en el homing. Homing: J3, J2 y al final J1 (J1 espera quieta a las otras dos). **J1 con cero
+  busca a 8 °/s** (1/12; a 3 iba a pulsos); el último 1,5° y el 1.er homing sin cero, a 1,5 °/s (sigue a pulsos).
 - Sin cero y lejos de los finales de carrera: `zq <q1> <q2> <q3>` por `/brazo/comando` y después el homing.
 
 ## Agarre
@@ -49,8 +50,8 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
 - 14 cm del suelo, **19,1 cm adelante y 13 cm a la izquierda de J1**. Lectura ≈ D − 27,3 cm (D = J1 → eje del árbol).
 
 ## App Arturito y puente (`app/`)
-- **App 0.15.8** en el Poco X6 Pro (siempre horizontal); 0.15.3 en la Xiaomi Pad 5. Modos: manual | Recolector |
-  Recolección | Rodear árbol. adb: `~/Android/Sdk/platform-tools/adb` (USB en "Transferencia de archivos").
+- **App 0.15.9** en el Poco X6 Pro (siempre horizontal, pantalla siempre encendida); 0.15.3 en la Xiaomi Pad 5.
+  Modos: manual | Recolector | Recolección | Rodear árbol. adb: `~/Android/Sdk/platform-tools/adb` (USB en "Transferencia de archivos").
 - Conexión por Tailscale `http://100.116.96.71:18006`; clave en `~/arturito-bridge-0.4.0/data/.connection-token`.
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
   arranca solo al prender la Pi (y toma el puerto del brazo: pararlo para usar `punta.py`). **Cargar un cambio:** copiar
