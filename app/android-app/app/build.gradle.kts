@@ -11,8 +11,8 @@ android {
         applicationId = "py.edu.fiuna.arturito"
         minSdk = 26
         targetSdk = 36
-        versionCode = 43
-        versionName = "0.15.8"
+        versionCode = 44
+        versionName = "0.15.9"
     }
     buildFeatures { compose = true }
     compileOptions {
