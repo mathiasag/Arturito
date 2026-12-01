@@ -980,6 +980,14 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         await self.mission.arm_to_rest('mision', original)
         self.assertNotIn('j 3 55.0', self.control.arm.sent)
 
+    async def test_if_the_joystick_leaves_j1_in_the_basket_an_mv_takes_it_out_folded(self):
+        # 30/11, en el robot: J1 quedó en 130 después del jv y el mv a (100, 46,7, 50) lo rechazaba el firmware
+        self.angles[:] = [130., 46.81, 64.02]
+        self.control.arm = FakeArm()   # no mueve: el jv no saca a J1
+        await self.mission.move('mision', (100., 46.7, 50.), passing=True)
+        sent = [c for c in self.control.arm.sent if not c.startswith('jv')]
+        self.assertEqual(sent, ['mv 100.00 46.81 64.02', 'mvp 100.00 46.70 50.00'])
+
     async def test_leaving_the_basket_j1_goes_with_the_joystick_first(self):
         # 25/11: desde la canasta el mv cortaba "sin cuentas"; J1 sale con jv hasta el destino y el mv termina
         self.angles[:] = [130., 46.7, 80.]

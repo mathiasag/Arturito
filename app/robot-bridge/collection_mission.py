@@ -1210,6 +1210,12 @@ class CollectionMission:
         if now[0] > J1_MAX_NORMAL and q[0] < now[0] - 2.:
             await self.jog_j1_out(owner, q[0])
             now = arm_angles(self.control.snapshot().get('arm_state'))
+            # 30/11, en el robot: el joystick no sacó a J1 de la canasta (quedó en 130) y el mv al destino desplegado lo
+            # rechazó el firmware. Plegado: J1 sola con un mv (plegado al salir y al llegar, lo que el firmware acepta)
+            if (now[0] > J1_MAX_NORMAL and FOLDED_Q2[0] <= now[1] <= FOLDED_Q2[1] and now[2] >= FOLDED_Q3_MIN
+                    and q[0] <= J1_MAX_NORMAL):
+                await self.arm_instruction(owner, f'mv {q[0]:.2f} {now[1]:.2f} {now[2]:.2f}', 'parked', MV_TIMEOUT)
+                now = arm_angles(self.control.snapshot().get('arm_state'))
         if now[0] <= J1_MAX_NORMAL and now[1] > FOLDED_Q2[1] and now[2] >= FOLDED_Q3_MIN:
             await self.unfold_j3(owner)
         if q[0] > J1_MAX_NORMAL and FOLDED_Q2[0] <= now[1] <= FOLDED_Q2[1] and now[2] >= FOLDED_Q3_MIN:
