@@ -6,6 +6,8 @@ R1, R2 = D / 'TPF R1', D / 'TPF R2'
 FIG, CAP = D / 'manual/figuras', D / 'manual/capitulos'
 G = {
  'mecanica': [
+  (R1/'Entrega 9/Imagenes/Fig04.png', 'g_cad_brazo', 'CAD del brazo sobre la base.'),
+  (R1/'Entrega 9/Imagenes/Fig05.png', 'g_cad_pinza', 'CAD de la pinza con la muñeca.'),
   (R1/'Entrega 7/Imagenes/Fig18a_piezas_impresas.jpg', 'g_piezas_impresas', 'Piezas del brazo impresas en 3D, con su peso.'),
   (R1/'Entrega 7/Imagenes/Fig17b_impresora_elegoo_neptune4.png', 'g_impresora', 'La impresora Elegoo Neptune 4 con la que se imprimió el brazo.'),
   (R1/'Entrega 7/Imagenes/Fig18c_taller.jpg', 'g_taller', 'Armado del brazo en el taller.'),
@@ -47,6 +49,8 @@ G = {
   (R2/'Entrega 4/Imágenes/termica_chint_c10.jpg', 'g_termica', 'Térmica CHINT C10 (reemplazada por el selector).'),
  ],
  'placas': [
+  (R1/'Entrega 6/Imagenes/fig1.png', 'g_36gp555', 'Motor 36GP-555 con encoder Hall (J1, J2 y J3).'),
+  (R1/'Entrega 6/Imagenes/fig9.png', 'g_encoder_optico', 'Encoder óptico (el del motor 5840 de la E5, descartado).'),
   (D/'fotos/TFmini-S lidar/WhatsApp Image 2026-11-25 at 20.30.14 (1).jpeg', 'g_tfmini_etiqueta', 'TFmini-S: 5~V, interfaz UART.'),
   (D/'fotos/TFmini-S lidar/WhatsApp Image 2026-11-25 at 20.30.15.jpeg', 'g_tfmini_mano', 'TFmini-S, el lidar lateral izquierdo, con su caja.'),
   (D/'fotos/TFmini-S lidar/WhatsApp Image 2026-11-25 at 20.30.14.jpeg', 'g_tfmini_cables', 'TFmini-S con sus cables (verde TX, rojo 5~V, negro GND).'),
@@ -65,15 +69,15 @@ G = {
   (D/'fotos/bumpers/WhatsApp Image 2026-10-19 at 17.18.49.jpeg', 'g_bumper_palanca', 'Microinterruptor con palanca.'),
   (D/'fotos/encoder_articulacion/encoder_articualcion.png', 'g_encoder_art', 'Hoja del encoder de las articulaciones.'),
   (R1/'Entrega 6/Imagenes/fig8.jpg', 'g_encoder_hall', 'Encoder Hall de los motores 36GP-555.'),
-  (R1/'Entrega 6/Imagenes/Fig7a.png', 'g_ibt2', 'Driver IBT-2.'),
+  (R1/'Entrega 6/Imagenes/fig3.png', 'g_ibt2', 'Driver IBT-2 (BTS7960), uno por motor.'),
   (R2/'Entrega 3/Imágenes/Driver_Motor_Brazo.jpg', 'g_ibt2_brazo', 'Los tres IBT-2 del brazo.'),
   (D/'fotos/pinza/Captura desde 2026-09-28 16-37-00.png', 'g_servo', 'Servo RDS3218 de la pinza (20~kg·cm).'),
  ],
  'firmware': [
   (R1/'Entrega 6/Imagenes/Fig10.png', 'g_lazo', 'Control en cascada de cada articulación: posición (P) sobre velocidad (PI).'),
-  (R1/'Entrega 6/Imagenes/fig5.png', 'g_lazo_abierto', 'Barrido en lazo abierto: velocidad según el duty.'),
-  (R1/'Entrega 6/Imagenes/Fig11.png', 'g_j1_resp', 'J1: posición, velocidad y duty con el PI.'),
-  (R1/'Entrega 6/Imagenes/Fig13.png', 'g_j2_resp', 'J2 con el P de posición sobre el PI de velocidad.'),
+  (R1/'Entrega 6/Imagenes/Fig7a.png', 'g_lazo_abierto', 'Barrido en lazo abierto: velocidad según el duty.'),
+  (R1/'Entrega 6/Imagenes/Fig13.png', 'g_j1_resp', 'J1 en el robot: posición pedida, real y simulada (P sobre PI).'),
+  (R1/'Entrega 6/Imagenes/Fig14.png', 'g_j2_resp', 'J3 en el robot: posición pedida, real y simulada.'),
  ],
  'vision': [
   (R1/'Entrega 8/Evidencias/Fig10_mastil_en_base.jpg', 'g_mastil', 'El mástil de las cámaras en la base.'),
@@ -88,10 +92,16 @@ G = {
   (R2/'Entrega 7/imagenes/Fig8.png', 'g_app_vision', 'Detecciones en la pantalla Visión de la app.'),
  ],
  'ik': [
+  (R1/'Entrega 9/Imagenes/Fig02_cadena_cinematica.jpg', 'g_cadena', 'Cadena cinemática: J1-J3, muñeca y pinza.'),
+  (R1/'Entrega 9/Imagenes/Fig03_cuatro_barras_60mm.jpg', 'g_cuatro_barras_60', 'Cuatro barras con el balancín de 60~mm.'),
   (R1/'Entrega 7/Imagenes/fig_cuatro_barras_60mm.png', 'g_cuatro_barras', 'Cuatro barras del codo con el balancín de 60~mm.'),
   (R1/'Entrega 7/Imagenes/Fig19_cuatro_barras_montado.jpg', 'g_cuatro_barras_foto', 'El cuatro barras montado.'),
  ],
  'demo': [
+  (R1/'Entrega 9/Imagenes/Fig11_cobertura_por_paradas.jpg', 'g_cobertura', 'Limones alcanzables según la cantidad de paradas alrededor del árbol.'),
+  (R1/'Entrega 9/Imagenes/Fig13_pasos_cosecha.jpg', 'g_pasos_cosecha', 'Los pasos de la cosecha de un limón.'),
+  (R1/'Entrega 9/Imagenes/Fig06_arquitectura.jpg', 'g_arquitectura', 'Arquitectura: Pi 5, ESP32 de la base y del brazo, cámaras y GPS.'),
+  (R1/'Entrega 9/Imagenes/Fig09_sensores_seguridad_base.jpg', 'g_sensores_base', 'Sensores de seguridad de la base.'),
   (H/'Documentos/arturito.jpeg', 'g_app_sensores', 'La app: sensores de la base y pitidos de cada uno.'),
   (R2/'Entrega 7/imagenes/Fig1.png', 'g_app_arq', 'App, puente y ROS~2 en la Pi.'),
   (R2/'Entrega 7/imagenes/Fig10.png', 'g_app_estado', 'Pantalla Estado: sensores, batería y alertas.'),

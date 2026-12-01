@@ -20,8 +20,10 @@
   {\color{#1}\rule{\textwidth}{1.2pt}\par}
   {\small\color{gris}\textit{Consigna:} #6\par}\medskip}
 \newcommand{\parte}[1]{\par\smallskip{\color{tinta}\sffamily\bfseries #1}\par}
-\newcommand{\foto}[2]{\par\vfill\begin{center}\includegraphics[height=5.2cm,width=0.8\textwidth,keepaspectratio]{#1}\par
-  {\footnotesize\color{gris}#2}\end{center}}
+% fotos al pie de cada hoja: \fotos con \f{ancho}{alto}{archivo}{pie}
+\newcommand{\fotos}[1]{\par\vfill{\centering#1\par}}
+\newcommand{\f}[4]{\begin{minipage}[b]{#1\textwidth}\centering
+  \includegraphics[width=\linewidth,height=#2,keepaspectratio]{#3}\par\vspace{2pt}{\footnotesize\color{gris}#4}\end{minipage}}
 
 \begin{document}
 
@@ -62,7 +64,7 @@
         pinza de dos servos (apertura y giro de la muñeca).
   \item La secuencia se mantiene; la \textbf{clasificación por tamaño no se hizo}: todos los limones van a una canasta.
 \end{itemize}
-\foto{robot_limon.jpg}{El robot con un limón en la pinza.}
+\fotos{\f{0.85}{6cm}{robot_limon.jpg}{El robot con un limón en la pinza.}\par\vspace{6pt}\f{0.85}{6cm}{g_cadena.jpg}{Cadena cinemática: J1-J3, muñeca y pinza.}}
 
 \entrega{r1}{ROBÓTICA I}{2}{Diseño preliminar y tarea}{27/08/2026}{diseño preliminar, definición de la tarea, diagrama de
 flujo, herramienta, capacidad de carga y volumen de trabajo.}
@@ -80,7 +82,7 @@ flujo, herramienta, capacidad de carga y volumen de trabajo.}
   \item El desprendimiento real es: cerrar la pinza, tirar y salir; la entrada es \textbf{desde abajo} (1/12) para que
         las ramas no frenen la pinza.
 \end{itemize}
-\foto{g_brazo_marcas.jpg}{Las articulaciones del brazo: hombro, codo y muñeca.}
+\fotos{\f{0.48}{10.5cm}{g_cad_brazo.jpg}{CAD del brazo sobre la base.}\hspace{0.03\textwidth}\f{0.48}{10.5cm}{g_cad_pinza.jpg}{CAD de la pinza y la muñeca.}}
 
 \entrega{r1}{ROBÓTICA I}{3}{Cinemática directa}{13/09/2026}{modelo cinemático directo (simulación) y espacio de trabajo.}
 \parte{Qué se hizo}
@@ -98,7 +100,7 @@ flujo, herramienta, capacidad de carga y volumen de trabajo.}
         medido con cinta en 12 poses.
   \item Largos reales: brazo 35~cm, antebrazo 32,8~cm.
 \end{itemize}
-\foto{g_cuatro_barras.png}{El cuatro barras del codo.}
+\fotos{\f{0.48}{10.5cm}{g_cuatro_barras.png}{Cuatro barras del codo.}\hspace{0.03\textwidth}\f{0.48}{10.5cm}{g_cuatro_barras_60.jpg}{Medidas con el balancín de 60~mm.}}
 
 \entrega{r1}{ROBÓTICA I}{4}{Cinemática inversa}{23/09/2026}{modelo cinemático inverso (simulación) y verificación del
 espacio de trabajo.}
@@ -118,7 +120,7 @@ espacio de trabajo.}
   \item Para corregir el error que queda: \textbf{ajuste fino} con 11 limones reales (+8~cm adelante, +5,5 a la
         izquierda, +3,6 arriba).
 \end{itemize}
-\foto{g_cuatro_barras_foto.jpg}{El cuatro barras montado.}
+\fotos{\f{0.48}{10.5cm}{g_cuatro_barras_foto.jpg}{El cuatro barras montado.}\hspace{0.03\textwidth}\f{0.48}{10.5cm}{g_largos_brazo.jpg}{Largos: brazo 35~cm, antebrazo 32,8~cm.}}
 
 \entrega{r1}{ROBÓTICA I}{5}{Sensores, actuadores y lazo abierto}{27/09/2026}{selección de sensores y actuadores; demo de
 control en lazo abierto.}
@@ -138,7 +140,7 @@ control en lazo abierto.}
   \item El 5840 no sirvió en el brazo (no levantaba; con resorte oscilaba). El L298N se descartó: todos los motores
         van con \textbf{IBT-2}.
 \end{itemize}
-\foto{g_lazo_abierto.png}{Barrido en lazo abierto: velocidad según el duty.}
+\fotos{\f{0.23}{4.2cm}{g_36gp555.jpg}{36GP-555 (base).}\hspace{0.02\textwidth}\f{0.23}{4.2cm}{g_ibt2.jpg}{IBT-2.}\hspace{0.02\textwidth}\f{0.23}{4.2cm}{g_motor_5840.jpg}{5840-31ZY (articulación).}\hspace{0.02\textwidth}\f{0.23}{4.2cm}{g_l298n.jpg}{L298N.}\par\vspace{6pt}\f{0.8}{6cm}{g_lazo_abierto.png}{Barrido en lazo abierto: velocidad según el duty.}}
 
 \entrega{r1}{ROBÓTICA I}{6}{Control en lazo cerrado}{04/10/2026}{demo de control de motores en lazo cerrado.}
 \parte{Qué se hizo}
@@ -156,9 +158,9 @@ control en lazo abierto.}
         trayectorias coordinadas y la canasta; desde el 20/11 corre en \textbf{micro-ROS}. El 1/12, homing de J1 a
         8~°/s (a 3 iba a pulsos).
 \end{itemize}
-\foto{g_j1_resp.png}{J1 en lazo cerrado: posición, velocidad y duty.}
+\fotos{\f{0.85}{6cm}{g_lazo.png}{Cascada: P de posición sobre PI de velocidad.}\par\vspace{6pt}\f{0.85}{6cm}{g_j1_resp.png}{J1 en el robot: pedido, real y simulado.}}
 
-\entrega{r1}{ROBÓTICA I}{7}{Diseño final y estructura}{01/11/2026}{diseño final del robot e implementación de la
+\entrega{r1}{ROBÓTICA I}{7}{Diseño final y estructura}{18/10/2026}{diseño final del robot e implementación de la
 estructura (demo).}
 \parte{Qué se hizo}
 \begin{itemize}
@@ -175,9 +177,9 @@ estructura (demo).}
   \item J1 sigue con la \textbf{correa 18 → 84} (los engranajes 15 → 80 se descartaron por el montaje). Pose
         plegada para la canasta: J2 46,7°, J3 63°.
 \end{itemize}
-\foto{g_robot_completo.jpg}{El robot completo.}
+\fotos{\f{0.48}{6cm}{g_impresora.jpg}{Impresora Elegoo Neptune 4.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_robot_completo.jpg}{El brazo montado en la base.}\par\vspace{6pt}\f{0.8}{5.5cm}{g_piezas_impresas.jpg}{Piezas impresas, con su peso.}}
 
-\entrega{r1}{ROBÓTICA I}{8}{Sistema de visión artificial}{18/10/2026}{sistema de visión artificial (demo).}
+\entrega{r1}{ROBÓTICA I}{8}{Sistema de visión artificial}{01/11/2026}{sistema de visión artificial (demo).}
 \parte{Qué se hizo}
 \begin{itemize}
   \item Dos cámaras \textbf{Raspberry Pi Camera Module 3 NoIR} en un soporte en el mástil, con la Pi~5.
@@ -192,26 +194,27 @@ estructura (demo).}
   \item Desde el 26/11, cámaras \textbf{sincronizadas} (41~ms → 0,03~ms) y alcance 0,40--1,15~m.
   \item Pendiente: la prueba \textbf{al sol} (NoIR) y que una hoja delante del limón no gane la profundidad.
 \end{itemize}
-\foto{g_predicciones.jpg}{Predicciones del detector.}
+\fotos{\f{0.48}{6cm}{g_predicciones.jpg}{Predicciones del detector.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_soporte_frente.jpg}{Las dos cámaras NoIR en su soporte.}\par\vspace{6pt}\f{0.8}{5.5cm}{g_confusion.png}{Matriz de confusión.}}
 
-\entrega{r1}{ROBÓTICA I}{9}{Integración y control}{demo 4/12}{integración y control (robot completamente funcional).}
-\parte{Estado al 1/12}
+\entrega{r1}{ROBÓTICA I}{9}{Integración y control}{27/11/2026}{integración y control (robot completamente funcional).}
+\parte{Qué se presentó (informe final)}
 \begin{itemize}
-  \item La cosecha corre en el \textbf{puente de la Pi}, manejada desde la app: visión → posición del limón →
-        planificador del brazo → agarre → canasta.
-  \item \textbf{Recolector}: se ubica con el lidar, escanea 8~s, cosecha todos los limones que ve reubicando la base y
-        vuelve al origen. \textbf{Rodear árbol}: 4 paradas cada 90° en arco.
-  \item Agarre: ir frente al limón, \textbf{entrar desde abajo} (8~cm abajo, 6 atrás, subir vertical), cerrar, tirar,
-        plegar (J3 a 63°, lento) y soltar en la canasta ($\sim$58~s).
-  \item Seguridad: un reintento por limón, espera al brazo quieto antes de cada movimiento, corte si J1 aprieta su
-        final de carrera (correa saltada).
+  \item El robot \textbf{encuentra el limonero, estaciona a su lado, detecta los limones, los arranca y los deposita}
+        en una canasta sobre la base.
+  \item Brazo en lazo cerrado con J2 y J3 coordinadas dentro de la franja del cuatro barras; \textbf{repetibilidad de
+        0,06° a 0,2°}. Pinza: abre 73~mm (limones de 51~mm); muñeca $\pm$90°.
+  \item Visión: YOLO26n en la Pi (P = 0,894, R = 0,832) y error lateral de $\pm$1,6~cm.
+  \item Cosecha: $\sim$34~s por limón; 2 de 3 en la primera cosecha múltiple (18/11). Navegación con ArUco: primera
+        recolección completa en 95~s (13/11).
+  \item Cambios respecto del plan: rodear el árbol en 4 paradas (1 parada alcanza el 31~\%, 4 el 100~\%), pinza en
+        vez de succión, una canasta en vez de cajones por tamaño.
 \end{itemize}
-\parte{Resultados}
+\parte{Qué cambió después (al 1/12)}
 \begin{itemize}
-  \item 23/11: 3 de 3 en una parada. 30/11: Rodear árbol con 2 en la canasta y vuelta al origen.
-  \item \textbf{1/12: Rodear árbol 3 de 3 sin cortes del brazo}; entrada desde abajo 3 de 3; Recolector completo.
+  \item La cosecha se maneja desde la app (puente en la Pi). \textbf{Rodear árbol 3 de 3} sin cortes del brazo y
+        \textbf{Recolector completo}, con entrada \textbf{desde abajo} y el lidar para ubicarse.
 \end{itemize}
-\foto{g_biela_nueva.jpg}{El brazo reimpreso frente al limonero (30/11).}
+\fotos{\f{0.48}{10.5cm}{g_pasos_cosecha.jpg}{Los pasos de la cosecha.}\hspace{0.03\textwidth}\f{0.48}{10.5cm}{g_biela_nueva.jpg}{El brazo reimpreso (30/11).}}
 
 % ================================================================ R2
 \entrega{r2}{ROBÓTICA II}{1}{Arquitectura y sensores}{30/08/2026}{diagrama de bloques, selección de componentes y lectura
@@ -231,7 +234,7 @@ de sensores con ROS: IMU, 3 ultrasonidos, GPS y bumpers.}
   \item GPS UP501 en la Pi (UART), $\sigma \approx 21$~m: solo para la rúbrica. Se sumó un lidar \textbf{TFmini-S}
         lateral para ubicarse respecto de la maceta.
 \end{itemize}
-\foto{html_general.png}{Qué va conectado a qué.}
+\fotos{\f{0.48}{6cm}{g_imu.jpg}{IMU MPU-6500.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_gps.jpg}{GPS UP501.}\par\vspace{6pt}\f{0.8}{5.5cm}{g_bumper.jpg}{Microinterruptor de un bumper.}}
 
 \entrega{r2}{ROBÓTICA II}{2}{Plataforma y primeros montajes}{27/09/2026}{plataforma robótica diseñada y primeros
 montajes: ruedas, sensores y controladores.}
@@ -248,7 +251,7 @@ montajes: ruedas, sensores y controladores.}
         el mástil de las cámaras adelante a la derecha.
   \item Odometría medida: recto con menos de 1~\% de error y giros con el giróscopo ($\pm$1°).
 \end{itemize}
-\foto{g_cad_preliminar.jpg}{CAD preliminar del robot.}
+\fotos{\f{0.48}{6cm}{g_cad_preliminar.jpg}{CAD preliminar.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_pintando.jpg}{Pintando la base.}\par\vspace{6pt}\f{0.8}{5.5cm}{rueda.jpg}{Rueda de 150~mm.}}
 
 \entrega{r2}{ROBÓTICA II}{3}{Plataforma con baterías y sensores}{27/09/2026}{plataforma con baterías, sensores montados,
 motores controlados y controlador a bordo.}
@@ -266,7 +269,7 @@ motores controlados y controlador a bordo.}
         20~cm, detección de vuelco y batería baja.
   \item Desde el 1/12, un \textbf{buzzer} en la Pi avisa seta, bumpers, obstáculos, enlace caído y homing.
 \end{itemize}
-\foto{g_base_derecha.jpg}{La base terminada.}
+\fotos{\f{0.48}{6cm}{g_interior_bateria.jpg}{Interior: motores, drivers y batería.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_tfmini_mano.jpg}{Lidar TFmini-S (sumado el 25/11).}\par\vspace{6pt}\f{0.8}{5.5cm}{g_base_derecha.jpg}{La base en T terminada.}}
 
 \entrega{r2}{ROBÓTICA II}{4}{Actuadores y autonomía}{04/10/2026}{cálculo de autonomía y dimensionamiento de baterías;
 actuadores montados y controlados.}
@@ -286,7 +289,7 @@ actuadores montados y controlados.}
         lógica de sus IBT-2 sale del USB de la Pi).
   \item A 10,5~V la base avisa \cod{BATERIA\_BAJA} y se corta la misión (LiPo sin BMS).
 \end{itemize}
-\foto{autonomia.png}{Autonomía por fuente y escenario.}
+\fotos{\f{0.48}{6cm}{p_motor_traccion.jpg}{Motor de tracción 42GM-895H.}\hspace{0.03\textwidth}\f{0.48}{6cm}{p_lipo.jpg}{LiPo 3S de 8000~mAh.}\par\vspace{6pt}\f{0.8}{5.5cm}{autonomia.png}{Autonomía por escenario.}}
 
 \entrega{r2}{ROBÓTICA II}{5}{Visión: detección y localización}{—}{detección de árboles, troncos y frutos;
 caminos y obstáculos.}
@@ -305,7 +308,7 @@ caminos y obstáculos.}
         limones y del lidar.
   \item Pendiente: prueba al sol y separar limón cosechable, no cosechable u obstáculo.
 \end{itemize}
-\foto{g_calibracion.jpg}{Un par de la calibración estéreo.}
+\fotos{\f{0.48}{10.5cm}{g_calibracion.jpg}{Calibración estéreo.}\hspace{0.03\textwidth}\f{0.48}{10.5cm}{g_app_vision.jpg}{Detecciones en la app.}}
 
 \entrega{r2}{ROBÓTICA II}{6}{Herramienta}{—}{diseño e implementación de la herramienta.}
 \parte{La herramienta del robot}
@@ -323,7 +326,7 @@ caminos y obstáculos.}
         abajo y 6 atrás del limón, y sube vertical), 3 de 3 al primer intento.
   \item Plegar J3 a 64° empujaba a J2: se pliega a 63° en un tramo lento.
 \end{itemize}
-\foto{pinza_servo.jpg}{La pinza con sus servos.}
+\fotos{\f{0.48}{6cm}{pinza_servo.jpg}{La pinza con sus servos.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_servo.jpg}{Servo RDS3218 (20~kg·cm).}\par\vspace{6pt}\f{0.8}{5.5cm}{g_cad_pinza.jpg}{CAD de la pinza.}}
 
 \entrega{r2}{ROBÓTICA II}{7}{App de celular}{27/11/2026}{software de interfaz con el usuario (aplicación para celular).}
 \parte{Qué se hizo}
@@ -342,7 +345,7 @@ caminos y obstáculos.}
         la pausa cortaba la tarea).
   \item Arranque automático del puente, la visión, los agentes y el buzzer al prender la Pi.
 \end{itemize}
-\foto{g_app_estado.jpg}{Pantalla Estado de la app.}
+\fotos{\f{0.48}{6cm}{g_app_estado.jpg}{Pantalla Estado.}\hspace{0.03\textwidth}\f{0.48}{6cm}{g_app_control.jpg}{Pantalla Control.}\par\vspace{6pt}\f{0.8}{5.5cm}{g_app_recolector.jpg}{Modo Recolector.}}
 
 \entrega{r2}{ROBÓTICA II}{8}{Entrega final}{demo 4/12}{entrega final del robot TPF (segundo parcial).}
 \parte{Qué se va a mostrar}
@@ -362,6 +365,6 @@ caminos y obstáculos.}
   \item Miércoles: visión al sol y preparar el árbol (limones a 33--56~cm del piso, sin hojas delante). Jueves:
         ensayo completo dos veces y video de respaldo.
 \end{itemize}
-\foto{g_brazo_armado1.jpg}{El robot completo.}
+\fotos{\f{0.48}{10.5cm}{g_brazo_armado1.jpg}{El robot completo.}\hspace{0.03\textwidth}\f{0.48}{10.5cm}{g_cobertura.jpg}{Limones alcanzables según las paradas.}}
 
 \end{document}
