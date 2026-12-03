@@ -2,17 +2,20 @@
 
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; era el 27/11). Estado: `ESTADO.md`.
 
-0000w. **Para la demo (3/12, con la Pi apagada desde la noche del 2/12), en orden:**
-   1. ~~`/pi-sync`~~ (3/12: copia del repo en `16f7dd4`). Falta: `/verificar-robot`, bajar
-      `resultados/ajuste_20261202.csv` y commitear en `pruebas-esp32` `punta.py`, `ajuste_app.py`, `brazo_al_reposo.py`.
-   2. **Hilera con 3 limones por árbol** (2 o 3 árboles): probar la regla del tronco con el punto de agarre (sin
-      probar) y que el árbol 2 coseche. Si falla, el informe (`data/missions/*.json`) y `bridge.log`.
-   3. **Visión caída sin aviso:** el puente cree que está prendida (`vision_paused` False sin `camera_node`) y no la
+0000w. **Para la demo (viernes 4/12), en orden:**
+   1. **ArUco:** escribir el chequeo de la cámara (3-4 poses fijas, basado en `~/fotos_aruco/sesion_aruco.py`, con el
+      puente parado) y **grabar la referencia** si los agarres de afuera andan bien. Antes de la demo, correrlo.
+   2. **Video afuera** con el hotspot de Mathias (Hilera y Recolector con el ajuste de 9 puntos).
+   3. **Estabilidad de la Pi** (3/12: 3 reinicios): `fastdds shm clean` en `~/scripts/vision.sh` antes de lanzar
+      (propuesto, sin hacer: preguntar); ver por qué el puente se cuelga en `publish` de `/brazo/comando` y por qué
+      murió ~14:00. Escribir la recuperación de cada pieza en una hoja para la demo.
+   4. **Visión caída sin aviso:** el puente cree que está prendida (`vision_paused` False sin `camera_node`) y no la
       relanza; que la relance o que lo avise.
-   4. **S3:** 3 caídas el 2/12. Opción: que la Pi relance el agente si la base deja de publicar > 2 s.
-   5. Recolector y Rodear árbol con el ajuste fino nuevo (Recolector 1 de 1 el 2/12; Rodear sin probar).
-   6. Prueba automática del "retrocedo 15 cm y la busco otra vez" de la Hilera (anduvo en el robot, sin prueba).
-   7. Medir los diámetros de las macetas 2 y 3 (MEDIR).
+   5. **S3:** muda otra vez el 3/12 (4 veces en 2 días). Que la Pi relance el agente si la base deja de publicar > 2 s.
+   6. Hilera con 3 limones por árbol en 2-3 árboles: la regla del tronco y el árbol 2 (si falla: `data/missions/*.json`).
+   7. Commitear en `pruebas-esp32` `punta.py`, `ajuste_app.py` (en `~/fotos_aruco`), `brazo_al_reposo.py`; bajar
+      `resultados/ajuste_20261202.csv` y `ajuste_app_20261203.csv`. `/verificar-robot`.
+   8. Prueba automática del "retrocedo 15 cm y la busco otra vez" de la Hilera; medir las macetas 2 y 3 (MEDIR).
 0000y. **Para la demo (desde el 1/12), en orden** (lo del 30/11 en la bitácora):
    1. **Alimentación:** Pi con la **fuente oficial de 27 W** (o el power bank al 100 % y cambiado a mitad de jornada):
       con el power bank descargado los tres motores del brazo dejaron de moverse (servos y base sí). Si se repite,

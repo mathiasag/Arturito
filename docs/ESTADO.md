@@ -3,11 +3,10 @@
 Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo del **viernes 4/12**: `PENDIENTES.md`.
 
 ## Avance
-- **2/12:** de vuelta al **agarre de frente, horizontal**, con un **ajuste fino nuevo** (7 puntos centrados con la
-  app). Recolector 1 de 1. **Hilera** probada en el robot: con dos escaneos por árbol, **2 de 2 en el árbol 1**; el
-  árbol 2 todavía falla (se arreglaron 6 cosas, la última sin probar). App 0.16.2 con "Brazo al reposo".
-- **Riesgos:** **enlace de la S3** (3 caídas el 2/12: agente caído por un byte corrupto o S3 muda); **la visión se cae
-  sin que el puente la relance**; batería (con la LiPo baja el brazo pierde fuerza); correa de J1; visión al sol sin probar.
+- **3/12:** **ajuste fino nuevo de 9 puntos** (el soporte de las cámaras se había movido; ya está fijado). Hilera y
+  Recolector con el ajuste nuevo: "funcionó" (usuario). Red de la demo: **hotspot del iPhone de Mathias**.
+- **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
+  sin sesión; recuperación en "App y puente"); batería; correa de J1; visión al sol sin probar. Sin referencia del ArUco.
 - **Buzzer (H8):** suena (VCC pin 17, GND 9, I/O 13 = GPIO 27), también con un HC-SR04 a < 20 cm; lo lanza `arrancar_pi.sh`.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
@@ -25,10 +24,9 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
 ## Agarre (`punta.py`, en la Pi `~/scripts/20-brazo-coordinado/tools`)
 - **De frente, horizontal** (`ENTRADA_ABAJO_MM` 0; la entrada desde abajo quedó en el código, apagada). "Ir frente al
   limón" a `vel 0.35`, "entrar de frente" de a 2,5 cm a `vel 0.25`; antes de cerrar espera las 3 articulaciones firmes.
-- **Ajuste fino** (`resultados/ajuste_agarre.json`, 2/12): **adelante −1,75, izquierda +0,5, arriba +4,0 cm**
-  (7 puntos: 0 / +1,5 / +4,0; el usuario corrió 1 cm a la derecha y 1,75 menos adentro). Viejos en `ajuste_viejo/`.
-  Puntos nuevos: `tools/ajuste_app.py pinza|limon|fin` con la app (sin firmware serie).
-- **La visión ve los limones 2-3 cm más lejos que el punto de agarre** (con el ajuste nuevo). `ADELANTE_POR_ALTURA` 0.
+- **Ajuste fino** (`resultados/ajuste_agarre.json`, 3/12 14:26, 9 puntos): **adelante −2,1, izquierda +2,0, arriba
+  +4,1 cm** (error típico ±2,4 / ±0,7 / ±0,9). Viejos en `ajuste_viejo/`. Puntos nuevos: `~/fotos_aruco/ajuste_app.py
+  limon` → centrar con la app → `pinza`; `fin` calcula sin aplicar (con el entorno UDPv4 + LOCALHOST del puente).
 - Modelo de la punta: `cinematica.py` + `resultados/modelo_biela.json` (brazo 35, antebrazo 32,8 cm).
 - ArUco ID 11 en la pinza (89 mm a la derecha, 19 arriba de la muñeca): sirvió para medir; no se usa en el agarre.
 
@@ -61,7 +59,9 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
 - **"TOO_OLD" en la app** = la base no publica: `pgrep -af micro_ros_agent`; si no está el de la S3,
   `bash ~/scripts/agente_base.sh`; si está y no llega nada: 12 V apagados, `~/venvs/esptool/bin/esptool --port
   /dev/serial/by-id/usb-Espressif* --before default-reset --after hard-reset chip-id`, matar y relanzar el agente.
-- **"Imagen no disponible" / no ve limones:** si no hay `camera_node`, `bash ~/scripts/vision.sh`.
+- **Visión trabada / "video en espera":** `parar_vision.sh`, `fastdds shm clean` y que la prenda el puente (entrar y
+  salir del control manual). Lanzada a mano, el puente cree que se está apagando. **Brazo sin `/brazo/estado`:**
+  relanzar su agente. **Puente muerto o colgado:** relanzarlo (comando de `arrancar_pi.sh`) o reiniciar la Pi.
 
 ## Base (S3, `firmware/base`)
 - En la S3 `~/firmware/base_ros_20261121_sin_r` (env `ros`). `BATERIA_BAJA` a 10,5 V es solo aviso (no frena).
@@ -73,6 +73,6 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
   ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (dominio 0). `pkill -f` siempre con patrón anclado.
 
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Apagada el 2/12 a la noche con todo
-  cargado. **3/12:** `/pi-sync` hecho (copia del repo en `16f7dd4`; el puente corre desde `~/arturito-bridge-0.9.0`,
-  ya igual); falta `/verificar-robot` y bajar `resultados/ajuste_20261202.csv` (solo está en la Pi).
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `16f7dd4` (3/12).
+- **Afuera: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi; si no, el puente queda en
+  127.0.0.1 y la app no conecta (reiniciar la Pi con el hotspot ya prendido).

@@ -1507,10 +1507,48 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
 - Suite del puente: **174 OK** (2 salteadas). Sin commit hasta el cierre; la Pi quedó apagada con todo cargado
   (respaldos `*.antes_*_20261202` en `~/arturito-bridge-0.9.0` y en `tools/`).
 
-## 2026-12-03 — `/pi-sync` de la copia del repo
+## 2026-12-03 — `/pi-sync`, ajuste fino nuevo con 9 puntos, caídas de la Pi y hotspot para la demo
 
 - **Pi por Tailscale.** La copia `~/recolector_de_frutas` estaba en `eb62ad1`: el puente, los docs y 3 fotos del 2/12
   eran versiones viejas (ninguno editado en la Pi). Se sincronizó a **`16f7dd4`** (`.commit` actualizado).
 - El puente que corre es `~/arturito-bridge-0.9.0` (`arrancar_pi.sh`, `run_pi.py` con el venv de 0.4.1), no la copia
   del repo: sus `bridge.py`, `collection_mission.py`, `control_gate.py` y `physical_control.py` ya eran iguales a
   `16f7dd4` (`cmp`). Sin cambios en `ros2_ws/src` ni en `firmware/`: no se compiló ni se flasheó nada.
+- **Ajuste fino nuevo** (el soporte de las cámaras se movió al sacar el power bank). `~/fotos_aruco/ajuste_app.py`
+  ampliado (viejo en `.antes_20261203`; no está en ningún repo): CSV por sesión `resultados/ajuste_app_<fecha>.csv`
+  (no empieza con `ajuste_2`: `ajuste fin` de `punta.py` no lo mezcla), `limon` dice dónde está (cm de J1, piso,
+  ángulo, distancia al ojo izquierdo), cada punto se compara con el promedio de los anteriores (RARO > 2,5 cm),
+  `borrar N` (a `.descartados`) y `fin` con el error de cada punto y la comparación con el vigente. Respaldo del de
+  ayer: `ajuste_viejo/ajuste_agarre_20261202_2130.json`. Correrlo con `FASTDDS_BUILTIN_TRANSPORTS=UDPv4
+  ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (como el puente).
+  - Puntos 1-3 (mañana): adelante +6,7 / +0,8 / +6,8 (+8,4 / +2,5 / +8,6 respecto del ajuste de ayer); del 4 en
+    adelante −1,8 a +1,5. **El soporte se corrió y volvió cerca de donde estaba ayer alrededor del primer reinicio**:
+    los 3 primeros, descartados (`.descartados`; todo en `.con_1a7`). El usuario fijó el soporte; el limón del punto 7
+    medido otra vez: 3-4 mm de diferencia.
+  - La comparación con el metro (distancia ojo izquierdo → cara del limón: +0,9 / +6,5 / +1,7 / +5,4 cm) no sirvió:
+    medidas aproximadas en un árbol. La altura sí coincide (±1-2,6 cm, peor lejos).
+  - **9 puntos** (38-50 cm del piso, 45-62 cm de J1, 15-37°): **adelante −2,1 (±2,4), izquierda +2,0 (±0,7), arriba
+    +4,1 (±0,9) cm**, todo constante. Respecto del de ayer: −0,4 / +1,5 / +0,1. El punto a 45 cm de J1 da −5,3 (el
+    único raro); uno a 50,7 cm no confirmó una tendencia con la distancia; se dejó (sin él, adelante −2,8 ±1,8).
+    **Aplicado a las 14:26** (copia en `ajuste_viejo/ajuste_agarre_20261203_9puntos.json`). El puente lo lee al
+    empezar cada misión (`load_planners` → `punta.cargar_ajuste()`). Verificación del usuario: "funcionó" (Hilera y
+    Recolector, sin contar intentos).
+- **Caídas de la Pi** (3 reinicios del usuario):
+  - **Puente colgado** dos veces (~12:50 y 12:59:53) en `publisher.publish` de `/brazo/comando` (traza de la
+    vigilancia del lazo, `physical_control.send`); ~14:00 el proceso murió (causa sin saber: puede haber sido el
+    `parar_vision.sh` que corrí a las 14:01). Relanzado a mano con el comando de `arrancar_pi.sh`.
+  - **Visión trabada:** el puente la apaga al entrar al control manual y la prende cuando la app pide video
+    (`VISION_ON_DEMAND`); al relanzarla quedaba sin publicar. `fastdds shm clean` encontró 14 segmentos y 10-12
+    puertos zombis. Lanzarla a mano confunde al puente (cree que se está apagando: "video en espera"): apagarla con
+    `parar_vision.sh` y que la prenda el puente (entrar y salir del control manual).
+  - **S3 muda** a las 13:48 (`ODOM_TOO_OLD`, que también frena el brazo): 12 V apagados, agente parado,
+    `esptool --chip esp32s3 ... --after watchdog-reset chip-id`, `agente_base.sh` → volvió.
+  - **WROOM sin sesión** desde ~13:30 (`/brazo/estado` sin publicador, agente vivo): relanzar el agente del brazo
+    (lo corrió el usuario con `!`; el clasificador de permisos me bloqueó los `pkill` + relanzar) → sin homing.
+  - `ros2 topic echo/hz --no-daemon` necesita el tipo (`... /brazo/estado std_msgs/msg/String`) o dice "Could not
+    determine the type". `pgrep -f` sin `^` coincide con el propio comando de ssh.
+- **Red para la demo:** hotspot del iPhone de Mathias (la Pi lo tiene con prioridad 20; FIUNA 0, LabEquiposMedicos 10).
+  Hotspot prendido antes que la Pi (si no, el puente queda en 127.0.0.1), "Maximizar compatibilidad", datos móviles.
+- **ArUco:** se decidió usarlo como chequeo de que la cámara no se movió (3-4 poses fijas contra una referencia), no
+  en el ajuste. **El script del chequeo no se escribió todavía** y la referencia no se grabó.
+

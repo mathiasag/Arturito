@@ -144,3 +144,13 @@ el Recolector y Recolección siguen como estaban.
   si dura 3 s o al instante debajo de 9,9 V (3,3 V/celda). El `BATERIA_BAJA` de la S3 queda solo como aviso. No se
   tocó el firmware.
 - **"Brazo al reposo"** en la app para destrabar el brazo cuando un error deja el mando sin poder moverlo.
+
+## 2026-12-03
+- **Ajuste fino de 9 puntos** con el punto raro (45 cm de J1) adentro, a pedido del usuario: adelante −2,1, izquierda
+  +2,0, arriba +4,1 cm. Sin él daba −2,8 adelante; la diferencia es chica y lo cubre mejor si de cerca hace falta más.
+  Los 3 puntos de la mañana afuera: eran de la cámara corrida (soporte flojo, después fijado).
+- **El ArUco de la pinza, para chequear que la cámara no se movió** (poses fijas contra una referencia grabada con
+  los agarres andando), no para el ajuste fino: el ajuste a mano corrige lo que el ArUco no ve (dónde cierran los
+  dedos, cómo ubica la visión un limón). Corrección automática de la cámara con el ArUco: después de la demo.
+- **Red de la demo: hotspot del iPhone de Mathias** (no el Wi-Fi FIUNA: posible portal y Tailscale por relay).
+
