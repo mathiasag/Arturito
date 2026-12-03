@@ -1,4 +1,4 @@
-# Estado actual (al 2026-12-02)
+# Estado actual (al 2026-12-03)
 
 Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo del **viernes 4/12**: `PENDIENTES.md`.
 
@@ -74,4 +74,5 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo de
 
 ## Pi 5
 - `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Apagada el 2/12 a la noche con todo
-  cargado; **3/12: `/verificar-robot` y `/pi-sync`**, y bajar `resultados/ajuste_20261202.csv` (solo está en la Pi).
+  cargado. **3/12:** `/pi-sync` hecho (copia del repo en `16f7dd4`; el puente corre desde `~/arturito-bridge-0.9.0`,
+  ya igual); falta `/verificar-robot` y bajar `resultados/ajuste_20261202.csv` (solo está en la Pi).

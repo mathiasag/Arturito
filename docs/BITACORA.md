@@ -1506,3 +1506,11 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   procesos); se lanzó a mano con `~/scripts/vision.sh`. Sin arreglar.
 - Suite del puente: **174 OK** (2 salteadas). Sin commit hasta el cierre; la Pi quedó apagada con todo cargado
   (respaldos `*.antes_*_20261202` en `~/arturito-bridge-0.9.0` y en `tools/`).
+
+## 2026-12-03 — `/pi-sync` de la copia del repo
+
+- **Pi por Tailscale.** La copia `~/recolector_de_frutas` estaba en `eb62ad1`: el puente, los docs y 3 fotos del 2/12
+  eran versiones viejas (ninguno editado en la Pi). Se sincronizó a **`16f7dd4`** (`.commit` actualizado).
+- El puente que corre es `~/arturito-bridge-0.9.0` (`arrancar_pi.sh`, `run_pi.py` con el venv de 0.4.1), no la copia
+  del repo: sus `bridge.py`, `collection_mission.py`, `control_gate.py` y `physical_control.py` ya eran iguales a
+  `16f7dd4` (`cmp`). Sin cambios en `ros2_ws/src` ni en `firmware/`: no se compiló ni se flasheó nada.

@@ -3,8 +3,8 @@
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; era el 27/11). Estado: `ESTADO.md`.
 
 0000w. **Para la demo (3/12, con la Pi apagada desde la noche del 2/12), en orden:**
-   1. Prender la Pi, `/verificar-robot` y `/pi-sync` (todo lo del 2/12 ya está cargado en la Pi; sin commitear en
-      `pruebas-esp32`: `punta.py`, `ajuste_app.py`, `brazo_al_reposo.py`). Bajar `resultados/ajuste_20261202.csv`.
+   1. ~~`/pi-sync`~~ (3/12: copia del repo en `16f7dd4`). Falta: `/verificar-robot`, bajar
+      `resultados/ajuste_20261202.csv` y commitear en `pruebas-esp32` `punta.py`, `ajuste_app.py`, `brazo_al_reposo.py`.
    2. **Hilera con 3 limones por árbol** (2 o 3 árboles): probar la regla del tronco con el punto de agarre (sin
       probar) y que el árbol 2 coseche. Si falla, el informe (`data/missions/*.json`) y `bridge.log`.
    3. **Visión caída sin aviso:** el puente cree que está prendida (`vision_paused` False sin `camera_node`) y no la
