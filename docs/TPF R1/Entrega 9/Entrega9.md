@@ -604,7 +604,7 @@ widgets.interact(dibujar, x=sl(0, -700, 700, "x [mm]"), y=sl(450, -500, 700, "y 
 
 El espacio de trabajo de arriba es el del modelo ideal de las Entregas 3 y 4, con los rangos de diseño. En el robot armado, el brazo tiene juego, J2 gira algo más de lo que mide su encoder y la biela se reimprimió, así que la posición de la punta se calcula con un modelo medido: los ángulos reales del brazo y del antebrazo se ajustaron a 19 poses filmadas (11/11) y a 12 poses medidas con cinta después de la reimpresión (30/11), con 17 mm de error medio en la punta.
 
-La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. Con los controles se mueve el brazo y se ve si la pose es válida.
+La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. La vista 3D se puede girar con el mouse; debajo, con los controles de J1, J2 y J3 se mueve el brazo en una vista superior y una lateral, y se ve si la pose es válida.
 
 <!-- celda -->
 
@@ -615,7 +615,6 @@ La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como 
 import numpy as np
 import plotly.graph_objects as go
 import ipywidgets as widgets
-from IPython.display import display, HTML
 
 # Modelo de la punta (centro de la pinza), ajustado a 19 poses filmadas (11/11) y a la biela nueva (30/11)
 L2, H_HOMBRO = 350.22, 165.0                   # hombro -> codo; hombro sobre la tapa
@@ -737,35 +736,71 @@ def caja_y_mastil():
     return t
 
 
-def dibujar(q1=50.0, q2=50.0, q3=45.0):
+def estado(q1, q2, q3):
+    """Puntos del brazo, texto y color para una pose (grados del encoder)."""
     pts = np.array(directa([q1], [q2], [q3]))[:, 0]
     mot = motivos(q1, q2, q3)[0]
-    dentro = en_zona(pts[-1], q1)
-    color = "#137333" if not mot else "#d93025"
-    fig = go.Figure(caja_y_mastil() + [
-        go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
-                     marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
-        go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
-                     marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip"),
-        go.Scatter3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], mode="lines+markers", name="Brazo",
-                     line=dict(color=color, width=9), marker=dict(size=4, color=color))])
     texto = "pose válida (estática)" if not mot else f"NO válida: {mot}"
     (a, b), (c, d) = ZONA_MEDIDA
     if not mot and not (a <= q2 <= b and c <= q3 <= d):
         texto += ", modelo extrapolado"
-    fig.update_layout(
-        title=f"q = ({q1:.0f}°, {q2:.0f}°, {q3:.0f}°): punta en ({pts[-1, 0]:.0f}, {pts[-1, 1]:.0f}, "
-              f"{pts[-1, 2] + CAJA_ALTO:.0f} sobre el piso) mm — {texto}"
-              + (" — en la zona segura" if dentro and not mot else ""),
-        width=900, height=650, margin=dict(l=0, r=0, t=50, b=0), legend=dict(itemsizing="constant"),
-        scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)", zaxis_title="z [mm]",
-                   aspectmode="data", camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
-    display(HTML(fig.to_html(include_plotlyjs="cdn", full_html=False)))   # fig.show() dentro de interact a veces no se ve en Colab
+    if not mot and en_zona(pts[-1], q1):
+        texto += ", en la zona segura"
+    titulo = (f"q = ({q1:.0f}°, {q2:.0f}°, {q3:.0f}°): punta en ({pts[-1, 0]:.0f}, {pts[-1, 1]:.0f}) mm, "
+              f"{pts[-1, 2] + CAJA_ALTO:.0f} mm sobre el piso — {texto}")
+    return pts, titulo, "#137333" if not mot else "#d93025"
+
+
+# 1) Vista 3D (se puede girar con el mouse), con el brazo en una pose de cosecha
+pts, titulo, color = estado(50, 50, 45)
+fig = go.Figure(caja_y_mastil() + [
+    go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
+                 marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
+    go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
+                 marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip"),
+    go.Scatter3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], mode="lines+markers", name="Brazo",
+                 line=dict(color=color, width=9), marker=dict(size=4, color=color))])
+fig.update_layout(title=titulo, width=900, height=650, margin=dict(l=0, r=0, t=50, b=0),
+                  legend=dict(itemsizing="constant"),
+                  scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)",
+                             zaxis_title="z [mm]", aspectmode="data",
+                             camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
+fig.show()
+
+
+# 2) Mover el brazo con los controles: vista superior y vista lateral (matplotlib, se ve siempre en Colab)
+import matplotlib.pyplot as plt
+
+TAPA = ([-90, 250, 250, 280, 280, -120, -120, -90, -90], [-90, -90, 80, 80, 310, 310, 80, 80, -90])
+
+
+def dibujar_pose(q1=50.0, q2=50.0, q3=45.0):
+    pts, titulo, color = estado(q1, q2, q3)
+    fig, ax = plt.subplots(1, 2, figsize=(13, 5.5))
+    ax[0].scatter(W[~Z, 0], W[~Z, 1], s=1, color="royalblue", alpha=0.08)
+    ax[0].scatter(W[Z, 0], W[Z, 1], s=2, color="orange", alpha=0.5, label="Zona segura de las tareas")
+    ax[0].plot(*TAPA, color="saddlebrown", lw=2, label="Tapa de la caja")
+    ax[0].add_patch(plt.Circle(MASTIL[:2], MASTIL[2], color="gray", label="Mástil"))
+    ax[0].plot(pts[:, 0], pts[:, 1], "-o", color=color, lw=4, ms=5, label="Brazo")
+    ax[0].set(xlabel="x [mm] (derecha)", ylabel="y [mm] (adelante)", title="Vista superior", aspect="equal")
+    r = lambda P: np.hypot(P[..., 0], P[..., 1])
+    ax[1].scatter(r(W[~Z]), W[~Z, 2] + CAJA_ALTO, s=1, color="royalblue", alpha=0.08)
+    ax[1].scatter(r(W[Z]), W[Z, 2] + CAJA_ALTO, s=2, color="orange", alpha=0.5)
+    ax[1].axhline(0, color="gray", lw=2, label="Piso")
+    ax[1].axhline(CAJA_ALTO, color="saddlebrown", lw=1, ls="--", label="Altura de la tapa")
+    ax[1].plot(r(pts), pts[:, 2] + CAJA_ALTO, "-o", color=color, lw=4, ms=5)
+    ax[1].set(xlabel="Distancia al eje de J1 [mm]", ylabel="Altura sobre el piso [mm]",
+              title="Vista lateral (plano del brazo)", aspect="equal")
+    for a in ax:
+        a.grid(alpha=0.3)
+        a.legend(loc="best", fontsize=8)
+    fig.suptitle(titulo, color=color, fontsize=10)
+    plt.tight_layout(); plt.show()
 
 
 sl = lambda v, lim, n: widgets.FloatSlider(value=v, min=lim[0], max=lim[1], step=1, description=n,
                                            continuous_update=False)
-widgets.interact(dibujar, q1=sl(50, Q1_LIM, "J1 [°]"), q2=sl(50, Q2_LIM, "J2 [°]"), q3=sl(45, Q3_LIM, "J3 [°]"));
+widgets.interact(dibujar_pose, q1=sl(50, Q1_LIM, "J1 [°]"), q2=sl(50, Q2_LIM, "J2 [°]"), q3=sl(45, Q3_LIM, "J3 [°]"));
 ```
 
 <!-- celda -->
