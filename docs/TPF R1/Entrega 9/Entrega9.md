@@ -21,7 +21,7 @@ TRABAJO PRÁCTICO FINAL 2026S2
 *   Héctor Dejesús Velázquez Ojeda
 *   Mathias Ramón Aguilar Delvalle
 
-**ENTREGA [9]:** Integración y control (completamente funcional) — Informe final
+**ENTREGA [9]:** Integración y control — Informe final
 
 **Fecha:** 27/11/2026 (actualizado al 03/12/2026)
 
@@ -1268,6 +1268,12 @@ display(HTML(
 | J2 sin modelo identificado con carga | Las ganancias se ajustaron probando |
 | El brazo no se autobloquea | Sin corriente, baja hasta su tope |
 | GPS solo como registro | No se usa para navegar |
+
+#### Mejoras previstas
+
+| Mejora | Para qué |
+| :--- | :--- |
+| Sensor de corriente en el servo de la pinza | Saber si el limón quedó agarrado (la corriente sube al apretarlo) y limitar la fuerza de cierre, en lugar de fijarla solo por la posición del servo |
 
 <!-- celda -->
 
