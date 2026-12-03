@@ -43,6 +43,7 @@ BASE_STOP_TIMEOUT = 1.5
 HOME_TIMEOUT = 120
 PARK_TIMEOUT = 30
 PARK_COMMAND = 'mv 3 17 4'
+MV_Q1_MIN = 3.   # firmware: un mv con J1 debajo de esto se rechaza ("Fuera de rango")
 FOLDED_Q3, UNFOLD_Q2, UNFOLD_Q3 = 60., 46.7, 50.   # 30/11: FOLDED_Q3 70 -> 60 (plegado nuevo en J3 64)   # punta.py: de la canasta pasa por (J2 46,7°, J3 50°) al reposo
 # 25/11, en el robot: homing con J1 en la canasta (130,03°): el intermedio con J1 ahí estaba fuera de rango (hasta 130°) y,
 # con J1 > J1_MAX_NORMAL (111° desde el 30/11; antes 118), el firmware solo deja poses plegadas. Primero J1 a UNFOLD_Q1 sin desplegar (punta.DESPLEGAR)
@@ -53,6 +54,14 @@ BASKET_Q1, UNFOLD_Q1 = 111., 100.
 HOME_RECOVERY_TIMEOUT = 20   # 23/11: 10 -> 20 (el reposo coordinado tarda más que un j 2)
 HOME_RECOVERY_TOLERANCE = .7
 HOME_RECOVERIES = 3   # 25/11: canasta -> J1 afuera -> intermedio de las misiones -> reposo coordinado
+# 2/12, en el robot: con los ceros ya conocidos y J2 abajo (<= 5°) el firmware baja las tres juntas y en esa esquina J2
+# baja más rápido de lo que deja la franja (config.h FRANJA_ARRIBA: con J2 en 3,4° J3 hasta 1,05°): "saldría de la
+# franja del cuatro barras" (J2 3,51°, J3 2,94°, tras soltar el botón dos veces a mitad del homing). Antes del "h", J2
+# sube con el joystick (el firmware lo deja ir siempre hacia adentro de la franja) hasta HOME_LIFT_Q2: así el homing
+# hace J3 -> J2 -> J1, el camino de siempre desde el reposo. También como recuperación de ese corte
+HOME_LIFT_BELOW, HOME_LIFT_Q2 = 6.5, 8.
+HOME_LIFT_COMMAND = 'jv 0 0.5 0'   # J2 a ~4 °/s (JOY_FACTOR_VEL 0,4 de 20 °/s)
+HOME_LIFT_SETTLE = .6   # tras soltar el joystick, antes del "h" (el firmware frena la referencia en ~0,5 s)
 ANGLES = re.compile(r'(?:^|;)q=(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:;|$)')
 
 
@@ -63,6 +72,9 @@ def home_recovery(detail, state):
     if not isinstance(detail, str) or angles is None:
         return None
     q3 = float(angles.group(3))
+    # 2/12, en el robot: J1 en 2,92° tras un homing y "mv 2.92 17 4" -> "Fuera de rango: J1 entre +3.0° y +130.0°";
+    # el homing de la app quedaba trabado. Los mv de la recuperación, con J1 al menos en MV_Q1_MIN
+    q1 = max(MV_Q1_MIN, float(angles.group(1)))
     if 'fuera de la franja' in detail:
         # Borde de arriba de la franja: J3 <= ~J2 desde J2 5,8° (config.h FRANJA_ARRIBA), con 1° de margen. 25/11: tope
         # 20 -> 24 (debajo de HOMING_Q2_MAX_ARRANQUE 25): tras un agarre cortado quedó J3 21,4° y "j 2 20" salía de la
@@ -75,12 +87,12 @@ def home_recovery(detail, state):
         if q3 >= FOLDED_Q3 and float(angles.group(1)) > BASKET_Q1:
             return f'mv {UNFOLD_Q1:.2f} {float(angles.group(2)):.2f} {q3:.2f}', (1, UNFOLD_Q1)
         if q3 >= FOLDED_Q3:
-            return f'mv {float(angles.group(1)):.2f} {UNFOLD_Q2:.2f} {UNFOLD_Q3:.2f}', UNFOLD_Q2
+            return f'mv {q1:.2f} {UNFOLD_Q2:.2f} {UNFOLD_Q3:.2f}', UNFOLD_Q2
         # 23/11: con J3 en 24,7° J2 no podía bajar sola a 10° (la franja la deja >= ~J3): el reposo coordinado del
         # firmware baja las dos sin salir de la franja (J2 17°, J3 4°)
         # 26/11, en el robot: J1 queda donde está. Con la correa saltada (51°) el 'mv 3 17 4' la llevaba contra su final
         # de carrera (los mv no lo miran) y seguía empujando; el homing del firmware sí la frena en el flanco
-        return f'mv {float(angles.group(1)):.2f} 17 4', 17.
+        return f'mv {q1:.2f} 17 4', 17.
     return None
 JOINT_STATES = re.compile(r'(?:^|;)e=([0-6]),([0-6]),([0-6])(?:;|$)')
 ARM_HOLD_CORRECTION_S = 2.0   # quieto: cuánto puede durar el estado 1 (corrección del sostén)
@@ -90,6 +102,12 @@ SWITCH_J1 = re.compile(r'(?:^|;)fc=1')
 # 26/11, en el robot: la pinza enganchada en una rama hizo saltar la correa de J1 (51°). El flanco está en 0° y J1 queda
 # en 3°: apretado con más de esto, el encoder ya no sabe dónde está J1 y los mv la empujan contra el final de carrera
 J1_SWITCH_MAX_Q = 6.
+
+
+def home_lift_needed(state):
+    """2/12: el brazo con los tres ceros y J2 debajo de HOME_LIFT_BELOW: subir J2 antes del homing."""
+    angles = ANGLES.search(state or '')
+    return bool(REFERENCED.search(state or '')) and angles is not None and float(angles.group(2)) < HOME_LIFT_BELOW
 
 
 class OpenManual(BaseModel):
@@ -229,6 +247,7 @@ class PhysicalControl:
         self.arm_correcting_since = None
         self.home_started = self.home_completed = self.park_started = None
         self.home_recovery = None      # (inicio, destino de J2) mientras J2 vuelve a la franja
+        self.home_lift = None          # 2/12: (inicio, soltado) mientras J2 sube con el joystick antes del "h"
         self.home_retries = 0
         self.bench = False
         self.autonomous = False
@@ -275,7 +294,7 @@ class PhysicalControl:
             if mode == 'homing' and self.home_started is not None:
                 # 23/11: la recuperación puede ir al reposo coordinado (mv: estado 5), como el reposo final
                 allowed = ('012345' if self.park_started is not None or self.home_recovery is not None
-                           else '012346')
+                           or self.home_lift is not None else '012346')
             if self.autonomous:
                 allowed = '012345'
             # Quieto, "1 yendo" es la corrección del sostén cuando algo corre la articulación (al manejar la base en
@@ -292,7 +311,7 @@ class PhysicalControl:
             # Menos en el homing del firmware (lo toca rápido, se aleja y lo toma despacio) y con el joystick del brazo
             # (para alejarla a mano)
             firmware_homing = (mode == 'homing' and self.home_started is not None and self.home_recovery is None
-                               and self.park_started is None)
+                               and self.home_lift is None and self.park_started is None)
             angles = ANGLES.search(text)
             if (mode != 'arm' and not firmware_homing and SWITCH_J1.search(text) and angles
                     and float(angles.group(1)) > J1_SWITCH_MAX_Q):
@@ -354,6 +373,7 @@ class PhysicalControl:
         self.arm_correcting_since = None
         self.home_started = self.home_completed = self.park_started = None
         self.home_recovery = None
+        self.home_lift = None
         self.home_retries = 0
         self.bench = False
         self.autonomous = False
@@ -538,7 +558,27 @@ class PhysicalControl:
                     if self.home_marker is not None:
                         self.home_marker.touch()
                     self.home_started = self.clock()
-                    self.arm.send('h')
+                    if home_lift_needed(self.snapshot().get('arm_state')):
+                        self.home_lift = (self.clock(), None)
+                        self.arm.send(HOME_LIFT_COMMAND)
+                    else:
+                        self.arm.send('h')
+                elif self.home_lift is not None:
+                    started, released = self.home_lift
+                    angles = ANGLES.search(self.snapshot().get('arm_state') or '')
+                    if released is not None:
+                        if self.clock() - released >= HOME_LIFT_SETTLE:
+                            self.home_lift = None
+                            self.home_started = self.clock()
+                            self.arm.send('h')
+                    elif angles and float(angles.group(2)) >= HOME_LIFT_Q2 - .5:
+                        self.home_lift = (started, self.clock())
+                        self.arm.send('jv 0 0 0')
+                    elif self.clock() - started >= HOME_RECOVERY_TIMEOUT:
+                        self.arm.send('jv 0 0 0')
+                        raise HTTPException(409, f'J2 no subió a {HOME_LIFT_Q2:.0f}° antes del homing')
+                    else:
+                        self.arm.send(HOME_LIFT_COMMAND)   # el firmware frena si no llega otro en 0,3 s
                 elif self.home_recovery is not None:
                     started, target = self.home_recovery
                     received_at, reply = self.arm.home_feedback()
@@ -571,6 +611,14 @@ class PhysicalControl:
                     elif received_at is not None and received_at >= self.home_started:
                         if reply == 'failed':
                             detail = self.arm.home_error
+                            if (self.home_retries < HOME_RECOVERIES and isinstance(detail, str) and 'franja' in detail
+                                    and home_lift_needed(self.snapshot().get('arm_state'))):
+                                self.home_retries += 1
+                                self.home_lift = (self.clock(), None)
+                                self.arm.send(HOME_LIFT_COMMAND)
+                                self.deadline = input_started_at + SESSION_LEASE
+                                self.input_deadline = input_started_at + self.lease()
+                                return 'active', False
                             recovery = None if self.home_retries >= HOME_RECOVERIES else home_recovery(
                                 detail, self.snapshot().get('arm_state'))
                             if recovery is not None:

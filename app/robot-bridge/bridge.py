@@ -61,9 +61,11 @@ class CollectionRequest(BaseModel):
     to_basket: bool = True                           # False: uno solo y queda en la pinza (--sin-soltar)
     # 21/11: 'recolector' = sin mover la base: escaneo, lista guardada, visión pausada y cosecha de la lista
     # 25/11: 'rodear' = la tarea Rodear árbol (4 paradas alrededor del árbol, cada una como el Recolector)
-    mode: str = Field('acercamiento', pattern='^(acercamiento|recolector|rodear)$')
+    # 2/12: 'hilera' = la tarea Hilera (1-3 limoneros en línea, cada uno como una parada de Rodear árbol)
+    mode: str = Field('acercamiento', pattern='^(acercamiento|recolector|rodear|hilera)$')
     scan_seconds: float = Field(3., ge=1., le=10.)
     stops: int = Field(4, ge=1, le=4, strict=True)   # 25/11: paradas de Rodear árbol (antihorario, cada 90°)
+    trees: int = Field(3, ge=1, le=3, strict=True)   # 2/12: limoneros de la Hilera
 
 
 def create_app(source=None, data_dir=None, token=None, estado_url=None, control_dry_run=None,
@@ -309,6 +311,8 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
             operator = mission_operator(request)
             if not body.operator_present or origin_capture.locked():
                 raise HTTPException(409, 'Confirmá la supervisión local y esperá a que termine la medición')
+            if body.mode == 'hilera':
+                return collection.start_scan(operator, body.lemons, body.scan_seconds, trees=body.trees)
             if body.mode in ('recolector', 'rodear'):
                 return collection.start_scan(operator, body.lemons, body.scan_seconds, body.mode == 'rodear', body.stops)
             return collection.start(operator, navigation_origin, body.lemons, body.to_basket)
@@ -320,6 +324,11 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
             if origin_capture.locked():
                 raise HTTPException(409, 'Esperá a que termine la medición')
             return collection.start_return(operator, navigation_origin)
+
+        @app.post('/api/v1/mission/arm_rest')
+        async def arm_rest(request: Request):
+            """2/12: «Brazo al reposo» del mando manual: solo el brazo, por un camino planeado (si quedó trabado)."""
+            return collection.start_return(mission_operator(request), None, arm_only=True)
 
         @app.post('/api/v1/vision/demand')
         async def vision_demand(request: Request):

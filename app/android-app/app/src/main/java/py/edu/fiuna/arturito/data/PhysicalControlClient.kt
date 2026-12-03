@@ -43,19 +43,24 @@ class PhysicalControlClient {
 
     /** recolector (21/11): sin mover la base: escanea, guarda la lista, pausa la visión y cosecha esa lista. */
     suspend fun startCollection(address: String, token: String, id: String, lemons: Int,
-        recolector: Boolean = false, around: Boolean = false, stops: Int = 4): CollectionStatus =
+        recolector: Boolean = false, around: Boolean = false, stops: Int = 4, trees: Int = 0): CollectionStatus =
         request(address, token, id, "mission/session", "POST", JsonObject().apply {
             addProperty("operator_present", true)
             addProperty("lemons", lemons)
             addProperty("to_basket", true)
             // 25/11: Rodear árbol = el Recolector en 4 paradas alrededor del árbol (tarea aparte)
-            if (recolector) addProperty("mode", if (around) "rodear" else "recolector")
+            if (recolector) addProperty("mode", if (trees > 0) "hilera" else if (around) "rodear" else "recolector")
+            if (recolector && trees > 0) addProperty("trees", trees)   // 2/12: Hilera de 1-3 limoneros
             if (recolector && around) addProperty("stops", stops)   // 1-4, antihorario; siempre vuelve al inicio
         }, handshake).decodeCollectionStatus()
 
     /** Brazo al reposo y Móvil al cero (21/11); se supervisa con los mismos latidos que la recolección. */
     suspend fun startReturn(address: String, token: String, id: String): CollectionStatus =
         request(address, token, id, "mission/return", "POST", JsonObject(), handshake).decodeCollectionStatus()
+
+    /** 2/12: «Brazo al reposo» del mando manual: solo el brazo, por un camino planeado en la Pi. */
+    suspend fun startArmRest(address: String, token: String, id: String): CollectionStatus =
+        request(address, token, id, "mission/arm_rest", "POST", JsonObject(), handshake).decodeCollectionStatus()
 
     suspend fun collectionHeartbeat(address: String, token: String, id: String): CollectionStatus =
         request(address, token, id, "mission/heartbeat", "POST", JsonObject(), client).decodeCollectionStatus()

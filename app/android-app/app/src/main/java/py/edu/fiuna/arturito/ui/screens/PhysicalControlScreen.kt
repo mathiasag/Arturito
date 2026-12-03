@@ -2,8 +2,8 @@ package py.edu.fiuna.arturito.ui.screens
 
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,7 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,9 +52,12 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
     var missionId by remember { mutableStateOf<String?>(null) }
     var lemonCount by remember { mutableIntStateOf(1) }
     var returning by remember { mutableStateOf(false) }   // la "misión" en curso es volver al cero
+    var armRest by remember { mutableStateOf(false) }     // 2/12: o «Brazo al reposo» (solo el brazo)
     var recolector by remember { mutableStateOf(false) }  // modo Recolector: cosecha sin mover la base
     var aroundTree by remember { mutableStateOf(false) }  // 25/11: tarea Rodear árbol (dentro de collection)
     var treeStops by remember { mutableIntStateOf(2) }     // paradas de Rodear árbol (1-4; poco espacio: 2)
+    var rowMode by remember { mutableStateOf(false) }     // 2/12: tarea Hilera (dentro de collection)
+    var rowTrees by remember { mutableIntStateOf(3) }      // limoneros de la Hilera (1-3)
     var captureBusy by remember { mutableStateOf(false) }
     var parking by remember { mutableStateOf(false) }
     var showBase by remember { mutableStateOf(false) }
@@ -171,8 +177,10 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
         val id = missionId ?: return@LaunchedEffect
         var started = false
         try {
-            if (returning) client.startReturn(address, token, id)
-            else client.startCollection(address, token, id, lemonCount, recolector, aroundTree, treeStops)
+            if (armRest) client.startArmRest(address, token, id)
+            else if (returning) client.startReturn(address, token, id)
+            else client.startCollection(address, token, id, lemonCount, recolector, aroundTree, treeStops,
+                if (rowMode) rowTrees else 0)
             started = true
             // 21/11: un latido que tarda más de 450 ms no corta la misión; se reintenta mientras el último correcto
             // tenga menos de 1 s (el puente espera 1,25 s antes de detenerla por falta de supervisión)
@@ -296,11 +304,13 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
         val home = purpose == "homing"
         val mission = purpose == "mission"
         val goHome = purpose == "return"
+        val rest = purpose == "rest"
         val scan = purpose == "recolector"
         AlertDialog(onDismissRequest = { confirmRun = null },
-            title = { Text(if (home) "Hacer el homing del brazo" else if (scan && aroundTree) "Rodear árbol"
-                else if (scan) "Modo Recolector" else if (mission) "Preparar la recolección"
-                else if (goHome) "Volver al cero" else "Preparar el mando") },
+            title = { Text(if (home) "Hacer el homing del brazo" else if (scan && rowMode) "Hilera"
+                else if (scan && aroundTree) "Rodear árbol"
+                else if (scan) "Modo Recolector estático" else if (mission) "Preparar la recolección"
+                else if (goHome) "Volver al cero" else if (rest) "Brazo al reposo" else "Preparar el mando") },
             text = {
                 Text(when {
                     home -> "Con la potencia encendida y el brazo abajo y recogido, despejá su recorrido. Quedate junto al corte físico. " +
@@ -309,6 +319,10 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                     mission -> "El Móvil se acercará al limón más cercano, el brazo intentará llevar " +
                         (if (lemonCount == 1) "un limón" else "$lemonCount limones") + " a la canasta y el Móvil " +
                         "volverá al cero desandando el camino. Confirmá que todo el recorrido está despejado y quedate junto al corte físico."
+                    scan && rowMode -> "El Móvil va a recorrer la hilera de $rowTrees limonero(s) (80 cm entre " +
+                        "troncos, el primero a su izquierda y el lidar a la maceta); en cada uno escanea y cosecha, " +
+                        "avanza siempre hacia adelante y al final vuelve al inicio por el costado (gira a la derecha). " +
+                        "Necesita ~1,4 m libres a la derecha del robot. Quedate junto al corte físico."
                     scan && aroundTree -> "El Móvil va a recorrer $treeStops parada(s) cada 90° alrededor del árbol " +
                         "(antihorario, el árbol a su izquierda); en cada una escanea y cosecha, y al final vuelve a donde " +
                         "empezó" + (if (treeStops < 4) " por el mismo camino" else "") + ". Necesita ~1,6 m libres " +
@@ -319,6 +333,9 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                         "Despejá el recorrido del brazo y quedate junto al corte físico."
                     goHome -> "El brazo vuelve al reposo y el Móvil al cero: gira y retrocede en línea recta por donde " +
                         "vino. Despejá detrás del robot y quedate junto al corte físico."
+                    rest -> "La Raspberry Pi calcula un camino seguro desde donde está el brazo (dentro de la franja " +
+                        "y sin chocar) y lo lleva al reposo despacio. Sirve cuando el brazo quedó trabado (fuera de " +
+                        "rango, homing cortado). El Móvil no se mueve. Despejá el recorrido y quedate junto al corte físico."
                     showBase -> "Confirmá que el recorrido está despejado y que podés cortar la potencia."
                     else -> "Confirmá que el recorrido del brazo está despejado y que podés cortar la potencia."
                 })
@@ -328,10 +345,11 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                     confirmRun = null
                     when {
                         home -> startSession(home = true)
-                        mission || goHome || scan -> {
+                        mission || goHome || scan || rest -> {
                             failed = false
                             message = ""
                             returning = goHome
+                            armRest = rest
                             recolector = scan
                             missionId = UUID.randomUUID().toString()
                         }
@@ -351,18 +369,22 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                     missionId = null
                     collection = false
                 }, { Text("Modo manual") })
-                ConsoleOption(collection && scanMode && !aroundTree, {
+                ConsoleOption(collection && scanMode && !aroundTree && !rowMode, {
                     if (!collection) closeSession()
-                    if (missionId == null) { collection = true; scanMode = true; aroundTree = false }
-                }, { Text("Modo Recolector") })
+                    if (missionId == null) { collection = true; scanMode = true; aroundTree = false; rowMode = false }
+                }, { Text("Modo Recolector estático") })
                 ConsoleOption(collection && !scanMode, {
                     if (!collection) closeSession()
-                    if (missionId == null) { collection = true; scanMode = false; aroundTree = false }
+                    if (missionId == null) { collection = true; scanMode = false; aroundTree = false; rowMode = false }
                 }, { Text("Modo Recolección") })
                 ConsoleOption(collection && scanMode && aroundTree, {
                     if (!collection) closeSession()
-                    if (missionId == null) { collection = true; scanMode = true; aroundTree = true }
+                    if (missionId == null) { collection = true; scanMode = true; aroundTree = true; rowMode = false }
                 }, { Text("Rodear árbol") })
+                ConsoleOption(collection && scanMode && rowMode, {
+                    if (!collection) closeSession()
+                    if (missionId == null) { collection = true; scanMode = true; aroundTree = false; rowMode = true }
+                }, { Text("Hilera") })
             }
             Spacer(Modifier.weight(1f))
             if (session != null) {
@@ -390,6 +412,8 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                         telemetry?.stereo?.status in listOf("located", "searching") && telemetry?.collection != null,
                     onScan = { confirmRun = "recolector" }, recolector = scanMode,
                     around = scanMode && aroundTree, stops = treeStops,
+                    row = scanMode && rowMode, trees = rowTrees,
+                    onTrees = { if (missionId == null) rowTrees = it.coerceIn(1, 3) },
                     onStops = { if (missionId == null) treeStops = it.coerceIn(1, 4) },
                     onLemons = { if (missionId == null) lemonCount = it },
                     address = address, token = token, video = foreground && telemetry != null) {
@@ -429,6 +453,13 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                         HomeButton(homing && session != null,
                             foreground && arm != null && (baseAvailable && idle || homing && !closing),
                             ::requestHome, ::cancelHome)
+                        if (armRest && missionId != null) Button(onClick = { missionId = null },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError)) { Text("Detener") }
+                        else OutlinedButton(onClick = { confirmRun = "rest" },
+                            enabled = foreground && arm != null && idle && !captureBusy && referenced) { Text("Brazo al reposo") }
+                        if (armRest) telemetry?.collection?.message?.takeIf { it.isNotBlank() }?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall) }
                         if (!referenced) Text("Pinza y muñeca disponibles. Buscá el cero para usar los joysticks.",
                             style = MaterialTheme.typography.bodySmall)
                         if (parking) Text("Yendo al reposo.", style = MaterialTheme.typography.bodySmall)
@@ -570,12 +601,47 @@ private fun HomeButton(running: Boolean, enabled: Boolean, onStart: () -> Unit, 
 
 @Composable
 private fun HeldControl(label: String, enabled: Boolean, change: (Boolean) -> Unit) {
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
+    // 2/12: antes con collectIsPressedAsState; si el botón se deshabilitaba apretado (el enlace se recuperaba), el
+    // "apretado" quedaba trabado y al volver a habilitarse J1 giró sola 51 s hasta el tope. Como el joystick: al soltar,
+    // al cancelarse el toque o al deshabilitarse (se reinicia pointerInput), siempre "soltado".
+    var pressed by remember { mutableStateOf(false) }
     val dispatch by rememberUpdatedState(change)
-    LaunchedEffect(pressed, enabled) { dispatch(pressed && enabled) }
     DisposableEffect(Unit) { onDispose { dispatch(false) } }
-    FilledTonalButton({}, enabled = enabled, interactionSource = interactions) { Text(label) }
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = ButtonDefaults.filledTonalShape,
+        color = when {
+            !enabled -> colors.onSurface.copy(alpha = .12f)
+            pressed -> colors.primary
+            else -> colors.secondaryContainer
+        },
+        contentColor = when {
+            !enabled -> colors.onSurface.copy(alpha = .38f)
+            pressed -> colors.onPrimary
+            else -> colors.onSecondaryContainer
+        },
+        modifier = Modifier.heightIn(min = 40.dp).widthIn(min = 56.dp)
+            .semantics { role = Role.Button; contentDescription = label }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown().consume()
+                    pressed = true
+                    dispatch(true)
+                    try {
+                        do {
+                            val event = awaitPointerEvent()
+                            event.changes.forEach { it.consume() }
+                        } while (event.changes.any { it.pressed })
+                    } finally {
+                        pressed = false
+                        dispatch(false)
+                    }
+                }
+            }
+    ) {
+        Box(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(label) }
+    }
 }
 
 /** Rampa de un servo en °/s; el firmware arranca en 45 °/s. Se envía al soltar el control. */

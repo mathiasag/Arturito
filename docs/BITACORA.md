@@ -1456,3 +1456,53 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   - R1 **Entrega 9** (27/11) bajada de Drive y commiteada (`87e4982`). PDFs del manual y del resumen en git
     (`c3f861c`, pedido del usuario). Todo con push.
 
+
+## 2026-12-02 — De vuelta al agarre de frente con un ajuste fino nuevo, Hilera en el robot, "Brazo al reposo" y batería con filtro
+- **Hilera** (tarea nueva del puente y de la app, pedido del usuario): 1-3 limoneros a 80 cm, el primero a la
+  izquierda; en cada uno lidar → escaneo → cosecha como Rodear árbol; avanza siempre hacia adelante y vuelve al inicio
+  por la derecha. App **0.16.0** con "Modo Recolector estático" e Hilera 1/2/3. Homing: si J2 está muy abajo (< 6,5°)
+  sube con el joystick antes del `h` (corte "saldría de la franja").
+- **Agarre, mañana y tarde (`punta.py`):** entrada en pasos de 2,5 cm (`PASO_ENTRADA`), espera a las tres articulaciones
+  firmes (`e` 3/4, hasta 3 s) antes de cerrar (paso `firme` en `run_task`); no desplegar J3 a 55 en medio de una entrada
+  desde abajo dentro de la franja (`above_band`); el Recolector se reubica otra vez (hasta 2) si al medir el limón quedó
+  fuera de su zona. Análisis de agarres fallidos: entraba de frente a 45-46 cm y empujaba el limón (ajuste fino +8 cm).
+- **Sesión del ArUco** (ID 11, 4x4, 33,6 mm, en el costado de la pinza: 89 mm a la derecha y 19 arriba de la muñeca):
+  24 poses, la cámara derecha lo ve en todas; el estéreo da el lado 4 % largo (35,0). La punta del modelo queda
+  horizontal (±2°) y la altura bien (4 mm); "adelante" depende de la altura (−31,8 mm cada 10 cm). Se aplicó como
+  corrección (`ADELANTE_POR_ALTURA` −0,318) y a la noche se sacó (0): no coincidía con el ajuste fino a mano.
+  Resultados: `pruebas-esp32/20-brazo-coordinado/resultados/aruco_pinza_20261202/` (`resultado.txt`).
+- **Muestras con la pinza centrada a mano** (`calib_pinza.py`): el ajuste fino del 30/11 mandaba la pinza 8-12 cm de
+  más adelante y 1-5 a la izquierda. El usuario pidió **volver a agarrar de frente, horizontal** (sin entrada desde
+  abajo: `ENTRADA_ABAJO_MM` 0, `FRENTE_MIN_MM` 0) y rehacer el ajuste fino.
+- **Ajuste fino nuevo sin flashear el firmware serie** (`tools/ajuste_app.py`): el usuario centra la pinza con el
+  joystick de la app, se guardan los ángulos (`pinza`) y la medición del limón (`limon`), en cualquier orden. 7 puntos
+  (45-57 cm de J1, 38-50 cm del piso; 4 del ArUco + 3): `ajuste fin` → adelante 0, izquierda +1,5, arriba +4,0 cm
+  (±2,5 / ±2,5 / ±1,4). Después, a pedido del usuario: 1 cm a la derecha (+0,5) y 1,75 cm menos adentro (−1,75).
+  El de 30/11 en `resultados/ajuste_viejo/` de la Pi. **Recolector: 1 de 1, verificado** con el ajuste nuevo.
+- **Para sacar la pinza del limón:** `tools/brazo_al_reposo.py --salir --mover` (retrocede recto con J1 quieta y va al
+  reposo con el plan de `punta.py`, a media velocidad).
+- **App 0.16.1:** J1 giró sola 51 s hasta el tope de 108° (el firmware la frenó): el botón quedaba "apretado" si se
+  deshabilitaba durante una recuperación del enlace. `HeldControl` con `pointerInput` (soltar, cancelar o deshabilitar =
+  soltado). **App 0.16.2:** botón **"Brazo al reposo"** en el control del brazo (puente `POST /api/v1/mission/arm_rest`:
+  `start_return(arm_only=True)`, camino de `punta.py`, sin mover el Móvil). El homing quedaba trabado con J1 en 2,92°
+  ("Fuera de rango: J1 entre +3,0°"): la recuperación y `arm_to_rest` usan J1 ≥ 3.
+- **Hilera en el robot (noche), lo que falló y se arregló:**
+  - Salteaba todo "muy lejos (63-64 cm)": con el ajuste nuevo (0 adelante) la parada a 61 cm caía fuera de la zona
+    segura (52-58 en la visión) → Rodear y Hilera paran a **55 cm** (53-58) y la zona de distancia pasa a **45-62**
+    (los 7 puntos ±2; la visión ve 2-3 cm más lejos que el punto de agarre).
+  - Llegaba pegado al árbol 2: avanzaba paralelo desde donde lo dejaron las reubicaciones → `row_goto`: al punto de la
+    línea de la hilera (pose del árbol 1 después del lidar) en diagonal hacia adelante.
+  - El lidar no veía la maceta 2 → `pot_search`: para 20 cm antes, avanza de a 5 cm hasta verla y su radio hasta el
+    medio. Si la pierde al correrse de costado: retrocede 15 cm y la busca otra vez.
+  - Vio 1 de 2 limones (YOLO, en la grabación de la misión: uno solo en todos los cuadros) → **dos escaneos por árbol**
+    (el segundo 20 cm más adelante; el mismo limón a < 6 cm cuenta una vez). Después: **2 de 2 en el árbol 1**.
+  - "Del otro lado del tronco" con un limón delante del tronco → la regla del tronco usa el punto de agarre, no la
+    visión cruda.
+- **Base:** el agente de la S3 se cayó dos veces ("Unexpected byte value in Cdr::deserialize(bool)") y una vez la S3
+  quedó muda con el agente vivo (12 V apagados, `esptool chip-id` y `agente_base.sh`). **Batería:** un pico del brazo la
+  bajaba de 10,5 V y cortaba → corta si sigue debajo de 10,5 V **3 s** o al instante debajo de **9,9 V**; el aviso
+  `BATERIA_BAJA` de la S3 ya no es crítico (`control_gate.battery_low`).
+- **Visión caída sin aviso:** el puente creía que estaba prendida y no la relanzaba (`vision_paused` False sin
+  procesos); se lanzó a mano con `~/scripts/vision.sh`. Sin arreglar.
+- Suite del puente: **174 OK** (2 salteadas). Sin commit hasta el cierre; la Pi quedó apagada con todo cargado
+  (respaldos `*.antes_*_20261202` en `~/arturito-bridge-0.9.0` y en `tools/`).

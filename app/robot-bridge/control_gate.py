@@ -16,6 +16,27 @@ def trusted_client(request):
         return False
 
 
+# 2/12 noche, usuario: con la LiPo 3S a 11,2 V en reposo, un pico del brazo la bajaba de 10,5 V medio segundo y cortaba
+# todo. Bajo carga un pico corto no la daña (daña quedarse debajo de ~3,0-3,2 V por celda): corta si sigue debajo de
+# BATTERY_LOW_V BATTERY_LOW_S seguidos, o al instante debajo de BATTERY_CRITICAL_V (3,3 V por celda). Lo mismo con el
+# aviso BATERIA_BAJA de la S3 (10,5 V, instantáneo): ya no es una bandera crítica por sí solo
+BATTERY_LOW_V, BATTERY_CRITICAL_V, BATTERY_LOW_S = 10.5, 9.9, 3.0
+_battery_low_since = [None]
+
+
+def battery_low(voltage, now=None):
+    """True si hay que cortar por la batería (o no se sabe la tensión)."""
+    if not isinstance(voltage, (int, float)) or not isfinite(voltage) or voltage < BATTERY_CRITICAL_V:
+        return True
+    if voltage >= BATTERY_LOW_V:
+        _battery_low_since[0] = None
+        return False
+    now = time.monotonic() if now is None else now
+    if _battery_low_since[0] is None:
+        _battery_low_since[0] = now
+    return now - _battery_low_since[0] >= BATTERY_LOW_S
+
+
 class GateState(str, Enum):
     BLOCKED = 'blocked'
     READY = 'ready'
@@ -100,12 +121,11 @@ def evaluate(snapshot, *, feature_enabled=False, authenticated=False,
             reasons.append(code)
     if 'imu=ok' not in base_fields:
         reasons.append('BASE_IMU_NOT_OK')
-    if re.search(r'\b(SETA|VUELCO|BATERIA_BAJA)\b', base):
+    if re.search(r'\b(SETA|VUELCO)\b', base):
         reasons.append('BASE_CRITICAL_FLAG')
     if sources.get('bumpers', {}).get('value') != 0:
         reasons.append('BUMPER_ACTIVE_OR_UNKNOWN')
-    battery = snapshot.get('battery_voltage')
-    if not isinstance(battery, (int, float)) or not isfinite(battery) or battery < 10.5:
+    if battery_low(snapshot.get('battery_voltage')):
         reasons.append('BATTERY_TOO_LOW_OR_UNKNOWN')
 
     if not base_only:

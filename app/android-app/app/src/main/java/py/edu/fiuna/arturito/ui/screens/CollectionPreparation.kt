@@ -28,6 +28,7 @@ fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, arm
     canReturn: Boolean = false, onReturn: () -> Unit = {},
     canScan: Boolean = false, onScan: () -> Unit = {}, recolector: Boolean = false,
     around: Boolean = false, stops: Int = 2, onStops: (Int) -> Unit = {},
+    row: Boolean = false, trees: Int = 3, onTrees: (Int) -> Unit = {},
     homeControl: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (!recolector) SectionCard("Cero del robot", Modifier.weight(1f)) {
@@ -70,9 +71,21 @@ fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, arm
             }
         }
     }
-    SectionCard(if (around) "Rodear árbol" else if (recolector) "Modo Recolector" else "Recolección del arbolito",
+    SectionCard(if (row) "Hilera" else if (around) "Rodear árbol" else if (recolector) "Modo Recolector estático" else "Recolección del arbolito",
         Modifier.fillMaxWidth(), compact = true) {
-        if (around) {
+        if (row) {
+            Text("Limoneros en línea a 80 cm, el primero a la izquierda: en cada uno se corrige con el lidar, escanea y " +
+                "cosecha como Rodear árbol; avanza recto al siguiente y al final vuelve al inicio.",
+                style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Limoneros")
+                for (n in 1..3) {
+                    if (n == trees) Button(onClick = {}, enabled = !missionRequested) { Text("$n") }
+                    else OutlinedButton(onClick = { onTrees(n) }, enabled = !missionRequested) { Text("$n") }
+                }
+            }
+        }
+        else if (around) {
             Text("Con el árbol a la izquierda: estima el tronco con el primer escaneo y cosecha en cada parada (cada 90°, " +
                 "antihorario) como el Recolector; al final vuelve a donde empezó.",
                 style = MaterialTheme.typography.bodySmall)
@@ -108,7 +121,7 @@ fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, arm
             if (missionRequested) Button(onClick = onStop) { Text("Detener") }
             else {
                 if (recolector) Button(onClick = onScan, enabled = canScan) {
-                    Text(if (around) "Iniciar Rodear árbol" else "Iniciar Modo Recolector")
+                    Text(if (row) "Iniciar Hilera" else if (around) "Iniciar Rodear árbol" else "Iniciar Recolector estático")
                 }
                 else {
                     Button(onClick = onStart, enabled = canStart) { Text("Iniciar recolección") }

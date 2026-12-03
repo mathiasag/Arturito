@@ -82,11 +82,21 @@ MIN_BEARING_DEG = 8.   # J1 no baja de 3°: con el limón a 3° o más adelante 
 # limón quedaba a ~49,5 cm en la visión, más cerca que cualquier punto medido. Recolector y Recolección: 550 y (530, 580)
 # 1/12 tarde: alcance (585, 635) -> (595, 625): el ajuste fino corrige +8 cm adelante fijo y hace falta ~+0,55 cm más
 # por cm de distancia; con el limón a 58-59 cm (visión) la pinza quedaba ~2 cm corta. Así se reubica a 61 (~55 en la visión)
-AROUND_STOP_RADIUS_MM, AROUND_REACH_MM = 610., (595., 625.)
+# 2/12 noche (Hilera en el robot: 4 limones salteados "muy lejos, 63-64 cm"): con el ajuste fino nuevo (0 adelante en vez
+# de +8) el punto de agarre queda donde mide la visión: a 61 cm caía fuera de la zona segura (52-58 en la visión). Como
+# el Recolector: 55 (53-58)
+AROUND_STOP_RADIUS_MM, AROUND_REACH_MM = 550., (530., 580.)
+# 2/12, usuario: el Recolector también a 61 cm (antes STOP_RADIUS_MM / REACH_MM, 55): ahí entra desde abajo como Rodear
+# árbol; a 55 entraba de frente y el ajuste fino de +8 cm empujaba el limón (4 muestras centradas a mano: de frente 9-12 cm
+# adelante y 3-4 a la izquierda; desde abajo < 1 cm de costado)
+# 2/12, después: el usuario volvió a agarrar de frente: el Recolector otra vez a 55 cm
+RECOLECTOR_STOP_RADIUS_MM, RECOLECTOR_REACH_MM = STOP_RADIUS_MM, REACH_MM
 # 1/12, usuario: zona segura de Rodear árbol = el rango de esos 11 puntos más ±2 cm y ±5°, en lo que mide la VISIÓN (el
 # centro del limón en el marco de J1, sin las correcciones del agarre; vision_view). Afuera se saltea en vez de agarrar.
 # La altura se filtra en el escaneo (reubicarse no la cambia); distancia y ángulo, con la medición final antes del agarre
-ZONA_SEGURA_DIST_MM = (520., 580.)            # 51,9-61,2 cm ± 2; 1/12 tarde: 52-58 (error del modelo de -1,9 a +1,4 cm)
+# 2/12 noche, ajuste fino nuevo (7 puntos centrados con la app): la visión los vio a 47-60 cm (2-3 cm más lejos que el
+# punto de agarre); con 52-58, el limón de la parada a 55 (agarre) quedaba a 59 en la visión y se salteaba "muy lejos"
+ZONA_SEGURA_DIST_MM = (450., 620.)            # 47-60 cm ± 2 (antes 52-58, con los 11 puntos del 30/11)
 ZONA_SEGURA_ANG_DEG = (MIN_BEARING_DEG, 51.)  # ° adelante de J1 (0 = a su izquierda): 4,0-46,1 ± 5, pero no menos de 8
 ZONA_SEGURA_ALTURA_MM = (326., 562.)          # del piso: 34,6-54,2 cm ± 2 (si queda chica: ± 3 antes que lo demás)
 ZONE_M, ZONE_DEG = .04, 5.
@@ -100,6 +110,7 @@ REVERSE_M_S = .06            # al volver al cero desandando el camino y al reubi
 # MAX_REVERSE_MM (atrás no hay sensores)
 REPOSITION_BEARINGS_DEG = (15., 35.)
 MAX_REVERSE_MM = 200.
+RELOCATE_AGAIN = 2   # 2/12: si al medir el limón quedó fuera de la zona, reubicarse esto más veces
 REPOSITION_PLANS = 4   # paradas a probar con el planificador del brazo (cada plan puede tardar ~6-30 s)
 # Pedido del usuario (21/11): la pinza cerró justo debajo del limón; el punto de agarre sube GRASP_RAISE_MM reales (en el
 # modelo de punta, 1 mm de z son ~1,43 mm reales). 23/11: ajustado en el robot (ver GRASP_RAISE_MM)
@@ -148,6 +159,31 @@ TRUNK_STOP_MM = (-(sum(LIDAR_BAND_M) / 2 * 1000 + LIDAR_TO_TRUNK_MM), 150.)
 # Rodear árbol en arco (26/11, pedido del usuario): de una parada a la siguiente, girar en el lugar hasta tener el tronco
 # sobre el eje de las ruedas, arco con centro en el tronco y volver a girar; para igual en cada parada. Durante el arco
 # el lidar (19,6 cm delante del eje) no ve la maceta: el radio se corrige con la odometría; en la parada, con el lidar.
+# Hilera (2/12, usuario; demo del 4/12): 1-3 limoneros en línea recta, el primero a la izquierda (lado del brazo). En
+# cada uno, lo de Rodear árbol (lidar 32-34, escaneo de 8 s, zona segura, parada a 61 cm); entre árboles avanza recto
+# por odometría, nunca atrás. Al final vuelve al inicio en un rectángulo girando a la derecha (lejos de los árboles).
+ROW_TREES = 3
+ROW_SPACING_MM = 800.      # entre centros de los troncos (2/12 tarde, usuario: 60 -> 80 cm)
+ROW_HALF_SPAN_MM = 300.    # en cada árbol solo cuentan los limones a esto de su tronco a lo largo de la hilera
+ROW_TRUNK_AHEAD_MM = 191.  # 2/12 tarde, usuario: arranca con el lidar (19,1 cm delante de J1) al centro de la maceta 1
+ROW_UTURN_MM = 300.        # paso hacia afuera antes de volver por el costado (girar 180° al lado del árbol: el mástil
+                           # pasaría entre las ramas)
+ROW_BLOCKED_S = 60.        # con el frente bloqueado espera esto en total; después termina (atrás no hay sensores)
+# Diámetro de cada maceta a 14 cm del piso (altura del lidar). LIDAR_TO_TRUNK_MM se midió con la de 29,5-30 cm: con
+# una de diámetro d, para dejar el tronco a la misma distancia de J1 la franja del lidar se corre (POT_REF_MM - d) / 2
+POT_REF_MM = 297.
+# 2/12, usuario: la 2 y la 3, redondas de 18 cm de alto, 22 cm arriba y ~17,5 en la base (4,5 menos): a 14 cm ~21 cm
+POT_DIAMETERS_MM = (297., 210., 210.)   # MEDIR la 2 y la 3 a 14 cm del piso (perímetro / π)
+# 2/12 noche, usuario: buscar la maceta. Para el árbol siguiente para ROW_SEARCH_BACK_MM antes y avanza de a
+# ROW_SEARCH_STEP_MM midiendo con el lidar hasta ROW_SEARCH_AHEAD_MM pasado lo previsto (siempre hacia adelante): al ver
+# el borde de la maceta, avanza su radio y queda al medio. Antes, sin la maceta, escaneaba desde donde caía
+ROW_SEARCH_BACK_MM, ROW_SEARCH_AHEAD_MM, ROW_SEARCH_STEP_MM = 200., 200., 50.
+# 2/12 noche: si al correrse de costado el lidar pierde la maceta (los giros también lo corren a lo largo; macetas de
+# 21 cm), retrocede esto (despacio, sin sensor atrás) y la vuelve a buscar hacia adelante hasta el doble
+ROW_REFIND_BACK_MM = 150.
+# 2/12 noche, usuario: en el árbol 1 había 2 limones y YOLO vio 1 en todos los cuadros: desde un solo punto la cámara no
+# ve todo el árbol. Segundo escaneo esto más adelante; se juntan (el mismo limón: a menos de ROW_SAME_LEMON_MM)
+ROW_SCAN_SHIFT_MM, ROW_SAME_LEMON_MM = 200., 60.
 ARC_AROUND_TREE = True
 ARC_M_S = .08
 ARC_GAIN = 4.               # inclinación hacia el radio buscado: atan(4 · error en m) (10 cm -> 22°)
@@ -190,6 +226,10 @@ class Blocked(RuntimeError):
         self.point = point
 
 
+class BaseRefused(RuntimeError):
+    """2/12: la base no aceptó la consigna (se perdió el mando, datos vencidos, seguridad): en la Hilera corta todo."""
+
+
 class StopUnreachable(RuntimeError):
     """Rodear árbol: no hay camino a la parada (objetos o tronco): se saltea."""
 
@@ -202,6 +242,7 @@ class CollectionMission:
         self.zone = None
         self.deadline = 0.
         self.run_until = 0.
+        self.row_origin = None   # Hilera: la pose en el árbol de ahora después del lidar
         self.pot_m = None   # Rodear árbol: lidar a la maceta en esta parada (m), si se pudo leer
         self.avoid, self.obstacles = False, []   # Rodear árbol: esperar y esquivar objetos (marco odom, m)
         self.stop_requested = False
@@ -262,17 +303,20 @@ class CollectionMission:
         self.task = asyncio.create_task(self.run(self.owner, origin, lemons, to_basket))
         return self.snapshot()
 
-    def start_return(self, operator, origin):
-        """«Volver al cero»: el brazo al reposo (si tiene referencia) y el Móvil al cero por la odometría."""
+    def start_return(self, operator, origin, arm_only=False):
+        """«Volver al cero»: el brazo al reposo (si tiene referencia) y el Móvil al cero por la odometría. arm_only
+        (2/12, «Brazo al reposo» del mando manual): solo el brazo, por un camino planeado, cuando quedó trabado."""
         self.control.tick()
         if self.active or self.control.owner is not None:
             raise HTTPException(409, 'Detené el mando antes de volver al cero')
-        if not origin:
+        if arm_only:
+            origin = None
+        elif not origin:
             raise HTTPException(409, 'No hay un cero guardado: calculalo primero')
         start = self.control.snapshot()
         if not self.control.arm_ready(start.get('arm_state')):
             raise HTTPException(409, 'El brazo no tiene referencia: hacé el homing antes de mover el Móvil')
-        if not source_value(start, 'odom'):
+        if not arm_only and not source_value(start, 'odom'):
             raise HTTPException(409, 'Falta odometría reciente')
         self.owner, self.operator = f'regreso-{uuid4()}', operator
         self.deadline = monotonic() + 1.25
@@ -280,13 +324,13 @@ class CollectionMission:
         self.stop_requested = self.cleanup = False
         self.zone = None
         self.events = []
-        self.update('NAVEGANDO', 'Volviendo al reposo y al cero.')
+        self.update('NAVEGANDO', 'Llevando el brazo al reposo.' if arm_only else 'Volviendo al reposo y al cero.')
         self.task = asyncio.create_task(self.run_return(self.owner, origin))
         return self.snapshot()
 
-    def start_scan(self, operator, lemons=1, seconds=SCAN_SECONDS, around=False, stops=TREE_STOPS):
+    def start_scan(self, operator, lemons=1, seconds=SCAN_SECONDS, around=False, stops=TREE_STOPS, trees=0):
         """Modo Recolector: cosechar TODOS los limones del escaneo (lemons se ignora, 23/11); si hace falta, reubicando el
-        Móvil (no hace falta cero)."""
+        Móvil (no hace falta cero). trees (2/12): la tarea Hilera con esa cantidad de limoneros."""
         self.control.tick()
         if self.active or self.control.owner is not None:
             raise HTTPException(409, 'Detené el mando antes de iniciar el modo Recolector')
@@ -303,6 +347,11 @@ class CollectionMission:
         self.zone = None
         self.events = []
         seconds = max(seconds, AROUND_SCAN_SECONDS)   # 1/12, usuario: más tiempo de escaneo (los dos modos)
+        if trees:
+            trees = max(1, min(ROW_TREES, int(trees)))
+            self.update('BUSCANDO', f'Hilera de {trees} limonero(s): empieza por el árbol 1.')
+            self.task = asyncio.create_task(self.run_row(self.owner, seconds, trees))
+            return self.snapshot()
         self.update('BUSCANDO', f'Modo Recolector: escaneo de {seconds:.0f} s con el Móvil quieto.')
         self.task = asyncio.create_task(self.run_scan(self.owner, lemons, seconds, around, stops))
         return self.snapshot()
@@ -402,7 +451,7 @@ class CollectionMission:
                     trunk_here = world_to_arm((*trunk_world, 0.), source_value(self.control.snapshot(), 'odom') or first)
                     # 1/12, usuario: con el centro del limón según la visión, no con el punto de agarre (el ajuste fino
                     # lo corre ~5 cm más lejos; la pinza termina en el limón real): la regla del tronco sigue igual
-                    far = [lemon for lemon in targets if beyond_trunk(vision_xy(seen[lemon]), trunk_here)]
+                    far = [lemon for lemon in targets if beyond_trunk(lemon, trunk_here)]   # 2/12 noche: el de agarre
                     if far:
                         notes.append(f'{name}{len(far)} limón(es) del otro lado del tronco: salteados')
                         targets = [lemon for lemon in targets if lemon not in far]
@@ -486,12 +535,250 @@ class CollectionMission:
                     await self.stop_recording(recorder)
                 self.save_log()
 
+    async def run_row(self, owner, seconds, trees):
+        """Hilera (2/12, usuario): `trees` limoneros a ROW_SPACING_MM, el primero a la izquierda. En cada uno: lidar ->
+        escaneo -> cosecha como Rodear árbol -> brazo al reposo -> recto hasta el siguiente (sin volver atrás: se mide
+        desde el árbol 1, el error no se acumula). Al final, al inicio en un rectángulo girando a la derecha. Una falla en
+        un árbol se anota y sigue; corta sin camino seguro del brazo, sin mando o con el frente bloqueado ROW_BLOCKED_S."""
+        self.stage = 'preparación'
+        recorder, report = None, []
+        try:
+            navigation, grasp, tf = await asyncio.to_thread(self.planners)
+            recorder = await self.start_recording()
+            await self.control.open(owner, OpenManual(mode='combined', operator_present=True), autonomous=True)
+            start = source_value(self.control.snapshot(), 'odom')
+            if start is None:
+                raise RuntimeError('Falta odometría para recorrer la hilera')
+            start, row = dict(start), None   # row: la pose en el árbol 1 después del lidar (el marco de la hilera)
+            self.avoid, self.obstacles = True, []
+            self.stage = 'distancia a la maceta'
+            meters, shift = await self.lidar_reading(owner), pot_shift_m(0)
+            window = (AROUND_START_LIDAR_M[0] + shift, AROUND_START_LIDAR_M[1] + shift)
+            if meters is None or not window[0] - .001 <= meters <= window[1] + .001:
+                raise RuntimeError(
+                    f'Reubicá el Móvil: al arrancar el lidar tiene que leer la maceta del árbol 1 a '
+                    f'{window[0] * 100:.0f}-{window[1] * 100:.0f} cm, paralelo a la hilera '
+                    + ('(sin lectura).' if meters is None else f'(lee {meters * 100:.1f} cm).'))
+            for tree in range(trees):
+                name = f'Árbol {tree + 1}: '
+                entry = {'arbol': tree + 1, 'lado': 'A', 'vistos': 0, 'cosechados': 0, 'salteados': [], 'notas': []}
+                report.append(entry)
+                if tree:
+                    self.stage = f'avance al árbol {tree + 1}'
+                    await self.row_goto(owner, row, tree * ROW_SPACING_MM - ROW_SEARCH_BACK_MM,
+                                        f'Avanzando al árbol {tree + 1}')
+                    self.stage = f'búsqueda de la maceta {tree + 1}'
+                    note = await self.pot_search(owner, name, tree)
+                    if note:
+                        entry['notas'].append(note)
+                self.run_until = monotonic() + 180.
+                try:
+                    await self.row_tree(owner, navigation, grasp, tf, tree, name, seconds, entry)
+                except RuntimeError as error:   # pedido del usuario: una falla en un árbol no corta la tarea
+                    if isinstance(error, BaseRefused) or monotonic() >= self.deadline or 'camino seguro' in str(error):
+                        raise   # sin mando de la base o del brazo no hay siguiente árbol
+                    entry['notas'].append(f'cortado durante {self.stage}: {error}')
+                    self.update('BUSCANDO', f'{name}{error} Sigue con el siguiente.')
+                if row is None:
+                    row = dict(self.row_origin or start)
+                self.zone = None
+                self.stage = 'regreso del brazo al reposo'
+                self.run_until = max(self.run_until, monotonic() + RETURN_SECONDS)
+                if not await self.arm_to_rest(owner, grasp):
+                    raise RuntimeError('No hay un camino seguro del brazo al reposo: hacé el homing antes de mover el Móvil.')
+            self.stage = 'regreso al inicio'
+            await self.row_home(owner, start, row)
+            done, seen = sum(e['cosechados'] for e in report), sum(e['vistos'] for e in report)
+            self.update('FINALIZADO', f'Hilera: {done} limón(es) en la canasta de {seen} visto(s) en {trees} árbol(es). '
+                        + row_text(report))
+        except asyncio.CancelledError:
+            self.update('INACTIVO', 'Hilera detenida por el operador.')
+        except (RuntimeError, HTTPException, ValueError, OSError, ImportError) as error:
+            detail = error.detail if isinstance(error, HTTPException) else str(error)
+            self.update('RECUPERACION', f'La Hilera se detuvo durante {self.stage}. {detail} ' + row_text(report))
+        except Exception:
+            logging.exception('Falló la Hilera')
+            self.update('RECUPERACION', 'Falló la Hilera. Consultá el registro de la Raspberry Pi.')
+        finally:
+            self.cleanup = True
+            self.avoid = False
+            try:
+                if self.control.owner == owner:
+                    self.control.stop()
+            finally:
+                if recorder is not None:
+                    await self.stop_recording(recorder)
+                self.save_log()
+
+    async def row_tree(self, owner, navigation, grasp, tf, tree, name, seconds, entry):
+        """Hilera: un árbol, como una parada de Rodear árbol. Deja en self.row_origin la pose después del lidar."""
+        shift = pot_shift_m(tree)
+        self.row_origin = None
+        band = (AROUND_LIDAR_BAND_M[0] + shift, AROUND_LIDAR_BAND_M[1] + shift)
+        note = await self.lidar_trim(owner, name, band, AROUND_LIDAR_RETRIES)
+        if note and ('no parece la maceta' in note or 'sin lectura' in note):   # 2/12 noche: la perdió al correrse
+            self.update('NAVEGANDO', f'{name}perdí la maceta con el lidar: retrocedo {ROW_REFIND_BACK_MM / 10:.0f} cm '
+                        'y la vuelvo a buscar.')
+            await self.drive_step(owner, 'recto', -ROW_REFIND_BACK_MM)
+            found = await self.pot_search(owner, name, tree, ROW_REFIND_BACK_MM, ROW_REFIND_BACK_MM)
+            note = (found or '') + ('; ' if found else '') + (await self.lidar_trim(owner, name, band, AROUND_LIDAR_RETRIES)
+                                                            or f'{name}maceta encontrada otra vez')
+        if note:
+            entry['notas'].append(note)
+        odom = source_value(self.control.snapshot(), 'odom')
+        if odom is None:
+            raise RuntimeError('Falta odometría en el árbol')
+        self.row_origin = dict(odom)
+        # el tronco: de costado, lo que da el lidar con el diámetro de esta maceta; adelante, el nominal
+        trunk = (-(self.pot_m * 1000 + LIDAR_TO_TRUNK_MM - shift * 1000) if self.pot_m is not None else TRUNK_STOP_MM[0],
+                 ROW_TRUNK_AHEAD_MM)
+        trunk_world = arm_to_world((*trunk, 0.), odom)[:2]
+
+        async def scan(label):
+            """[(limón en el marco odom, motivo para saltearlo o None)] de un escaneo desde la pose de ahora."""
+            self.stage = 'escaneo'
+            self.update('BUSCANDO', f'{name}escaneo{label} de {seconds:.0f} s con el Móvil quieto.')
+            frames = await self.scan_frames(owner, seconds) or []
+            here = source_value(self.control.snapshot(), 'odom') or odom
+            trunk_here = world_to_arm((*trunk_world, 0.), here)[:2]
+            found = []
+            for face, n, spread in group_lemons(frames, grasp.AGRUPAR_MM, ORIGIN_MIN_VIEWS,
+                                                min_fraction=SCAN_STABLE_FRACTION):
+                if spread > grasp.DISPERSION_MAX:
+                    continue
+                lemon = raised(grasp.limon_de_cara(tf, face, n, spread))
+                view = vision_view(grasp, tf, face)
+                x, y = vision_xy(view)
+                if abs(y - trunk_here[1]) > ROW_HALF_SPAN_MM:
+                    continue   # de otro árbol de la hilera: no cuenta acá
+                reason = ('del otro lado del tronco' if beyond_trunk(lemon, trunk_here) else
+                          f'a más de {AROUND_MAX_MM / 10:.0f} cm de J1' if math.hypot(lemon[0], lemon[1]) > AROUND_MAX_MM
+                          else zone_reason(view, height_only=True))
+                found.append((arm_to_world(lemon, here), reason))
+            return found
+
+        seen, second = await scan(' 1 de 2' if ROW_SCAN_SHIFT_MM else ''), []
+        if ROW_SCAN_SHIFT_MM:   # 2/12 noche: un segundo punto de vista, más adelante
+            try:
+                self.update('NAVEGANDO', f'{name}me corro {ROW_SCAN_SHIFT_MM / 10:.0f} cm para mirar el árbol desde '
+                            'otro lado.')
+                await self.drive_step(owner, 'recto', ROW_SCAN_SHIFT_MM)
+                second = await scan(' 2 de 2')
+            except Blocked as blocked:
+                entry['notas'].append(f'{name}sin el segundo escaneo: {blocked}')
+        for point, reason in second:   # el mismo limón visto dos veces: uno solo (vale el que se puede cosechar)
+            same = next((i for i, (other, _) in enumerate(seen) if math.dist(  # odom en m, altura en mm del modelo
+                (point[0] * 1000, point[1] * 1000, point[2]), (other[0] * 1000, other[1] * 1000, other[2]))
+                <= ROW_SAME_LEMON_MM), None)
+            if same is None:
+                seen.append((point, reason))
+            elif seen[same][1] and not reason:
+                seen[same] = (point, reason)
+        now = source_value(self.control.snapshot(), 'odom') or odom
+        targets = []
+        for point, reason in seen:
+            entry['vistos'] += 1
+            if reason:
+                entry['salteados'].append(reason)
+            else:
+                targets.append(tuple(world_to_arm(point, now)[:3]))
+        targets.sort(key=lambda lemon: math.hypot(lemon[0], lemon[1]))
+        if not targets:
+            self.update('BUSCANDO', f'{name}sin limones para cosechar: pasa al siguiente.')
+            return
+        results = []
+        try:
+            entry['cosechados'] = await self.harvest_stop(owner, navigation, grasp, tf, targets, results, name,
+                                                          trunk_world, True)
+        finally:
+            entry['salteados'] += [r for _, r in results if not r.startswith('hecho')]
+
+    async def row_straight(self, owner, heading, remaining, label):
+        """Hilera: girar al rumbo `heading` (rad, odom) y avanzar lo que da remaining(odom) (mm; nada si < 3 cm). Nunca
+        atrás. Con el frente bloqueado espera (drive_step) y reintenta lo que falta hasta ROW_BLOCKED_S; después,
+        RuntimeError (no hay desvío en la hilera)."""
+        give_up = monotonic() + ROW_BLOCKED_S
+        while True:
+            odom = source_value(self.control.snapshot(), 'odom')
+            if odom is None:
+                raise RuntimeError('Falta odometría para avanzar')
+            turn = math.degrees(math.atan2(math.sin(heading - odom['yaw_rad']), math.cos(heading - odom['yaw_rad'])))
+            if abs(turn) >= 1.5:
+                await self.drive_step(owner, 'giro', turn)
+                odom = source_value(self.control.snapshot(), 'odom') or odom
+            left = remaining(odom)
+            if left < 30.:
+                return
+            self.run_until = max(self.run_until, monotonic() + 60.)
+            self.update('NAVEGANDO', f'{label}: {left / 10:.0f} cm en recto.')
+            try:
+                await self.drive_step(owner, 'recto', left)
+                return
+            except Blocked as blocked:
+                if monotonic() >= give_up:
+                    raise RuntimeError(f'{blocked} durante {ROW_BLOCKED_S:.0f} s: la Hilera termina acá '
+                                       '(sin marcha atrás).') from blocked
+
+    async def row_goto(self, owner, row, along, label):
+        """Hilera (2/12 noche, usuario: "que vaya bien recta"): al punto de la línea de la hilera `along` mm adelante de
+        `row` (la pose del árbol 1 después del lidar), en diagonal hacia adelante si las reubicaciones lo corrieron de
+        costado, y al rumbo de la hilera. Antes avanzaba paralelo desde donde quedó: corrido 10 cm hacia los árboles,
+        llegaba al árbol 2 pegado (limones a 36 cm de J1) y el lidar no veía la maceta."""
+        yaw = row['yaw_rad']
+        tx, ty = row['x_m'] + along / 1000 * math.cos(yaw), row['y_m'] + along / 1000 * math.sin(yaw)
+        odom = source_value(self.control.snapshot(), 'odom')
+        if odom is None:
+            raise RuntimeError('Falta odometría para avanzar')
+        ahead, side = row_uv(odom, row)[0], row_uv(odom, row)[1]
+        if along - ahead >= 30. and abs(side) >= 30.:   # corrido de costado: en diagonal (siempre hacia adelante)
+            heading = math.atan2(ty - odom['y_m'], tx - odom['x_m'])
+            await self.row_straight(owner, heading, lambda o: ((tx - o['x_m']) * math.cos(heading)
+                                                               + (ty - o['y_m']) * math.sin(heading)) * 1000, label)
+        await self.row_straight(owner, yaw, lambda o: along - row_uv(o, row)[0], label)
+
+    async def pot_search(self, owner, name, tree, back=ROW_SEARCH_BACK_MM, ahead=ROW_SEARCH_AHEAD_MM):
+        """Hilera (2/12 noche): parado ROW_SEARCH_BACK_MM antes de la maceta prevista, avanza de a ROW_SEARCH_STEP_MM
+        hasta que el lidar la ve y después su radio (queda con el lidar al medio). Si ya la ve al empezar, va a lo
+        previsto. Una nota para el informe si no la encontró, o None."""
+        def seen(meters):
+            return meters is not None and LIDAR_TRUST_M[0] <= meters <= LIDAR_TRUST_M[1]
+
+        steps = round((back + ahead) / ROW_SEARCH_STEP_MM)
+        for step in range(steps + 1):
+            self.run_until = max(self.run_until, monotonic() + 60.)
+            if seen(await self.lidar_reading(owner)):
+                forward = (back if step == 0 else
+                           POT_DIAMETERS_MM[tree] / 2 - ROW_SEARCH_STEP_MM / 2)   # del borde al medio
+                if step:
+                    self.update('NAVEGANDO', f'{name}encontré la maceta: avanzo {forward / 10:.0f} cm hasta su medio.')
+                await self.drive_step(owner, 'recto', forward)
+                return None
+            if step == steps:
+                break
+            if step == 0:
+                self.update('NAVEGANDO', f'{name}buscando la maceta con el lidar (de a {ROW_SEARCH_STEP_MM / 10:.0f} cm).')
+            await self.drive_step(owner, 'recto', ROW_SEARCH_STEP_MM)
+        return f'{name}no encontré la maceta con el lidar (hasta {ahead / 10:.0f} cm pasado lo previsto)'
+
+    async def row_home(self, owner, start, row):
+        """Hilera: del último árbol al inicio sin marcha atrás, girando siempre a la derecha (lejos de los árboles):
+        ROW_UTURN_MM hacia afuera, por el costado hasta la altura del inicio, hacia la hilera y al rumbo del inicio."""
+        yaw = row['yaw_rad']
+        out = row_uv(source_value(self.control.snapshot(), 'odom') or row, start)[1] - ROW_UTURN_MM
+        await self.row_straight(owner, yaw - math.pi / 2, lambda odom: row_uv(odom, start)[1] - out,
+                                'Volviendo al inicio (hacia afuera)')
+        await self.row_straight(owner, yaw + math.pi, lambda odom: row_uv(odom, start)[0],
+                                'Volviendo al inicio (por el costado)')
+        await self.row_straight(owner, yaw + math.pi / 2, lambda odom: -row_uv(odom, start)[1],
+                                'Volviendo al inicio (hacia la hilera)')
+        await self.row_straight(owner, yaw, lambda odom: 0., 'Al rumbo del inicio')
+
     async def harvest_stop(self, owner, navigation, grasp, tf, targets, results, name='', trunk_world=None,
                            around=False):
         """Modo Recolector en una parada: cosecha `targets` (mm, marco del brazo, desde la pose de ahora) de a
         uno, reubicando el Móvil si hace falta. Devuelve cuántos dejó en la canasta. around (Rodear árbol, 1/12): la
         parada a AROUND_STOP_RADIUS_MM y, antes de cada agarre, la zona segura con la medición final."""
-        reach, radius = (AROUND_REACH_MM, AROUND_STOP_RADIUS_MM) if around else (REACH_MM, STOP_RADIUS_MM)
+        reach, radius = (AROUND_REACH_MM, AROUND_STOP_RADIUS_MM) if around else (RECOLECTOR_REACH_MM, RECOLECTOR_STOP_RADIUS_MM)
         # 23/11, pedido del usuario: cosechar TODOS los del escaneo. Se guardan en el marco de la odometría (no
         # cambia al mover la base) y antes de cada uno se pasan al marco del brazo desde la pose de ese momento
         start = source_value(self.control.snapshot(), 'odom')
@@ -499,6 +786,7 @@ class CollectionMission:
             raise RuntimeError('Falta odometría para recordar dónde están los limones')
         remaining = [arm_to_world(lemon, start) for lemon in targets]
         tries = [0] * len(remaining)
+        moved = [0] * len(remaining)   # 2/12: reubicaciones extra después de medir (RELOCATE_AGAIN)
         # 25/11, usuario: "hecho" no aseguraba que el limón quedó en la pinza. Después de cada agarre se mide otra vez
         # ese limón (el brazo en la canasta, fuera de la vista): si sigue en el árbol, otro intento (PICK_TRIES en total)
         verify = None
@@ -521,7 +809,7 @@ class CollectionMission:
                 folded = arm_angles(self.control.snapshot().get('arm_state'))[0] > grasp.k.Q1_LIM[1]
                 found = await self.reposition(owner, navigation, grasp, here[index], True,
                                               grasp.DESPLEGAR if folded else grasp.REPOSO, radius,
-                                              reach if around else None)
+                                              reach)   # 2/12: también el Recolector (eligió "ya está en la parada" a 62 cm)
                 if found is not None:
                     steps = found[0]
                     self.stage = 'reubicación del Móvil'
@@ -536,7 +824,7 @@ class CollectionMission:
                         self.obstacles.append(blocked.point)
                         results.append((here[index], f'salteado: {blocked} al reubicarse'))
                         remaining.pop(index)
-                        tries.pop(index)   # 28/11 (revisor): decía retried (NameError cortaba la misión)
+                        tries.pop(index), moved.pop(index)   # 28/11 (revisor): decía retried (NameError cortaba la misión)
                         continue
                     await self.settle(owner, 1.)
             self.stage = 'medición'
@@ -569,15 +857,23 @@ class CollectionMission:
                 else:
                     results.append((lemon, 'salteado: no se vio al medir (se movió, se cayó o quedó tapado)'))
                 remaining.pop(index)
-                tries.pop(index)
+                tries.pop(index), moved.pop(index)
                 self.zone, verify = None, None
                 continue
-            view = (views or {}).get(tuple(lemon[:3]))   # 1/12: el tronco, con el centro según la visión (ídem escaneo)
+            # 2/12 (Recolector en el robot): reubicado para 55 cm, al medir quedó a 51 (giro y odometría) y entró de
+            # frente con el ajuste fino de +8 cm, medido a 53-58: empujó el limón. Fuera de `reach`, reubicarse otra vez
+            if verify is None and not in_zone(lemon, reach) and moved[index] < RELOCATE_AGAIN:
+                moved[index] += 1
+                self.update('NAVEGANDO', f'{name}el limón {number} quedó a {math.hypot(lemon[0], lemon[1]) / 10:.0f} cm '
+                            f'de J1 (se agarra a {reach[0] / 10:.0f}-{reach[1] / 10:.0f}): me reubico otra vez.')
+                self.zone = None
+                continue
+            view = (views or {}).get(tuple(lemon[:3]))   # 1/12: la zona segura, con la visión
             if verify is None and trunk_world is not None and beyond_trunk(   # 25/11, usuario: la pinza no pasa del tronco
-                    vision_xy(view) if view else lemon, world_to_arm((*trunk_world, 0.), self.zone)):
+                    lemon, world_to_arm((*trunk_world, 0.), self.zone)):   # 2/12 noche: con el punto de agarre
                 results.append((lemon, 'salteado: del otro lado del tronco'))
                 remaining.pop(index)
-                tries.pop(index)
+                tries.pop(index), moved.pop(index)
                 self.zone = None
                 continue
             if verify is not None:   # sigue en el árbol: no quedó en la pinza
@@ -586,7 +882,7 @@ class CollectionMission:
                 if tries[index] >= PICK_TRIES:
                     results[-1] = (results[-1][0], f'falló: sigue en el árbol después de {tries[index]} intentos')
                     remaining.pop(index)
-                    tries.pop(index)
+                    tries.pop(index), moved.pop(index)
                     self.zone = None
                     continue
                 results.pop()
@@ -596,7 +892,7 @@ class CollectionMission:
             if reason:   # 1/12, usuario: con la medición final, justo antes del agarre; mejor saltearlo que un agarre dudoso
                 results.append((lemon, f'salteado: {reason}'))
                 remaining.pop(index)
-                tries.pop(index)
+                tries.pop(index), moved.pop(index)
                 self.zone = None
                 continue
             self.stage = 'cosecha'
@@ -615,7 +911,7 @@ class CollectionMission:
                 self.run_until += 150.
                 continue
             remaining.pop(index)
-            tries.pop(index)
+            tries.pop(index), moved.pop(index)
         return done
 
     async def go_to_stop(self, owner, navigation, trunk_world, heading, stop, label, ccw=True):
@@ -876,7 +1172,15 @@ class CollectionMission:
                     raise RuntimeError('Se perdió la supervisión de Arturito')
                 await asyncio.sleep(.05)
             navigation, grasp, _ = planners.result()
-            await self.control.open(owner, OpenManual(mode='combined', operator_present=True), autonomous=True)
+            await self.control.open(owner, OpenManual(mode='arm' if origin is None else 'combined',
+                                                      operator_present=True), autonomous=True)
+            if origin is None:
+                self.run_until = max(self.run_until, monotonic() + RETURN_SECONDS)
+                if not await self.arm_to_rest(owner, grasp):
+                    raise RuntimeError('No hay un camino seguro del brazo al reposo: movelo con el joystick hacia '
+                                       'adentro y probá otra vez, o hacé el homing.')
+                self.update('FINALIZADO', 'El brazo está en reposo.')
+                return
             await self.return_home(owner, navigation, grasp, origin)
             self.update('FINALIZADO', 'El brazo está en reposo y el Móvil volvió al cero' + self.home_error(origin) + '.')
         except asyncio.CancelledError:
@@ -1001,6 +1305,8 @@ class CollectionMission:
         """El brazo al reposo desde donde quedó. Plegado (canasta), como el final de punta.cosechar pero sin volver a
         pedirle a J3 la zona dura de 80°; si no, con punta.planear_q. False si no hay un camino seguro."""
         s = arm_angles(self.control.snapshot().get('arm_state'))
+        # 2/12, en el robot: J1 quedó en 2,92° y el firmware rechaza un mv con J1 debajo de 3°
+        s = (max(3., s[0]),) + tuple(s[1:])
         if max(abs(a - b) for a, b in zip(s, original.REPOSO)) <= 3.:
             return True
         if s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= FOLDED_Q3_MIN - .3:
@@ -1061,7 +1367,12 @@ class CollectionMission:
         try:
             self.control.mission_velocity(owner, linear, angular)
         except HTTPException as error:
-            raise RuntimeError(base_refusal(self.control.snapshot(), linear) or error.detail) from error
+            detail = base_refusal(self.control.snapshot(), linear) or error.detail
+            if isinstance(detail, list) and any(str(code).endswith(('_NOT_FRESH', '_TOO_OLD')) for code in detail):
+                # 2/12: datos de la base vencidos (RANGE_FRONT_NOT_FRESH, BUMPERS_TOO_OLD): el enlace USB de la S3
+                detail = (f'Dejaron de llegar datos de la base ({", ".join(map(str, detail))}): probable corte del '
+                          'enlace USB de la S3. Revisá el cable y volvé a iniciar.')
+            raise BaseRefused(detail) from error
         if self.zone is not None and not stopped_near(self.zone, source_value(self.control.snapshot(), 'odom')):
             raise RuntimeError('El Móvil salió de la zona de agarre o dejó de estar detenido')
 
@@ -1312,7 +1623,8 @@ class CollectionMission:
                     and q[0] <= J1_MAX_NORMAL):
                 await self.arm_instruction(owner, f'mv {q[0]:.2f} {now[1]:.2f} {now[2]:.2f}', 'parked', MV_TIMEOUT)
                 now = arm_angles(self.control.snapshot().get('arm_state'))
-        if now[0] <= J1_MAX_NORMAL and now[1] > FOLDED_Q2[1] and now[2] >= FOLDED_Q3_MIN:
+        if (now[0] <= J1_MAX_NORMAL and now[1] > FOLDED_Q2[1] and now[2] >= FOLDED_Q3_MIN
+                and above_band(now[1], now[2])):
             await self.unfold_j3(owner)
         if q[0] > J1_MAX_NORMAL and FOLDED_Q2[0] <= now[1] <= FOLDED_Q2[1] and now[2] >= FOLDED_Q3_MIN:
             q = (q[0], now[1], now[2])
@@ -1345,6 +1657,12 @@ class CollectionMission:
             if name == 'cmd':
                 self.control.arm.send(part)
                 await self.settle(owner, .2)
+                continue
+            if name == 'firme':   # 2/12: antes de cerrar, hasta `part` s a que las tres queden firmes (e=3/4)
+                until = monotonic() + part
+                while monotonic() < until and not arm_firm(self.control.snapshot().get('arm_state')):
+                    self.cycle(owner)
+                    await asyncio.sleep(.05)
                 continue
             if name == 'servo':
                 self.update('INTERVINIENDO', 'Ajustando la pinza' if part.startswith('pz') else 'Girando la muñeca')
@@ -1629,6 +1947,25 @@ def arm_moving(state):
         return False
 
 
+def above_band(q2, q3):
+    """2/12 (Recolector en el robot): con el plegado en J3 63 (30/11), la entrada desde abajo (J2 63, J3 66: dentro de la
+    franja) parecía "plegado afuera" y el puente mandó "j 3 55" en medio de la entrada. Solo J3 por encima del borde de
+    arriba de la franja (cinematica.q3_max_franja, la tabla de config.h); sin el modelo cargado, como antes."""
+    try:
+        from cinematica import q3_max_franja
+    except ImportError:
+        return True
+    return q3 > q3_max_franja(q2)
+
+
+def arm_firm(state):
+    """Las tres sosteniendo firmes (3) o frenadas (4), según "e=" de /brazo/estado."""
+    try:
+        return all(e.strip() in ('3', '4') for e in state.split('e=', 1)[1].split(';')[0].split(','))
+    except (AttributeError, IndexError):
+        return False
+
+
 def arm_angles(state):
     try:
         angles = tuple(float(x) for x in state.split('q=', 1)[1].split(';')[0].split(','))
@@ -1768,9 +2105,32 @@ def center_clearance(steps, point):
     return best
 
 
+def pot_shift_m(tree):
+    """Hilera: cuánto se corre la franja del lidar en el árbol `tree` (0, 1, 2) por el diámetro de su maceta (m)."""
+    return (POT_REF_MM - POT_DIAMETERS_MM[tree]) / 2000
+
+
+def row_uv(odom, ref):
+    """Hilera: (a lo largo, hacia la izquierda) en mm de la pose `odom` respecto de `ref`, con el rumbo de `ref`."""
+    dx, dy, yaw = odom['x_m'] - ref['x_m'], odom['y_m'] - ref['y_m'], ref['yaw_rad']
+    return (dx * math.cos(yaw) + dy * math.sin(yaw)) * 1000, (-dx * math.sin(yaw) + dy * math.cos(yaw)) * 1000
+
+
+def row_text(report):
+    """Hilera: el informe por árbol y por lado."""
+    parts = []
+    for e in report:
+        skipped = '; '.join(e['salteados'] + e['notas'])
+        parts.append(f"Árbol {e['arbol']} (lado {e['lado']}): vistos {e['vistos']}, cosechados {e['cosechados']}, "
+                     f"salteados {len(e['salteados'])}" + (f' ({skipped})' if skipped else ''))
+    return '. '.join(parts) + ('.' if parts else '')
+
+
 def beyond_trunk(lemon, trunk):
     """Rodear árbol: el limón (mm, marco del brazo) más a la izquierda que el tronco: del otro lado (la distancia de
-    costado es la que mide el lidar; la de adelante del tronco sale de los limones y puede errar)."""
+    costado es la que mide el lidar; la de adelante del tronco sale de los limones y puede errar).
+    2/12 noche (Hilera en el robot): con el punto de agarre (ya con el ajuste fino), no con la visión cruda: la visión
+    los ve 2-3 cm más lejos y un limón a 56 cm (agarre), delante del tronco a 59, salía "del otro lado del tronco"."""
     return lemon[0] <= trunk[0]
 
 

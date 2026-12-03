@@ -131,3 +131,16 @@ el Recolector y Recolección siguen como estaban.
   árbol pita por la maceta en cada parada, bajar la distancia o dejar solo el del frente.
 - **`manual.pdf` y `resumen_entregas.pdf` van a git** (usuario, noche del 1/12; antes solo por Drive): commitearlos
   solo cuando haya una versión para compartir (cada versión del manual suma ~18 MB al repo).
+
+### 2026-12-02 — Agarre de frente, ajuste fino nuevo, Hilera y batería
+- **Se vuelve al agarre de frente, horizontal** (usuario): sin entrada desde abajo (`ENTRADA_ABAJO_MM` 0, queda en el
+  código apagada). Ajuste fino rehecho con la pinza centrada a mano con la app (7 puntos), sin flashear el firmware serie.
+  La corrección por altura que daba el ArUco (`ADELANTE_POR_ALTURA`) no se usa: no coincidía con el ajuste a mano.
+- **Recolector, Rodear árbol e Hilera paran a 55 cm** de J1 (no 61): con el ajuste nuevo la visión ve 2-3 cm más lejos
+  que el punto de agarre. Zona segura 45-62 cm. La regla del tronco va con el **punto de agarre** (revierte el 1/12).
+- **Hilera:** sigue la línea de la hilera (no la pose tras las reubicaciones), busca la maceta con el lidar si no la ve
+  y escanea **dos veces por árbol** (20 cm corrido) porque desde un solo lugar YOLO no ve todos los limones.
+- **Batería:** un pico corto debajo de 10,5 V no corta (LiPo 3S: daña quedarse debajo de ~3,0-3,2 V/celda); corta
+  si dura 3 s o al instante debajo de 9,9 V (3,3 V/celda). El `BATERIA_BAJA` de la S3 queda solo como aviso. No se
+  tocó el firmware.
+- **"Brazo al reposo"** en la app para destrabar el brazo cuando un error deja el mando sin poder moverlo.

@@ -2,6 +2,17 @@
 
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; era el 27/11). Estado: `ESTADO.md`.
 
+0000w. **Para la demo (3/12, con la Pi apagada desde la noche del 2/12), en orden:**
+   1. Prender la Pi, `/verificar-robot` y `/pi-sync` (todo lo del 2/12 ya está cargado en la Pi; sin commitear en
+      `pruebas-esp32`: `punta.py`, `ajuste_app.py`, `brazo_al_reposo.py`). Bajar `resultados/ajuste_20261202.csv`.
+   2. **Hilera con 3 limones por árbol** (2 o 3 árboles): probar la regla del tronco con el punto de agarre (sin
+      probar) y que el árbol 2 coseche. Si falla, el informe (`data/missions/*.json`) y `bridge.log`.
+   3. **Visión caída sin aviso:** el puente cree que está prendida (`vision_paused` False sin `camera_node`) y no la
+      relanza; que la relance o que lo avise.
+   4. **S3:** 3 caídas el 2/12. Opción: que la Pi relance el agente si la base deja de publicar > 2 s.
+   5. Recolector y Rodear árbol con el ajuste fino nuevo (Recolector 1 de 1 el 2/12; Rodear sin probar).
+   6. Prueba automática del "retrocedo 15 cm y la busco otra vez" de la Hilera (anduvo en el robot, sin prueba).
+   7. Medir los diámetros de las macetas 2 y 3 (MEDIR).
 0000y. **Para la demo (desde el 1/12), en orden** (lo del 30/11 en la bitácora):
    1. **Alimentación:** Pi con la **fuente oficial de 27 W** (o el power bank al 100 % y cambiado a mitad de jornada):
       con el power bank descargado los tres motores del brazo dejaron de moverse (servos y base sí). Si se repite,

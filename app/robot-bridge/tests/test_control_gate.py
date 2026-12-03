@@ -104,3 +104,20 @@ class TrustedClientTest(unittest.TestCase):
             self.assertFalse(trusted_client(req(host)))
 
 if __name__=='__main__': unittest.main()
+
+
+class BatteryDipTest(unittest.TestCase):
+    def test_a_short_dip_under_10_5_v_does_not_stop_but_a_sustained_one_or_under_9_9_does(self):
+        # 2/12 noche, usuario: un pico del brazo bajaba la LiPo de 10,5 V medio segundo y cortaba todo
+        from control_gate import battery_low
+        self.assertFalse(battery_low(11.2, now=0.))
+        self.assertFalse(battery_low(10.3, now=1.))     # empieza el pico
+        self.assertFalse(battery_low(10.3, now=3.9))    # 2,9 s: todavía no
+        self.assertFalse(battery_low(10.8, now=4.))     # se recupera: vuelve a contar desde cero
+        self.assertFalse(battery_low(10.3, now=5.))
+        self.assertTrue(battery_low(10.3, now=8.))      # 3 s seguidos debajo de 10,5
+        self.assertFalse(battery_low(11.0, now=9.))
+        self.assertTrue(battery_low(9.8, now=10.))      # debajo de 9,9: al instante
+        self.assertTrue(battery_low(float('nan')))
+        self.assertTrue(battery_low(None))
+
