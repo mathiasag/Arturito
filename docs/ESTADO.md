@@ -1,13 +1,15 @@
-# Estado actual (al 2026-12-03)
+# Estado actual (al 2026-12-03, tarde)
 
 Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la presentación final del **jueves 17/12**: `PENDIENTES.md`.
 
 ## Avance
-- **3/12:** **ajuste fino nuevo de 9 puntos** (el soporte de las cámaras se había movido; ya está fijado). Hilera y
-  Recolector con el ajuste nuevo: "funcionó" (usuario). Red de la demo: **hotspot del iPhone de Mathias**.
+- **3/12:** ajuste fino nuevo de 9 puntos (soporte de las cámaras fijado): Hilera y Recolector "funcionó" (usuario).
+- **3/12 tarde:** la **S3 se corta** (sesión micro-ROS rehecha en ~0,1 s) varias veces seguidas **moviendo el brazo**
+  (16:34 ×3 en un homing); sin desconexión USB ni bajo voltaje. Compuerta: batería vieja a **3,5 s** (cortaba el
+  homing); **`vigilar_agentes.sh`** relanza agentes muertos. Ambos en la Pi; homing de 16:58 bien (sin corte en medio).
 - **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
-  sin sesión; recuperación en "App y puente"); batería; correa de J1; visión al sol sin probar. Sin referencia del ArUco.
-- **Buzzer (H8):** suena (VCC pin 17, GND 9, I/O 13 = GPIO 27), también con un HC-SR04 a < 20 cm; lo lanza `arrancar_pi.sh`.
+  sin sesión; recuperación en "App y puente"); cortes de la S3; correa de J1; visión al sol sin probar. Sin ArUco.
+- **Buzzer (H8, GPIO 27):** lo lanza `arrancar_pi.sh`.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
 - En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (app en 0x10000; el serie
@@ -18,8 +20,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
   62 → 79,4 · 70,3 → 89,5. `FRANJA_HOLGURA` 1,5°.
 - **Plegado / canasta:** J2 46,7 y J3 63 (tramo "plegar" a `vel 0.25`); `CANASTA` (130, 46,7, 63).
 - Homing: J3, J2 y J1 (con cero a 8 °/s). Si J2 < 6,5°, el puente la sube antes del `h`.
-- **Destrabar el brazo:** botón **"Brazo al reposo"** de la app (mando deshabilitado, brazo con ceros) o, en la Pi,
-  `python3 ~/scripts/brazo_al_reposo.py [--salir] --mover` (`--salir`: retrocede recto si la pinza está en el limón).
+- **Destrabar el brazo:** "Brazo al reposo" en la app o `python3 ~/scripts/brazo_al_reposo.py [--salir] --mover`.
 
 ## Agarre (`punta.py`, en la Pi `~/scripts/20-brazo-coordinado/tools`)
 - **De frente, horizontal** (`ENTRADA_ABAJO_MM` 0; la entrada desde abajo quedó en el código, apagada). "Ir frente al
@@ -28,7 +29,6 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
   +4,1 cm** (error típico ±2,4 / ±0,7 / ±0,9). Viejos en `ajuste_viejo/`. Puntos nuevos: `~/fotos_aruco/ajuste_app.py
   limon` → centrar con la app → `pinza`; `fin` calcula sin aplicar (con el entorno UDPv4 + LOCALHOST del puente).
 - Modelo de la punta: `cinematica.py` + `resultados/modelo_biela.json` (brazo 35, antebrazo 32,8 cm).
-- ArUco ID 11 en la pinza (89 mm a la derecha, 19 arriba de la muñeca): sirvió para medir; no se usa en el agarre.
 
 ## Recolector, Rodear árbol e Hilera (`app/robot-bridge/collection_mission.py`)
 - Arrancan con el lidar a **20-60 cm** de la maceta y se corren solos a **32-34**; escaneo de **8 s** como mínimo.
@@ -51,12 +51,15 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
 ## App Arturito y puente (`app/`)
 - **App 0.16.2** (versionCode 47) en el Poco X6 Pro (adb `~/Android/Sdk/platform-tools/adb`; si dice "no
   permissions": `adb kill-server` y `start-server`).
-- Conexión por Tailscale `http://100.116.96.71:18006`; clave en `~/arturito-bridge-0.4.0/data/.connection-token`.
+- Conexión por Tailscale `http://100.116.96.71:18006` (clave en `~/arturito-bridge-0.4.0/data/.connection-token`),
+  **con el celular en el mismo hotspot que la Pi**: por Internet van 184 ms y el puente corta el mando a los 3 s.
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
   arranca solo. **Cargar un cambio:** copiar (guardar el viejo `.antes_*`), `pkill -f
-  "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `cd ~/arturito-bridge-0.9.0 && (nohup ./arrancar_pi.sh &)`.
-- Suite del puente: **174 OK**; en la Pi, rsync a `/tmp/puente_pruebas` y `.venv/bin/python -m unittest discover -s tests`.
-- **"TOO_OLD" en la app** = la base no publica: `pgrep -af micro_ros_agent`; si no está el de la S3,
+  "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `cd ~/arturito-bridge-0.9.0 && (nohup ./arrancar_pi.sh &)`
+  (por ssh no vuelve). En la Pi: `control_gate.py`, `arrancar_pi.sh` y `vigilar_agentes.sh` de `72e256d`.
+- Suite del puente: **174 OK**, en la Pi (el `.venv` local es de Windows): rsync a `/tmp/...` y `unittest` con su `.venv`.
+- **"TOO_OLD" / "NOT_FRESH" en la app** = dato viejo de la base (no batería baja). Agentes caídos: los relanza
+  `vigilar_agentes.sh` (`~/logs/vigilar_agentes.log`). A mano: `pgrep -af micro_ros_agent`; si no está el de la S3,
   `bash ~/scripts/agente_base.sh`; si está y no llega nada: 12 V apagados, `~/venvs/esptool/bin/esptool --port
   /dev/serial/by-id/usb-Espressif* --before default-reset --after hard-reset chip-id`, matar y relanzar el agente.
 - **Visión trabada / "video en espera":** `parar_vision.sh`, `fastdds shm clean` y que la prenda el puente (entrar y
@@ -74,5 +77,4 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
 
 ## Pi 5
 - `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `16f7dd4` (3/12).
-- **Afuera: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi; si no, el puente queda en
-  127.0.0.1 y la app no conecta (reiniciar la Pi con el hotspot ya prendido).
+- **Red: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi (si no, el puente en 127.0.0.1).

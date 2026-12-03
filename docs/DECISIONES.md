@@ -154,3 +154,7 @@ el Recolector y Recolección siguen como estaban.
   dedos, cómo ubica la visión un limón). Corrección automática de la cámara con el ArUco: después de la demo.
 - **Red de la demo: hotspot del iPhone de Mathias** (no el Wi-Fi FIUNA: posible portal y Tailscale por relay).
 
+- **3/12 tarde — batería vieja hasta 3,5 s en la compuerta** (antes 1,25): `/battery` sale a 1 Hz y cortaba el homing
+  ante una muestra perdida o una reconexión de la S3; la tensión cambia lento y el filtro de batería baja ya espera 3 s.
+- **3/12 tarde — `vigilar_agentes.sh` solo relanza agentes, no reinicia placas:** reiniciar un ESP32 va con los 12 V
+  apagados (regla); con la placa muda y el agente vivo, solo lo anota.

@@ -1552,3 +1552,30 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
 - **ArUco:** se decidió usarlo como chequeo de que la cámara no se movió (3-4 poses fijas contra una referencia), no
   en el ajuste. **El script del chequeo no se escribió todavía** y la referencia no se grabó.
 
+
+## 2026-12-03 (tarde) — Pi en el hotspot, cortes de la S3 moviendo el brazo, batería a 3,5 s y vigilante de agentes; presentación final el 17/12
+
+- **Fecha nueva:** la presentación final es el **jueves 17/12** (no el 4/12). Plan propuesto: semana 1 estabilidad
+  (cortes de la S3, puente/visión, buck de los IBT-2 del brazo), semana 2 agarre (ajuste según distancia, reubicarse a
+  61 cm) e Hilera de punta a punta, 16/12 ensayo general (`PENDIENTES.md`, bloque 0000v).
+- **Red:** la Pi ya estaba en "iPhone de Mathias" (`wlan0` 172.20.10.2, 67 %), puente en `100.116.96.71:18006`.
+  El Poco no estaba en el hotspot: salía por Internet (misma IP pública que la notebook) → Tailscale directo pero
+  **184 ms** y "Se perdió el enlace de mando" (16:16, 16:31: 3 s sin mandos, `SESSION_LEASE`). Poner la tablet/celular
+  en el mismo hotspot.
+- **Cortes de la S3** (`~/logs/agente_base.log`, `destroy_session` → `establish_session` en ~0,1 s, clave nueva):
+  16:15, 16:23, 16:24, 16:25, **16:34:06, 16:34:29, 16:34:51** (justo en el homing arrancado a 16:32:44) y 16:36;
+  después ninguno (homing de 16:58 limpio). Sin desconexión USB en el kernel, `throttled=0x0`; `/base/estado` dice
+  `pings_fallidos=127 cortes=5`. Hipótesis (sin medir): ruido de los motores del brazo sobre el USB o la masa de la S3.
+- **`BATTERY_TOO_OLD` cortó los dos homings:** `/battery` sale a **1 Hz** (`BATERIA_CADA` 50 × 20 ms) y el límite
+  era 1250 ms: una muestra perdida o una reconexión alcanza. Odometría (25 Hz) e IMU (50 Hz) se recuperan solas.
+  → `control_gate.py`: `battery` **3500 ms** (3 muestras; el filtro de batería baja ya espera 3 s).
+- **`vigilar_agentes.sh`** (nuevo, lo lanza `arrancar_pi.sh`): cada 5 s, agente muerto con la placa en el USB → lo
+  relanza; agente vivo sin sesión > 10 s → solo lo anota en `~/logs/vigilar_agentes.log` (reiniciar la placa va con
+  los 12 V apagados). Probada la lectura del log real (`establish`/`destroy`); el relanzado, sin probar.
+- **Pruebas:** el `.venv` de `app/robot-bridge` es de Windows; se corrieron en la Pi sobre una copia en `/tmp`
+  (`~/arturito-bridge-0.4.1/.venv/bin/python -m unittest discover -s tests`): **174 OK**.
+- **En la Pi:** copiados `control_gate.py`, `arrancar_pi.sh`, `vigilar_agentes.sh` (iguales a `3ad30d2` antes), puente
+  relanzado 16:53:57 (traza de "vigilancia del lazo" al arrancar: inofensiva). Homing del usuario a las 16:58: anduvo
+  (sin cortes de la S3 en ese momento: el cambio de la batería quedó sin probar con un corte real).
+- `ssh ... arrancar_pi.sh` no vuelve (los procesos de fondo heredan la sesión): lanzarlo con `(nohup ... &)`.
+- Commit `72e256d`.
