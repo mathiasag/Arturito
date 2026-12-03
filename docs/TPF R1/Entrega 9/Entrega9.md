@@ -43,7 +43,7 @@ Esta versión (1.1) actualiza el informe al 03/12: la cosecha se maneja desde la
 | Base móvil y seguridad | Mando desde la app Arturito en el celular; frena sola a 20 cm de un obstáculo; paragolpes, seta, detección de vuelco y corte por batería baja |
 | Brazo (J1, J2, J3) | Control en lazo cerrado; J2 y J3 coordinadas dentro de la zona segura del cuatro barras; repetibilidad de 0,06° a 0,2°. Reimpreso el 30/11 con una biela nueva |
 | Pinza y muñeca | Sujeta limones de 51 mm (abre 73 mm); la muñeca gira ±90° para desprenderlos |
-| Visión | YOLO26n en la Raspberry Pi 5 (P = 0,894 y R = 0,832 en la Entrega 8; P = 0,929 y R = 0,922 con fotos propias después) y posición 3D corregida con un ajuste fino de 9 puntos (error típico de ±0,7 cm lateral, ±0,9 cm en altura y ±2,4 cm en profundidad) |
+| Visión | YOLO26n en la Raspberry Pi 5: detector v4 a 640 px (P = 0,963 y R = 0,948 con 10 fotos propias; la v2 de la Entrega 8 dio P = 0,894 y R = 0,832) y posición 3D corregida con un ajuste fino de 9 puntos (error típico de ±0,7 cm lateral, ±0,9 cm en altura y ±2,4 cm en profundidad) |
 | Ubicación junto al árbol | Lidar TFmini-S lateral: el robot se corre solo para quedar a 32–34 cm de la maceta (hasta 2 reintentos) |
 | Cosecha autónoma | Tres tareas desde la app: Recolector estático (3 de 3 el 23/11), Rodear árbol en 4 paradas (3 de 3 el 1/12) e Hilera de 1 a 3 árboles (2 de 2 en el primer árbol el 2/12) |
 | Navegación con banderín ArUco | Programada y probada en la simulación (Gazebo); en el robot real el árbol se ubica con el lidar |
@@ -176,7 +176,7 @@ El concepto es el mismo que el de los robots industriales de paletizado, como el
 </p>
 
 <p align="center">
-<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgNzYwIDYwMCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMyMjIiPjxyZWN0IHdpZHRoPSI3NjAiIGhlaWdodD0iNjAwIiBmaWxsPSJ3aGl0ZSIvPjx0ZXh0IHg9IjM4MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSJib2xkIj5DdWF0cm8gYmFycmFzIGRlbCBjb2RvIGNvbiBlbCBiYWxhbmPDrW4gcm9qbyBkZSA5MCBtbTwvdGV4dD48bGluZSB4MT0iMzMwLjAiIHkxPSI1MjAuMCIgeDI9IjMzMC4wIiB5Mj0iNTY2LjAiIHN0cm9rZT0iIzg4OCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMjUwLjciIHkxPSI0NTMuNSIgeDI9IjM3NC41IiB5Mj0iODUuMCIgc3Ryb2tlPSIjZTZiODAwIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzMzAuMCIgeTE9IjUyMC4wIiB4Mj0iMzk5LjkiIHkyPSIxMjMuNCIgc3Ryb2tlPSIjMmNhMDJjIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzOTkuOSIgeTE9IjEyMy40IiB4Mj0iNjA5LjIiIHkyPSI0MzkuMyIgc3Ryb2tlPSIjMWY1ZmQ2IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSIzNzQuNSIgeTE9Ijg1LjAiIHgyPSIzOTkuOSIgeTI9IjEyMy40IiBzdHJva2U9IiMzZmE5ZjUiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjMzMC4wIiB5MT0iNTIwLjAiIHgyPSIyNTAuNyIgeTI9IjQ1My41IiBzdHJva2U9IiNlMDMwMzAiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMzMwLjAiIGN5PSI1MjAuMCIgcj0iNiIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMzk5LjkiIGN5PSIxMjMuNCIgcj0iNiIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMjUwLjciIGN5PSI0NTMuNSIgcj0iNiIgZmlsbD0id2hpdGUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMzc0LjUiIGN5PSI4NS4wIiByPSI2IiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI2MDkuMiIgY3k9IjQzOS4zIiByPSI3IiBmaWxsPSIjMjIyIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjx0ZXh0IHg9IjM0OC4wIiB5PSI1MjQuMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5Ib21icm8gQTwvdGV4dD48dGV4dCB4PSIzNDguMCIgeT0iNTQyLjAiIHRleHQtYW5jaG9yPSJzdGFydCI+SjIgbXVldmUgbGEgYmFycmEgdmVyZGUgwrcgSjMgbXVldmUgZWwgYmFsYW5jw61uIHJvam88L3RleHQ+PHRleHQgeD0iNDEzLjkiIHk9IjExNS40IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj5Db2RvIEI8L3RleHQ+PHRleHQgeD0iNjIzLjIiIHk9IjQ0NC4zIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj5NdcOxZWNhIFAzPC90ZXh0Pjx0ZXh0IHg9IjIzOC43IiB5PSI0NTcuNSIgdGV4dC1hbmNob3I9ImVuZCI+QmFsYW5jw61uIHJvam8gbDMsMCA9IDkwIG1tPC90ZXh0Pjx0ZXh0IHg9IjIzOC43IiB5PSI0NzQuNSIgdGV4dC1hbmNob3I9ImVuZCI+KG1vdmlkbyBwb3IgSjMpPC90ZXh0Pjx0ZXh0IHg9IjM2Mi41IiB5PSI3MS4wIiB0ZXh0LWFuY2hvcj0iZW5kIj5CYWxhbmPDrW4gZGUgc2FsaWRhIGwzLDEgPSA0MCBtbTwvdGV4dD48dGV4dCB4PSIzNjIuNSIgeT0iODguMCIgdGV4dC1hbmNob3I9ImVuZCI+KHRyYW1vIGNvcnRvIGRlbCBhbnRlYnJhem8pPC90ZXh0Pjx0ZXh0IHg9IjMwMC42IiB5PSIyNjkuMiIgdGV4dC1hbmNob3I9ImVuZCI+QWNvcGxhZG9yIGw0ID0gMzM4IG1tPC90ZXh0Pjx0ZXh0IHg9IjM3OS4wIiB5PSIzNjEuNyIgdGV4dC1hbmNob3I9InN0YXJ0Ij5CYXJyYSB2ZXJkZSBsMiA9IDM1MCwyMiBtbTwvdGV4dD48dGV4dCB4PSIzNzkuMCIgeT0iMzc4LjciIHRleHQtYW5jaG9yPSJzdGFydCI+KGhvbWJybyDihpIgY29kbyk8L3RleHQ+PHRleHQgeD0iNTE2LjYiIHk9IjI3MS4zIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkFudGVicmF6byBsMyA9IDMyOSw1MSBtbTwvdGV4dD48dGV4dCB4PSIzODAiIHk9IjU4NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU1NSI+UG9zZSBkaWJ1amFkYTogcTIgPSA4MMKwLCBxMyA9IOKIkjUwwrAgKM6zNCA9IOKIkjYwwrApLCBjb2RvIHEzTyA9IOKIkjEzNiw1wrAsIMOhbmd1bG8gZGUgdHJhbnNtaXNpw7NuIM68ID0gNTLCsC4gQSBlc2NhbGEuPC90ZXh0Pjwvc3ZnPg==" width="800">
+<img src="https://lh3.googleusercontent.com/d/1tK-Exy4lDFm6lsfGo4_lwc0GZq7aFUZE=w2401" width="800">
   <br>
   <b>Fig. 3.</b> Cuatro barras del codo con el balancín rojo de 90 mm del diseño final, a escala.
 </p>
@@ -247,7 +247,7 @@ La pinza agarra el limón, tracciona 2 cm para tensar el pedúnculo y gira para 
 </p>
 
 <p align="center">
-  <img src="data:image/jpeg;base64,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" width="400">
+  <img src="https://lh3.googleusercontent.com/d/1YLf9pOiHRA8cda8ZZT-QvY4TNR__Y8Fn=w2400" width="400">
   <br>
   <b>Fig. 5.</b> Diseño final de la pinza con la muñeca (J4).
 </p>
@@ -600,6 +600,180 @@ widgets.interact(dibujar, x=sl(0, -700, 700, "x [mm]"), y=sl(450, -500, 700, "y 
 
 <!-- celda -->
 
+#### Espacio de trabajo en el robot real
+
+El espacio de trabajo de arriba es el del modelo ideal de las Entregas 3 y 4, con los rangos de diseño. En el robot armado, el brazo tiene juego, J2 gira algo más de lo que mide su encoder y la biela se reimprimió, así que la posición de la punta se calcula con un modelo medido: los ángulos reales del brazo y del antebrazo se ajustaron a 19 poses filmadas (11/11) y a 12 poses medidas con cinta después de la reimpresión (30/11), con 17 mm de error medio en la punta.
+
+La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. Con los controles se mueve el brazo y se ve si la pose es válida.
+
+<!-- celda -->
+
+```python
+# @title Espacio de trabajo del robot real (modelo calibrado del 30/11, límites medidos)
+# Ángulos en grados del encoder, como el firmware. Marco del robot [mm]: origen en el eje de J1 a la altura
+# de la tapa, x hacia la derecha, y hacia adelante, z hacia arriba (el piso queda en z = -230).
+import numpy as np
+import plotly.graph_objects as go
+import ipywidgets as widgets
+from IPython.display import display, HTML
+
+# Modelo de la punta (centro de la pinza), ajustado a 19 poses filmadas (11/11) y a la biela nueva (30/11)
+L2, H_HOMBRO = 350.22, 165.0                   # hombro -> codo; hombro sobre la tapa
+C2 = [120.684234, -1.028798, -0.093438]        # ángulo del brazo: lineal en (q2, q3)
+C3 = [-47.0834788, 1.37310198, -2.31157074, -0.0347613, 0.0276232, 0.01223071]   # antebrazo: cuadrático
+L3, PINZA = 328.58, (174.05, 31.17)            # codo -> muñeca; muñeca -> punta (afuera, arriba)
+Q1_CERO, Q1_ESCALA = 2.8, 90.0 / (86.1 - 2.8)  # J1: 0 real = a la izquierda, 90 real = al frente
+
+# Límites medidos en el robot
+Q1_LIM, Q2_LIM, Q3_LIM = (3.0, 108.0), (3.0, 80.0), (3.0, 98.5)   # J1 abierta hasta 108° (el mástil)
+FRANJA_ARRIBA = [(0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4),
+                 (45.2, 51.9), (55.0, 71.7), (62.0, 79.4), (70.3, 89.5), (79.6, 88.4)]   # (q2, q3 máx), 30/11
+FRANJA_ABAJO = [(50.0, 1.0), (56.1, 18.0), (61.5, 21.1), (70.5, 28.35), (75.6, 34.5), (80.0, 57.5)]  # (q2, q3 mín)
+Q3_MENOS_Q2_MIN, MARGEN_FRANJA = -34.0, 1.0
+CAJA_ALTO, MASTIL, MARGEN = 230.0, (300.0, 240.0, 25.0), 30.0      # caja, mástil (x, y, radio), aire
+# Zona segura de Rodear árbol e Hilera (sección 9): distancia a J1, ángulo hacia adelante y altura sobre el piso
+ZONA_R, ZONA_ANG, ZONA_PISO = (450, 620), (8, 51), (326, 562)
+# (la tarea la aplica al centro del limón según la visión; acá se dibuja sobre la punta, como aproximación)
+ZONA_MEDIDA = ((9.0, 79.0), (4.0, 76.0))      # q2, q3 de las poses de calibración: afuera, el modelo extrapola
+
+
+def plano(q2, q3):
+    """(q2, q3) -> codo, muñeca y punta en el plano del brazo (r afuera, z arriba) desde el hombro [mm]."""
+    q2, q3 = np.asarray(q2, float), np.asarray(q3, float)
+    a2 = np.radians(C2[0] + C2[1]*q2 + C2[2]*q3)
+    a3 = np.radians(C3[0] + C3[1]*q2 + C3[2]*q3 + C3[3]*q2*q3 + C3[4]*q3**2 + C3[5]*q2**2)
+    codo = np.stack([L2*np.cos(a2), L2*np.sin(a2)], -1)
+    muneca = codo + L3*np.stack([np.cos(a3), np.sin(a3)], -1)
+    return codo, muneca, muneca + np.array(PINZA)
+
+
+def al_robot(q1, rz):
+    a = np.radians((np.asarray(q1, float) - Q1_CERO) * Q1_ESCALA)
+    return np.stack([-rz[..., 0]*np.cos(a), rz[..., 0]*np.sin(a), H_HOMBRO + rz[..., 1]], -1)
+
+
+def directa(q1, q2, q3):
+    """Grados del encoder -> puntos [pie, hombro, codo, muñeca, punta] en el marco del robot."""
+    codo, muneca, punta = plano(q2, q3)
+    cero = np.zeros_like(punta)
+    pie = al_robot(q1, cero) - np.array([0, 0, H_HOMBRO])
+    return [pie] + [al_robot(q1, p) for p in (cero, codo, muneca, punta)]
+
+
+def sobre_la_tapa(x, y, m):
+    """La tapa es una T: angosta atrás (donde está J1) y ancha adelante."""
+    angosta = (-90 - m <= y) & (y <= 80 + m) & (-90 - m <= x) & (x <= 250 + m)
+    ancha = (80 - m <= y) & (y <= 310 + m) & (-120 - m <= x) & (x <= 280 + m)
+    return angosta | ancha
+
+
+def motivos(q1, q2, q3):
+    """Vector de motivos de rechazo (cadena vacía = pose válida)."""
+    q1, q2, q3 = np.broadcast_arrays(*(np.atleast_1d(np.asarray(v, float)) for v in (q1, q2, q3)))
+    m = np.full(q1.shape, "", dtype=object)
+    def marcar(cond, texto):
+        m[cond & (m == "")] = texto
+    for q, (lo, hi), n in ((q1, Q1_LIM, "J1"), (q2, Q2_LIM, "J2"), (q3, Q3_LIM, "J3")):
+        marcar((q < lo) | (q > hi), f"{n} fuera de su rango")
+    arriba = np.interp(q2, *zip(*FRANJA_ARRIBA))
+    abajo = np.where(q2 < FRANJA_ABAJO[0][0], -np.inf, np.interp(q2, *zip(*FRANJA_ABAJO)))
+    marcar(q3 > arriba - MARGEN_FRANJA, "fuera de la franja del cuatro barras (arriba)")
+    marcar(q3 < abajo + MARGEN_FRANJA, "fuera de la franja del cuatro barras (abajo)")
+    marcar(q3 - q2 < Q3_MENOS_Q2_MIN + MARGEN_FRANJA, "J3 no queda firme (q3 - q2)")
+    pts = directa(q1, q2, q3)[1:]
+    for a, b in zip(pts[:-1], pts[1:]):          # tramos hombro-codo-muñeca-punta
+        for t in np.linspace(0, 1, 36):
+            x, y, z = np.moveaxis(a + t*(b - a), -1, 0)
+            marcar(sobre_la_tapa(x, y, MARGEN) & (z < MARGEN) & (np.hypot(x, y) > 120), "choca con la caja")
+            marcar(np.hypot(x - MASTIL[0], y - MASTIL[1]) < MASTIL[2] + MARGEN, "choca con el mástil")
+            marcar(z < -CAJA_ALTO + MARGEN, "choca con el piso")
+    return m
+
+
+def en_zona(P, q1):
+    r, ang, piso = np.hypot(P[..., 0], P[..., 1]), (q1 - Q1_CERO)*Q1_ESCALA, P[..., 2] + CAJA_ALTO
+    return ((ZONA_R[0] <= r) & (r <= ZONA_R[1]) & (ZONA_ANG[0] <= ang) & (ang <= ZONA_ANG[1])
+            & (ZONA_PISO[0] <= piso) & (piso <= ZONA_PISO[1]))
+
+
+# Espacio de trabajo: se sortean poses dentro de los rangos de las articulaciones y se quedan las válidas
+rng = np.random.default_rng(1)
+N = 30000
+Q = np.column_stack([rng.uniform(*Q1_LIM, N), rng.uniform(*Q2_LIM, N), rng.uniform(*Q3_LIM, N)])
+M = motivos(*Q.T)
+ok = M == ""
+Qv = Q[ok]
+W = directa(*Qv.T)[-1]
+Z = en_zona(W, Qv[:, 0])
+r_w = np.hypot(W[:, 0], W[:, 1])
+extrapola = ~((ZONA_MEDIDA[0][0] <= Qv[:, 1]) & (Qv[:, 1] <= ZONA_MEDIDA[0][1])
+              & (ZONA_MEDIDA[1][0] <= Qv[:, 2]) & (Qv[:, 2] <= ZONA_MEDIDA[1][1]))
+
+print(f"Poses válidas: {ok.sum()} de {N} ({100*ok.mean():.0f} %)")
+for texto in sorted(set(M[~ok])):
+    print(f"  rechazadas por {texto}: {100*np.mean(M == texto):.1f} %")
+print(f"Válidas fuera de la zona calibrada (el modelo extrapola): {100*extrapola.mean():.0f} %")
+print(f"En las poses válidas, la punta queda de {r_w.min():.0f} a {r_w.max():.0f} mm del eje de J1; "
+      f"altura sobre el piso: {W[:, 2].min() + CAJA_ALTO:.0f} a {W[:, 2].max() + CAJA_ALTO:.0f} mm")
+print(f"Dentro de la zona segura de las tareas: {Z.sum()} poses ({100*Z.mean():.0f} % de las válidas)")
+
+
+def caja_y_mastil():
+    """Contorno de la tapa en T (arriba y abajo), el mástil y el piso, como trazas de plotly."""
+    xs = [-90, 250, 250, 280, 280, -120, -120, -90, -90]
+    ys = [-90, -90, 80, 80, 310, 310, 80, 80, -90]
+    t = [go.Scatter3d(x=xs, y=ys, z=[z]*len(xs), mode="lines", line=dict(color="saddlebrown", width=4),
+                      name="Caja (tapa y base)" if z == 0 else None, showlegend=z == 0, hoverinfo="skip")
+         for z in (0, -CAJA_ALTO)]
+    ang = np.linspace(0, 2*np.pi, 25)
+    for z in (-CAJA_ALTO, 600):
+        t.append(go.Scatter3d(x=MASTIL[0] + MASTIL[2]*np.cos(ang), y=MASTIL[1] + MASTIL[2]*np.sin(ang),
+                              z=[z]*25, mode="lines", line=dict(color="gray", width=4),
+                              name="Mástil de las cámaras" if z == 600 else None, showlegend=z == 600,
+                              hoverinfo="skip"))
+    t.append(go.Mesh3d(x=[-900, 600, 600, -900], y=[-500, -500, 900, 900], z=[-CAJA_ALTO]*4,
+                       i=[0, 0], j=[1, 2], k=[2, 3], color="lightgray", opacity=0.25, name="Piso",
+                       hoverinfo="skip"))
+    return t
+
+
+def dibujar(q1=50.0, q2=50.0, q3=45.0):
+    pts = np.array(directa([q1], [q2], [q3]))[:, 0]
+    mot = motivos(q1, q2, q3)[0]
+    dentro = en_zona(pts[-1], q1)
+    color = "#137333" if not mot else "#d93025"
+    fig = go.Figure(caja_y_mastil() + [
+        go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
+                     marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
+        go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
+                     marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip"),
+        go.Scatter3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], mode="lines+markers", name="Brazo",
+                     line=dict(color=color, width=9), marker=dict(size=4, color=color))])
+    texto = "pose válida (estática)" if not mot else f"NO válida: {mot}"
+    (a, b), (c, d) = ZONA_MEDIDA
+    if not mot and not (a <= q2 <= b and c <= q3 <= d):
+        texto += ", modelo extrapolado"
+    fig.update_layout(
+        title=f"q = ({q1:.0f}°, {q2:.0f}°, {q3:.0f}°): punta en ({pts[-1, 0]:.0f}, {pts[-1, 1]:.0f}, "
+              f"{pts[-1, 2] + CAJA_ALTO:.0f} sobre el piso) mm — {texto}"
+              + (" — en la zona segura" if dentro and not mot else ""),
+        width=900, height=650, margin=dict(l=0, r=0, t=50, b=0), legend=dict(itemsizing="constant"),
+        scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)", zaxis_title="z [mm]",
+                   aspectmode="data", camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
+    display(HTML(fig.to_html(include_plotlyjs="cdn", full_html=False)))   # fig.show() dentro de interact a veces no se ve en Colab
+
+
+sl = lambda v, lim, n: widgets.FloatSlider(value=v, min=lim[0], max=lim[1], step=1, description=n,
+                                           continuous_update=False)
+widgets.interact(dibujar, q1=sl(50, Q1_LIM, "J1 [°]"), q2=sl(50, Q2_LIM, "J2 [°]"), q3=sl(45, Q3_LIM, "J3 [°]"));
+```
+
+<!-- celda -->
+
+Resultado: de 30 000 poses sorteadas dentro de los rangos de las articulaciones, el robot puede tomar ≈ 33 %. La mayoría de las rechazadas salen de la franja del cuatro barras, que es la restricción que más recorta. En las poses válidas, la punta queda de 225 a 720 mm del eje de J1 y de 276 a 811 mm sobre el piso; ≈ 9 % de ellas está fuera de la zona calibrada y es una extrapolación del modelo. La zona segura de las tareas, dibujada sobre la punta, es ≈ 9 % de las poses válidas: es chica porque se limita a la zona donde se midió el ajuste fino del agarre, no porque el brazo no llegue más lejos. No se compara en forma directa con el espacio ideal de las Entregas 3 y 4: aquel mide la muñeca $P_3$ y este la punta de la pinza (174 mm más afuera), y aquel no tenía en cuenta la franja medida ni los choques.
+
+<!-- celda -->
+
 ---
 ## **5. Hardware**
 
@@ -685,7 +859,15 @@ $$
 
 El sistema de visión está documentado en la Entrega 8. En resumen: YOLO26n detecta los limones en la imagen izquierda y la visión estéreo (disparidad SGBM) da su distancia; todo corre en la Raspberry Pi 5. El detector supera el requisito B4 en el conjunto de prueba: P = 0,894 y R = 0,832. En el robot detectó los 3 limones en 20 de 20 imágenes, sin falsos positivos.
 
-Después de la Entrega 8, el detector se reentrenó con limones amarillos y 50 fotos propias: sobre 20 fotos propias da P = 0,929 y R = 0,922. Las dos cámaras quedaron sincronizadas por software (el desfase entre la imagen izquierda y la derecha bajó de 41 ms a 0,03 ms) y la profundidad útil se amplió a 0,40–1,15 m.
+Después de la Entrega 8, el detector cambió dos veces:
+
+| Versión | Fecha | Entrenamiento | Prueba | P | R | mAP50 |
+| :---: | :---: | :--- | :--- | :---: | :---: | :---: |
+| v2 | 28/10 | Roboflow, limones verdes | Conjunto de prueba (Entrega 8) | 0,894 | 0,832 | 0,919 |
+| v3 | 07/11 (en la Pi el 12/11) | Limones amarillos: 915 fotos de Roboflow y 30 propias | 20 fotos propias (validación y prueba) | 0,929 | 0,922 | 0,952 |
+| v4 | 20/11 (en el robot) | YOLO26n ajustado con Optuna, 640 px, 915 fotos de Roboflow y 30 propias | 10 fotos propias (58 limones, confianza 0,40) | 0,963 | 0,948 | 0,967 |
+
+La v4 es la que corre en el robot. Reemplazó a la v3 porque no marca el falso limón que la v3 veía sobre un panel de metal (en 20 de 20 imágenes, con confianza de 0,61 a 0,66) y porque con un limón real da una confianza de 0,86 a 0,97, contra 0,77 de la v3. A cambio usa el doble de CPU: procesa ≈ 2,5 a 4 imágenes por segundo, contra 4 a 7 de la v3. Falla más con limones chicos (R = 0,667) y oscuros (R = 0,789). Como la prueba tiene pocas fotos, sus métricas son una referencia. Las dos cámaras quedaron sincronizadas por software (el desfase entre la imagen izquierda y la derecha bajó de 41 ms a 0,03 ms) y la profundidad útil se amplió a 0,40–1,15 m.
 
 Calibración cámara–brazo (12/11). Para llevar la posición del limón del sistema de la cámara al del brazo, se llevó un limón en la pinza a varios puntos conocidos y se comparó lo que medía la cámara con lo que daba la cinemática. Con eso, el 13/11 el brazo hizo su primer agarre guiado por la visión. Un primer ajuste fino redujo el error lateral de ±2,4 cm a ±1,6 cm.
 
@@ -986,7 +1168,7 @@ display(HTML(
 
 | Requisito | Criterio | Logrado | ¿Cumple? |
 | :--- | :--- | :--- | :---: |
-| B4 · Detección | P y R ≥ 0,80 | P = 0,894, R = 0,832 | Sí |
+| B4 · Detección | P y R ≥ 0,80 | v2 (Entrega 8): P = 0,894, R = 0,832; v4 (en el robot): P = 0,963, R = 0,948 con 10 fotos propias | Sí |
 | B5 · Localización | Error ≤ 35 mm | Máximo de 17 mm en 6 puntos medidos en el laboratorio; con el ajuste de 9 puntos, error típico de ±7 mm lateral, ±9 mm en altura y ±24 mm en profundidad | Sí |
 | Zona de trabajo | Esfera de Ø 300 mm al alcance (E2) | Alcance de hasta 660 mm; 100 % de los limones con 4 paradas (simulado) | Sí |
 | Control de posición | Sin sobrepico, t ≤ 2 s, error ≤ 0,5° (Entrega 6) | J1: 0 %, 1,7 s, 0,3° | Sí |
@@ -1053,15 +1235,15 @@ display(HTML(
 <!-- celda -->
 
 
-Cosecha autónoma con la app (Recolector estático, Rodear árbol e Hilera), lista de reproducción:
+Cosecha autónoma con la app, lista de reproducción "Entrega 9 Robótica 1" (por ahora, el modo Hilera; se suman los videos de las otras tareas):
 
-[![Cosecha autónoma](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://www.youtube.com/playlist?list=LISTA_ID)
+[![Cosecha autónoma](https://img.youtube.com/vi/-SlHta1B4U8/hqdefault.jpg)](https://www.youtube.com/playlist?list=PLfR0IEEcg7ws)
 
 Sistema de visión (Entrega 8):
 
 [![Visión](https://img.youtube.com/vi/bvTBD7E0DD0/hqdefault.jpg)](https://youtu.be/bvTBD7E0DD0)
 
-Simulación en Gazebo (Entrega 7): el robot completo en una hilera virtual de limoneros, con la misma cinemática inversa y la misma lógica de misión que el robot real.
+Simulación en Gazebo (Entrega 7): el robot completo en una hilera virtual de limoneros, con la cinemática inversa del paquete `brazo_ik` y la máquina de estados de la misión.
 
 [![Gazebo](https://img.youtube.com/vi/1bYreQDusFI/hqdefault.jpg)](https://youtu.be/1bYreQDusFI)
 
@@ -1078,7 +1260,7 @@ Otros videos del proyecto, en orden de entrega:
 | 7 | [Lista de reproducción de lazo cerrado](https://www.youtube.com/playlist?list=PLQCLakFxinI0) |
 | 7 | [Simulación en Gazebo](https://youtu.be/1bYreQDusFI) |
 | 8 | [Demo del sistema de visión](https://youtu.be/bvTBD7E0DD0) |
-| 9 | [Lista de reproducción de la cosecha autónoma](https://www.youtube.com/playlist?list=LISTA_ID) |
+| 9 | [Lista de reproducción de la cosecha autónoma](https://www.youtube.com/playlist?list=PLfR0IEEcg7ws) |
 
 
 <!-- celda -->
