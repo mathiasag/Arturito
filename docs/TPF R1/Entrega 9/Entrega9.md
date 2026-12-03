@@ -615,192 +615,199 @@ La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como 
 import numpy as np
 import plotly.graph_objects as go
 import ipywidgets as widgets
-
-# Modelo de la punta (centro de la pinza), ajustado a 19 poses filmadas (11/11) y a la biela nueva (30/11)
-L2, H_HOMBRO = 350.22, 165.0                   # hombro -> codo; hombro sobre la tapa
-C2 = [120.684234, -1.028798, -0.093438]        # ángulo del brazo: lineal en (q2, q3)
-C3 = [-47.0834788, 1.37310198, -2.31157074, -0.0347613, 0.0276232, 0.01223071]   # antebrazo: cuadrático
-L3, PINZA = 328.58, (174.05, 31.17)            # codo -> muñeca; muñeca -> punta (afuera, arriba)
-Q1_CERO, Q1_ESCALA = 2.8, 90.0 / (86.1 - 2.8)  # J1: 0 real = a la izquierda, 90 real = al frente
-
-# Límites medidos en el robot
-Q1_LIM, Q2_LIM, Q3_LIM = (3.0, 108.0), (3.0, 80.0), (3.0, 98.5)   # J1 abierta hasta 108° (el mástil)
-FRANJA_ARRIBA = [(0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4),
-                 (45.2, 51.9), (55.0, 71.7), (62.0, 79.4), (70.3, 89.5), (79.6, 88.4)]   # (q2, q3 máx), 30/11
-FRANJA_ABAJO = [(50.0, 1.0), (56.1, 18.0), (61.5, 21.1), (70.5, 28.35), (75.6, 34.5), (80.0, 57.5)]  # (q2, q3 mín)
-Q3_MENOS_Q2_MIN, MARGEN_FRANJA = -34.0, 1.0
-CAJA_ALTO, MASTIL, MARGEN = 230.0, (300.0, 240.0, 25.0), 30.0      # caja, mástil (x, y, radio), aire
-# Zona segura de Rodear árbol e Hilera (sección 9): distancia a J1, ángulo hacia adelante y altura sobre el piso
-ZONA_R, ZONA_ANG, ZONA_PISO = (450, 620), (8, 51), (326, 562)
-# (la tarea la aplica al centro del limón según la visión; acá se dibuja sobre la punta, como aproximación)
-ZONA_MEDIDA = ((9.0, 79.0), (4.0, 76.0))      # q2, q3 de las poses de calibración: afuera, el modelo extrapola
-
-
-def plano(q2, q3):
-    """(q2, q3) -> codo, muñeca y punta en el plano del brazo (r afuera, z arriba) desde el hombro [mm]."""
-    q2, q3 = np.asarray(q2, float), np.asarray(q3, float)
-    a2 = np.radians(C2[0] + C2[1]*q2 + C2[2]*q3)
-    a3 = np.radians(C3[0] + C3[1]*q2 + C3[2]*q3 + C3[3]*q2*q3 + C3[4]*q3**2 + C3[5]*q2**2)
-    codo = np.stack([L2*np.cos(a2), L2*np.sin(a2)], -1)
-    muneca = codo + L3*np.stack([np.cos(a3), np.sin(a3)], -1)
-    return codo, muneca, muneca + np.array(PINZA)
-
-
-def al_robot(q1, rz):
-    a = np.radians((np.asarray(q1, float) - Q1_CERO) * Q1_ESCALA)
-    return np.stack([-rz[..., 0]*np.cos(a), rz[..., 0]*np.sin(a), H_HOMBRO + rz[..., 1]], -1)
-
-
-def directa(q1, q2, q3):
-    """Grados del encoder -> puntos [pie, hombro, codo, muñeca, punta] en el marco del robot."""
-    codo, muneca, punta = plano(q2, q3)
-    cero = np.zeros_like(punta)
-    pie = al_robot(q1, cero) - np.array([0, 0, H_HOMBRO])
-    return [pie] + [al_robot(q1, p) for p in (cero, codo, muneca, punta)]
-
-
-def sobre_la_tapa(x, y, m):
-    """La tapa es una T: angosta atrás (donde está J1) y ancha adelante."""
-    angosta = (-90 - m <= y) & (y <= 80 + m) & (-90 - m <= x) & (x <= 250 + m)
-    ancha = (80 - m <= y) & (y <= 310 + m) & (-120 - m <= x) & (x <= 280 + m)
-    return angosta | ancha
-
-
-def motivos(q1, q2, q3):
-    """Vector de motivos de rechazo (cadena vacía = pose válida)."""
-    q1, q2, q3 = np.broadcast_arrays(*(np.atleast_1d(np.asarray(v, float)) for v in (q1, q2, q3)))
-    m = np.full(q1.shape, "", dtype=object)
-    def marcar(cond, texto):
-        m[cond & (m == "")] = texto
-    for q, (lo, hi), n in ((q1, Q1_LIM, "J1"), (q2, Q2_LIM, "J2"), (q3, Q3_LIM, "J3")):
-        marcar((q < lo) | (q > hi), f"{n} fuera de su rango")
-    arriba = np.interp(q2, *zip(*FRANJA_ARRIBA))
-    abajo = np.where(q2 < FRANJA_ABAJO[0][0], -np.inf, np.interp(q2, *zip(*FRANJA_ABAJO)))
-    marcar(q3 > arriba - MARGEN_FRANJA, "fuera de la franja del cuatro barras (arriba)")
-    marcar(q3 < abajo + MARGEN_FRANJA, "fuera de la franja del cuatro barras (abajo)")
-    marcar(q3 - q2 < Q3_MENOS_Q2_MIN + MARGEN_FRANJA, "J3 no queda firme (q3 - q2)")
-    pts = directa(q1, q2, q3)[1:]
-    for a, b in zip(pts[:-1], pts[1:]):          # tramos hombro-codo-muñeca-punta
-        for t in np.linspace(0, 1, 36):
-            x, y, z = np.moveaxis(a + t*(b - a), -1, 0)
-            marcar(sobre_la_tapa(x, y, MARGEN) & (z < MARGEN) & (np.hypot(x, y) > 120), "choca con la caja")
-            marcar(np.hypot(x - MASTIL[0], y - MASTIL[1]) < MASTIL[2] + MARGEN, "choca con el mástil")
-            marcar(z < -CAJA_ALTO + MARGEN, "choca con el piso")
-    return m
-
-
-def en_zona(P, q1):
-    r, ang, piso = np.hypot(P[..., 0], P[..., 1]), (q1 - Q1_CERO)*Q1_ESCALA, P[..., 2] + CAJA_ALTO
-    return ((ZONA_R[0] <= r) & (r <= ZONA_R[1]) & (ZONA_ANG[0] <= ang) & (ang <= ZONA_ANG[1])
-            & (ZONA_PISO[0] <= piso) & (piso <= ZONA_PISO[1]))
-
-
-# Espacio de trabajo: se sortean poses dentro de los rangos de las articulaciones y se quedan las válidas
-rng = np.random.default_rng(1)
-N = 30000
-Q = np.column_stack([rng.uniform(*Q1_LIM, N), rng.uniform(*Q2_LIM, N), rng.uniform(*Q3_LIM, N)])
-M = motivos(*Q.T)
-ok = M == ""
-Qv = Q[ok]
-W = directa(*Qv.T)[-1]
-Z = en_zona(W, Qv[:, 0])
-r_w = np.hypot(W[:, 0], W[:, 1])
-extrapola = ~((ZONA_MEDIDA[0][0] <= Qv[:, 1]) & (Qv[:, 1] <= ZONA_MEDIDA[0][1])
-              & (ZONA_MEDIDA[1][0] <= Qv[:, 2]) & (Qv[:, 2] <= ZONA_MEDIDA[1][1]))
-
-print(f"Poses válidas: {ok.sum()} de {N} ({100*ok.mean():.0f} %)")
-for texto in sorted(set(M[~ok])):
-    print(f"  rechazadas por {texto}: {100*np.mean(M == texto):.1f} %")
-print(f"Válidas fuera de la zona calibrada (el modelo extrapola): {100*extrapola.mean():.0f} %")
-print(f"En las poses válidas, la punta queda de {r_w.min():.0f} a {r_w.max():.0f} mm del eje de J1; "
-      f"altura sobre el piso: {W[:, 2].min() + CAJA_ALTO:.0f} a {W[:, 2].max() + CAJA_ALTO:.0f} mm")
-print(f"Dentro de la zona segura de las tareas: {Z.sum()} poses ({100*Z.mean():.0f} % de las válidas)")
-
-
-def caja_y_mastil():
-    """Contorno de la tapa en T (arriba y abajo), el mástil y el piso, como trazas de plotly."""
-    xs = [-90, 250, 250, 280, 280, -120, -120, -90, -90]
-    ys = [-90, -90, 80, 80, 310, 310, 80, 80, -90]
-    t = [go.Scatter3d(x=xs, y=ys, z=[z]*len(xs), mode="lines", line=dict(color="saddlebrown", width=4),
-                      name="Caja (tapa y base)" if z == 0 else None, showlegend=z == 0, hoverinfo="skip")
-         for z in (0, -CAJA_ALTO)]
-    ang = np.linspace(0, 2*np.pi, 25)
-    for z in (-CAJA_ALTO, 600):
-        t.append(go.Scatter3d(x=MASTIL[0] + MASTIL[2]*np.cos(ang), y=MASTIL[1] + MASTIL[2]*np.sin(ang),
-                              z=[z]*25, mode="lines", line=dict(color="gray", width=4),
-                              name="Mástil de las cámaras" if z == 600 else None, showlegend=z == 600,
-                              hoverinfo="skip"))
-    t.append(go.Mesh3d(x=[-900, 600, 600, -900], y=[-500, -500, 900, 900], z=[-CAJA_ALTO]*4,
-                       i=[0, 0], j=[1, 2], k=[2, 3], color="lightgray", opacity=0.25, name="Piso",
-                       hoverinfo="skip"))
-    return t
-
-
-def estado(q1, q2, q3):
-    """Puntos del brazo, texto y color para una pose (grados del encoder)."""
-    pts = np.array(directa([q1], [q2], [q3]))[:, 0]
-    mot = motivos(q1, q2, q3)[0]
-    texto = "pose válida (estática)" if not mot else f"NO válida: {mot}"
-    (a, b), (c, d) = ZONA_MEDIDA
-    if not mot and not (a <= q2 <= b and c <= q3 <= d):
-        texto += ", modelo extrapolado"
-    if not mot and en_zona(pts[-1], q1):
-        texto += ", en la zona segura"
-    titulo = (f"q = ({q1:.0f}°, {q2:.0f}°, {q3:.0f}°): punta en ({pts[-1, 0]:.0f}, {pts[-1, 1]:.0f}) mm, "
-              f"{pts[-1, 2] + CAJA_ALTO:.0f} mm sobre el piso — {texto}")
-    return pts, titulo, "#137333" if not mot else "#d93025"
-
-
-# 1) Vista 3D (se puede girar con el mouse), con el brazo en una pose de cosecha
-pts, titulo, color = estado(50, 50, 45)
-fig = go.Figure(caja_y_mastil() + [
-    go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
-                 marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
-    go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
-                 marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip"),
-    go.Scatter3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], mode="lines+markers", name="Brazo",
-                 line=dict(color=color, width=9), marker=dict(size=4, color=color))])
-fig.update_layout(title=titulo, width=900, height=650, margin=dict(l=0, r=0, t=50, b=0),
-                  legend=dict(itemsizing="constant"),
-                  scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)",
-                             zaxis_title="z [mm]", aspectmode="data",
-                             camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
-fig.show()
-
-
-# 2) Mover el brazo con los controles: vista superior y vista lateral (matplotlib, se ve siempre en Colab)
 import matplotlib.pyplot as plt
 
-TAPA = ([-90, 250, 250, 280, 280, -120, -120, -90, -90], [-90, -90, 80, 80, 310, 310, 80, 80, -90])
+
+def espacio_real():
+    """Todo queda adentro de esta función para no pisar las variables del modelo ideal (Q1_LIM, W, ...)."""
+
+    # Modelo de la punta (centro de la pinza), ajustado a 19 poses filmadas (11/11) y a la biela nueva (30/11)
+    L2, H_HOMBRO = 350.22, 165.0                   # hombro -> codo; hombro sobre la tapa
+    C2 = [120.684234, -1.028798, -0.093438]        # ángulo del brazo: lineal en (q2, q3)
+    C3 = [-47.0834788, 1.37310198, -2.31157074, -0.0347613, 0.0276232, 0.01223071]   # antebrazo: cuadrático
+    L3, PINZA = 328.58, (174.05, 31.17)            # codo -> muñeca; muñeca -> punta (afuera, arriba)
+    Q1_CERO, Q1_ESCALA = 2.8, 90.0 / (86.1 - 2.8)  # J1: 0 real = a la izquierda, 90 real = al frente
+
+    # Límites medidos en el robot
+    Q1_LIM, Q2_LIM, Q3_LIM = (3.0, 108.0), (3.0, 80.0), (3.0, 98.5)   # J1 abierta hasta 108° (el mástil)
+    FRANJA_ARRIBA = [(0, 0.5), (3.4, 1.05), (5.8, 8.1), (10.6, 10.3), (15.1, 15.4), (21.0, 20.3), (30.4, 32.4),
+                     (45.2, 51.9), (55.0, 71.7), (62.0, 79.4), (70.3, 89.5), (79.6, 88.4)]   # (q2, q3 máx), 30/11
+    FRANJA_ABAJO = [(50.0, 1.0), (56.1, 18.0), (61.5, 21.1), (70.5, 28.35), (75.6, 34.5), (80.0, 57.5)]  # (q2, q3 mín)
+    Q3_MENOS_Q2_MIN, MARGEN_FRANJA = -34.0, 1.0
+    CAJA_ALTO, MASTIL, MARGEN = 230.0, (300.0, 240.0, 25.0), 30.0      # caja, mástil (x, y, radio), aire
+    # Zona segura de Rodear árbol e Hilera (sección 9): distancia a J1, ángulo hacia adelante y altura sobre el piso
+    ZONA_R, ZONA_ANG, ZONA_PISO = (450, 620), (8, 51), (326, 562)
+    # (la tarea la aplica al centro del limón según la visión; acá se dibuja sobre la punta, como aproximación)
+    ZONA_MEDIDA = ((9.0, 79.0), (4.0, 76.0))      # q2, q3 de las poses de calibración: afuera, el modelo extrapola
 
 
-def dibujar_pose(q1=50.0, q2=50.0, q3=45.0):
-    pts, titulo, color = estado(q1, q2, q3)
-    fig, ax = plt.subplots(1, 2, figsize=(13, 5.5))
-    ax[0].scatter(W[~Z, 0], W[~Z, 1], s=1, color="royalblue", alpha=0.08)
-    ax[0].scatter(W[Z, 0], W[Z, 1], s=2, color="orange", alpha=0.5, label="Zona segura de las tareas")
-    ax[0].plot(*TAPA, color="saddlebrown", lw=2, label="Tapa de la caja")
-    ax[0].add_patch(plt.Circle(MASTIL[:2], MASTIL[2], color="gray", label="Mástil"))
-    ax[0].plot(pts[:, 0], pts[:, 1], "-o", color=color, lw=4, ms=5, label="Brazo")
-    ax[0].set(xlabel="x [mm] (derecha)", ylabel="y [mm] (adelante)", title="Vista superior", aspect="equal")
-    r = lambda P: np.hypot(P[..., 0], P[..., 1])
-    ax[1].scatter(r(W[~Z]), W[~Z, 2] + CAJA_ALTO, s=1, color="royalblue", alpha=0.08)
-    ax[1].scatter(r(W[Z]), W[Z, 2] + CAJA_ALTO, s=2, color="orange", alpha=0.5)
-    ax[1].axhline(0, color="gray", lw=2, label="Piso")
-    ax[1].axhline(CAJA_ALTO, color="saddlebrown", lw=1, ls="--", label="Altura de la tapa")
-    ax[1].plot(r(pts), pts[:, 2] + CAJA_ALTO, "-o", color=color, lw=4, ms=5)
-    ax[1].set(xlabel="Distancia al eje de J1 [mm]", ylabel="Altura sobre el piso [mm]",
-              title="Vista lateral (plano del brazo)", aspect="equal")
-    for a in ax:
-        a.grid(alpha=0.3)
-        a.legend(loc="best", fontsize=8)
-    fig.suptitle(titulo, color=color, fontsize=10)
-    plt.tight_layout(); plt.show()
+    def plano(q2, q3):
+        """(q2, q3) -> codo, muñeca y punta en el plano del brazo (r afuera, z arriba) desde el hombro [mm]."""
+        q2, q3 = np.asarray(q2, float), np.asarray(q3, float)
+        a2 = np.radians(C2[0] + C2[1]*q2 + C2[2]*q3)
+        a3 = np.radians(C3[0] + C3[1]*q2 + C3[2]*q3 + C3[3]*q2*q3 + C3[4]*q3**2 + C3[5]*q2**2)
+        codo = np.stack([L2*np.cos(a2), L2*np.sin(a2)], -1)
+        muneca = codo + L3*np.stack([np.cos(a3), np.sin(a3)], -1)
+        return codo, muneca, muneca + np.array(PINZA)
 
 
-sl = lambda v, lim, n: widgets.FloatSlider(value=v, min=lim[0], max=lim[1], step=1, description=n,
-                                           continuous_update=False)
-widgets.interact(dibujar_pose, q1=sl(50, Q1_LIM, "J1 [°]"), q2=sl(50, Q2_LIM, "J2 [°]"), q3=sl(45, Q3_LIM, "J3 [°]"));
+    def al_robot(q1, rz):
+        a = np.radians((np.asarray(q1, float) - Q1_CERO) * Q1_ESCALA)
+        return np.stack([-rz[..., 0]*np.cos(a), rz[..., 0]*np.sin(a), H_HOMBRO + rz[..., 1]], -1)
+
+
+    def directa(q1, q2, q3):
+        """Grados del encoder -> puntos [pie, hombro, codo, muñeca, punta] en el marco del robot."""
+        codo, muneca, punta = plano(q2, q3)
+        cero = np.zeros_like(punta)
+        pie = al_robot(q1, cero) - np.array([0, 0, H_HOMBRO])
+        return [pie] + [al_robot(q1, p) for p in (cero, codo, muneca, punta)]
+
+
+    def sobre_la_tapa(x, y, m):
+        """La tapa es una T: angosta atrás (donde está J1) y ancha adelante."""
+        angosta = (-90 - m <= y) & (y <= 80 + m) & (-90 - m <= x) & (x <= 250 + m)
+        ancha = (80 - m <= y) & (y <= 310 + m) & (-120 - m <= x) & (x <= 280 + m)
+        return angosta | ancha
+
+
+    def motivos(q1, q2, q3):
+        """Vector de motivos de rechazo (cadena vacía = pose válida)."""
+        q1, q2, q3 = np.broadcast_arrays(*(np.atleast_1d(np.asarray(v, float)) for v in (q1, q2, q3)))
+        m = np.full(q1.shape, "", dtype=object)
+        def marcar(cond, texto):
+            m[cond & (m == "")] = texto
+        for q, (lo, hi), n in ((q1, Q1_LIM, "J1"), (q2, Q2_LIM, "J2"), (q3, Q3_LIM, "J3")):
+            marcar((q < lo) | (q > hi), f"{n} fuera de su rango")
+        arriba = np.interp(q2, *zip(*FRANJA_ARRIBA))
+        abajo = np.where(q2 < FRANJA_ABAJO[0][0], -np.inf, np.interp(q2, *zip(*FRANJA_ABAJO)))
+        marcar(q3 > arriba - MARGEN_FRANJA, "fuera de la franja del cuatro barras (arriba)")
+        marcar(q3 < abajo + MARGEN_FRANJA, "fuera de la franja del cuatro barras (abajo)")
+        marcar(q3 - q2 < Q3_MENOS_Q2_MIN + MARGEN_FRANJA, "J3 no queda firme (q3 - q2)")
+        pts = directa(q1, q2, q3)[1:]
+        for a, b in zip(pts[:-1], pts[1:]):          # tramos hombro-codo-muñeca-punta
+            for t in np.linspace(0, 1, 36):
+                x, y, z = np.moveaxis(a + t*(b - a), -1, 0)
+                marcar(sobre_la_tapa(x, y, MARGEN) & (z < MARGEN) & (np.hypot(x, y) > 120), "choca con la caja")
+                marcar(np.hypot(x - MASTIL[0], y - MASTIL[1]) < MASTIL[2] + MARGEN, "choca con el mástil")
+                marcar(z < -CAJA_ALTO + MARGEN, "choca con el piso")
+        return m
+
+
+    def en_zona(P, q1):
+        r, ang, piso = np.hypot(P[..., 0], P[..., 1]), (q1 - Q1_CERO)*Q1_ESCALA, P[..., 2] + CAJA_ALTO
+        return ((ZONA_R[0] <= r) & (r <= ZONA_R[1]) & (ZONA_ANG[0] <= ang) & (ang <= ZONA_ANG[1])
+                & (ZONA_PISO[0] <= piso) & (piso <= ZONA_PISO[1]))
+
+
+    # Espacio de trabajo: se sortean poses dentro de los rangos de las articulaciones y se quedan las válidas
+    rng = np.random.default_rng(1)
+    N = 30000
+    Q = np.column_stack([rng.uniform(*Q1_LIM, N), rng.uniform(*Q2_LIM, N), rng.uniform(*Q3_LIM, N)])
+    M = motivos(*Q.T)
+    ok = M == ""
+    Qv = Q[ok]
+    W = directa(*Qv.T)[-1]
+    Z = en_zona(W, Qv[:, 0])
+    r_w = np.hypot(W[:, 0], W[:, 1])
+    extrapola = ~((ZONA_MEDIDA[0][0] <= Qv[:, 1]) & (Qv[:, 1] <= ZONA_MEDIDA[0][1])
+                  & (ZONA_MEDIDA[1][0] <= Qv[:, 2]) & (Qv[:, 2] <= ZONA_MEDIDA[1][1]))
+
+    print(f"Poses válidas: {ok.sum()} de {N} ({100*ok.mean():.0f} %)")
+    for texto in sorted(set(M[~ok])):
+        print(f"  rechazadas por {texto}: {100*np.mean(M == texto):.1f} %")
+    print(f"Válidas fuera de la zona calibrada (el modelo extrapola): {100*extrapola.mean():.0f} %")
+    print(f"En las poses válidas, la punta queda de {r_w.min():.0f} a {r_w.max():.0f} mm del eje de J1; "
+          f"altura sobre el piso: {W[:, 2].min() + CAJA_ALTO:.0f} a {W[:, 2].max() + CAJA_ALTO:.0f} mm")
+    print(f"Dentro de la zona segura de las tareas: {Z.sum()} poses ({100*Z.mean():.0f} % de las válidas)")
+
+
+    def caja_y_mastil():
+        """Contorno de la tapa en T (arriba y abajo), el mástil y el piso, como trazas de plotly."""
+        xs = [-90, 250, 250, 280, 280, -120, -120, -90, -90]
+        ys = [-90, -90, 80, 80, 310, 310, 80, 80, -90]
+        t = [go.Scatter3d(x=xs, y=ys, z=[z]*len(xs), mode="lines", line=dict(color="saddlebrown", width=4),
+                          name="Caja (tapa y base)" if z == 0 else None, showlegend=z == 0, hoverinfo="skip")
+             for z in (0, -CAJA_ALTO)]
+        ang = np.linspace(0, 2*np.pi, 25)
+        for z in (-CAJA_ALTO, 600):
+            t.append(go.Scatter3d(x=MASTIL[0] + MASTIL[2]*np.cos(ang), y=MASTIL[1] + MASTIL[2]*np.sin(ang),
+                                  z=[z]*25, mode="lines", line=dict(color="gray", width=4),
+                                  name="Mástil de las cámaras" if z == 600 else None, showlegend=z == 600,
+                                  hoverinfo="skip"))
+        t.append(go.Mesh3d(x=[-900, 600, 600, -900], y=[-500, -500, 900, 900], z=[-CAJA_ALTO]*4,
+                           i=[0, 0], j=[1, 2], k=[2, 3], color="lightgray", opacity=0.25, name="Piso",
+                           hoverinfo="skip"))
+        return t
+
+
+    def estado(q1, q2, q3):
+        """Puntos del brazo, texto y color para una pose (grados del encoder)."""
+        pts = np.array(directa([q1], [q2], [q3]))[:, 0]
+        mot = motivos(q1, q2, q3)[0]
+        texto = "pose válida (estática)" if not mot else f"NO válida: {mot}"
+        (a, b), (c, d) = ZONA_MEDIDA
+        if not mot and not (a <= q2 <= b and c <= q3 <= d):
+            texto += ", modelo extrapolado"
+        if not mot and en_zona(pts[-1], q1):
+            texto += ", en la zona segura"
+        titulo = (f"q = ({q1:.0f}°, {q2:.0f}°, {q3:.0f}°): punta en ({pts[-1, 0]:.0f}, {pts[-1, 1]:.0f}) mm, "
+                  f"{pts[-1, 2] + CAJA_ALTO:.0f} mm sobre el piso — {texto}")
+        return pts, titulo, "#137333" if not mot else "#d93025"
+
+
+    # 1) Vista 3D (se puede girar con el mouse), con el brazo en una pose de cosecha
+    pts, titulo, color = estado(50, 50, 45)
+    fig = go.Figure(caja_y_mastil() + [
+        go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
+                     marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
+        go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
+                     marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip"),
+        go.Scatter3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], mode="lines+markers", name="Brazo",
+                     line=dict(color=color, width=9), marker=dict(size=4, color=color))])
+    fig.update_layout(title=titulo, width=900, height=650, margin=dict(l=0, r=0, t=50, b=0),
+                      legend=dict(itemsizing="constant"),
+                      scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)",
+                                 zaxis_title="z [mm]", aspectmode="data",
+                                 camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
+    fig.show()
+
+
+    # 2) Mover el brazo con los controles: vista superior y vista lateral (matplotlib, se ve siempre en Colab)
+
+    TAPA = ([-90, 250, 250, 280, 280, -120, -120, -90, -90], [-90, -90, 80, 80, 310, 310, 80, 80, -90])
+
+
+    def dibujar_pose(q1=50.0, q2=50.0, q3=45.0):
+        pts, titulo, color = estado(q1, q2, q3)
+        fig, ax = plt.subplots(1, 2, figsize=(13, 5.5))
+        ax[0].scatter(W[~Z, 0], W[~Z, 1], s=1, color="royalblue", alpha=0.08)
+        ax[0].scatter(W[Z, 0], W[Z, 1], s=2, color="orange", alpha=0.5, label="Zona segura de las tareas")
+        ax[0].plot(*TAPA, color="saddlebrown", lw=2, label="Tapa de la caja")
+        ax[0].add_patch(plt.Circle(MASTIL[:2], MASTIL[2], color="gray", label="Mástil"))
+        ax[0].plot(pts[:, 0], pts[:, 1], "-o", color=color, lw=4, ms=5, label="Brazo")
+        ax[0].set(xlabel="x [mm] (derecha)", ylabel="y [mm] (adelante)", title="Vista superior", aspect="equal")
+        r = lambda P: np.hypot(P[..., 0], P[..., 1])
+        ax[1].scatter(r(W[~Z]), W[~Z, 2] + CAJA_ALTO, s=1, color="royalblue", alpha=0.08)
+        ax[1].scatter(r(W[Z]), W[Z, 2] + CAJA_ALTO, s=2, color="orange", alpha=0.5)
+        ax[1].axhline(0, color="gray", lw=2, label="Piso")
+        ax[1].axhline(CAJA_ALTO, color="saddlebrown", lw=1, ls="--", label="Altura de la tapa")
+        ax[1].plot(r(pts), pts[:, 2] + CAJA_ALTO, "-o", color=color, lw=4, ms=5)
+        ax[1].set(xlabel="Distancia al eje de J1 [mm]", ylabel="Altura sobre el piso [mm]",
+                  title="Vista lateral (plano del brazo)", aspect="equal")
+        for a in ax:
+            a.grid(alpha=0.3)
+            a.legend(loc="best", fontsize=8)
+        fig.suptitle(titulo, color=color, fontsize=10)
+        plt.tight_layout(); plt.show()
+
+
+    sl = lambda v, lim, n: widgets.FloatSlider(value=v, min=lim[0], max=lim[1], step=1, description=n,
+                                               continuous_update=False)
+    widgets.interact(dibujar_pose, q1=sl(50, Q1_LIM, "J1 [°]"), q2=sl(50, Q2_LIM, "J2 [°]"), q3=sl(45, Q3_LIM, "J3 [°]"));
+
+
+espacio_real()
 ```
 
 <!-- celda -->
