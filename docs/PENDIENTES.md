@@ -1,6 +1,6 @@
 # Próximos pasos
 
-Movido de `RULES.md` §7 el 22/10. Fecha límite: **viernes 4/12/2026** (demo; era el 27/11). Estado: `ESTADO.md`.
+Movido de `RULES.md` §7 el 22/10. Fecha límite: **jueves 17/12/2026** (presentación final; era el 4/12 y antes el 27/11). Estado: `ESTADO.md`.
 
 0000w. **Para la demo (viernes 4/12), en orden:**
    1. **ArUco:** escribir el chequeo de la cámara (3-4 poses fijas, basado en `~/fotos_aruco/sesion_aruco.py`, con el

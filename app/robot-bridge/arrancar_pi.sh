@@ -46,6 +46,9 @@ else
   echo "no veo la WROOM ($BRAZO)"
 fi
 
+# 3/12: relanza un agente si se muere (o si el USB de la placa vuelve); log en ~/logs/vigilar_agentes.log
+pgrep -f "[v]igilar_agentes.sh" > /dev/null || nohup setsid bash "$DIR/vigilar_agentes.sh" > /dev/null 2>&1 < /dev/null &
+
 bash ~/scripts/vision.sh
 
 if pgrep -f "run_pi.py --source ros2 --physical-manual" > /dev/null; then

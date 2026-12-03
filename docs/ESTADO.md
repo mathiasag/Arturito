@@ -1,6 +1,6 @@
 # Estado actual (al 2026-12-03)
 
-Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la demo del **viernes 4/12**: `PENDIENTES.md`.
+Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la presentación final del **jueves 17/12**: `PENDIENTES.md`.
 
 ## Avance
 - **3/12:** **ajuste fino nuevo de 9 puntos** (el soporte de las cámaras se había movido; ya está fijado). Hilera y

@@ -62,7 +62,10 @@ DEFAULT_MAX_AGE_MS = 500
 # base: /base/estado llega a 2 Hz por micro-ROS best effort; 1100 ms tolera una muestra perdida (antes 650: cortaba)
 # arm: /brazo/estado a 10 Hz; con la Pi cargada (planificador arrancando) hubo un hueco > 350 ms al abrir el mando
 # de la recolección (21/11): 600 ms = 6 muestras
-MAX_AGE_BY_SOURCE_MS = {'base': 1100, 'battery': 1250, 'arm': 600}
+# battery: /battery llega a 1 Hz; con 1250 ms una muestra perdida o una reconexión de la S3 cortaba el homing
+# (3/12: BATTERY_TOO_OLD dos veces moviendo el brazo). 3500 ms = 3 muestras; la tensión cambia lento y el filtro de
+# batería baja ya espera 3 s
+MAX_AGE_BY_SOURCE_MS = {'base': 1100, 'battery': 3500, 'arm': 600}
 
 
 def watchdog_standby(state, *, armed=False, allow_released=False):
