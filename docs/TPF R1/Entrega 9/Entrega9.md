@@ -1275,6 +1275,14 @@ display(HTML(
 | :--- | :--- |
 | Sensor de corriente en el servo de la pinza | Saber si el limón quedó agarrado (la corriente sube al apretarlo) y limitar la fuerza de cierre, en lugar de fijarla solo por la posición del servo |
 
+El sensor elegido es un módulo ACS712 de 5 A (efecto Hall, 185 mV/A, Fig. 14), en serie con la alimentación de 6 V del servo de la pinza y leído por un ADC del ESP32 del brazo.
+
+<p align="center">
+  <img src="https://lh3.googleusercontent.com/d/ID_FIG14=w2400" width="300">
+  <br>
+  <b>Fig. 14.</b> Módulo sensor de corriente ACS712 de 5 A previsto para el servo de la pinza.
+</p>
+
 <!-- celda -->
 
 ---
