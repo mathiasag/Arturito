@@ -143,7 +143,7 @@ El concepto es el mismo que el de los robots industriales de paletizado, como el
 </p>
 
 <p align="center">
-<img src="https://lh3.googleusercontent.com/d/1tK-Exy4lDFm6lsfGo4_lwc0GZq7aFUZE=w2401" width="800">
+<img src="https://lh3.googleusercontent.com/d/1td_e7FDFk147raequAbt8UfOK3QgaofG=w2400" width="800">
   <br>
   <b>Fig. 4.</b> Cuatro barras del codo con el balancín rojo de 90 mm del diseño final, a escala.
 </p>
@@ -214,7 +214,7 @@ La pinza agarra el limón, tracciona 2 cm para tensar el pedúnculo y gira para 
 </p>
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/1YLf9pOiHRA8cda8ZZT-QvY4TNR__Y8Fn=w2400" width="400">
+  <img src="https://lh3.googleusercontent.com/d/ID_PINZA=w2400" width="400">
   <br>
   <b>Fig. 6.</b> Diseño final de la pinza con la muñeca (J4).
 </p>
