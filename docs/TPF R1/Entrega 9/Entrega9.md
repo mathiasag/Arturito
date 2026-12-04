@@ -50,9 +50,9 @@ Esta versión (1.1) actualiza el informe al 03/12: la cosecha se maneja desde la
 
 
 <p align="center">
-<img src="https://drive.google.com/uc?export=view&id=1CUmff9ExtZHR_bXWc9y8raOICxY9rA8u" width="500">
+<img src="https://lh3.googleusercontent.com/d/ID_FIG01=w2400" width="500">
   <br>
-  <b>Fig. 1.</b> El robot «Arturito R2D2» con el brazo, la pinza y el mástil de las cámaras.
+  <b>Fig. 1.</b> El robot «Arturito R2D2» cosechando afuera: brazo, pinza, mástil de las cámaras y canasta con los limones.
 </p>
 
 <!-- celda -->
@@ -824,7 +824,7 @@ Resultado: de 30 000 poses sorteadas dentro de los rangos de las articulaciones,
 El robot tiene una computadora principal, la Raspberry Pi 5, y dos microcontroladores: un ESP32-S3 para la base y un ESP32-WROOM-32D para el brazo, conectados por ROS 2 (micro-ROS por USB).
 
 <p align="center">
-<img src="https://drive.google.com/uc?export=view&id=1ispwPl2vsUkrCF3LvlRKFz_b7IFxCvLY" width="800">
+<img src="https://lh3.googleusercontent.com/d/1ispwPl2vsUkrCF3LvlRKFz_b7IFxCvLY=w2401" width="800">
   <br>
   <b>Fig. 6.</b> Diagrama de conexión de las partes del robot.
 </p>
@@ -1021,7 +1021,13 @@ La Raspberry Pi 5 corre la visión y la misión en ROS 2 Jazzy y envía las órd
 | Rodear árbol | Cosechar en 4 paradas alrededor del árbol |
 | Hilera | Cosechar una hilera de 1, 2 o 3 árboles |
 
-Antes de cualquier tarea: homing del brazo, base armada, visión con profundidad y el robot con el lidar mirando la maceta (sección 8).
+Antes de cualquier tarea: homing del brazo, base armada, visión con profundidad y el robot con el lidar mirando la maceta (sección 8). La Fig. 14 resume las tres tareas vistas de arriba.
+
+<p align="center">
+  <img src="https://lh3.googleusercontent.com/d/ID_FIG14=w2400" width="900">
+  <br>
+  <b>Fig. 14.</b> Las tres tareas de cosecha vistas de arriba, con el lidar midiendo la distancia a la maceta (esquema sin escala).
+</p>
 
 #### Tarea 1: Recolector estático
 
@@ -1056,6 +1062,12 @@ Es la tarea más parecida al trabajo en un huerto: el robot recorre una hilera d
 3. Va al árbol siguiente por la línea de la hilera, que fija con la posición del primer árbol medida con el lidar. Para 20 cm antes, avanza de a 5 cm hasta que el lidar ve la maceta y se pone frente a su centro. Si la pierde al corregir, retrocede 15 cm y la busca otra vez.
 
 Al terminar el último árbol vuelve al inicio por la derecha de la hilera (necesita ≈ 1,4 m libres de ese lado).
+
+<p align="center">
+  <img src="https://lh3.googleusercontent.com/d/ID_FIG15=w2400" width="500">
+  <br>
+  <b>Fig. 15.</b> Hilera de dos arbolitos afuera: el robot cosecha en el segundo árbol (fotograma de un video de la prueba).
+</p>
 
 | | Recolector estático | Rodear árbol | Hilera |
 | :--- | :---: | :---: | :---: |
@@ -1097,7 +1109,7 @@ Para que la tarea no se corte:
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1WjBSgnkV7vlQwe2r6V6z-dsZfu6cfvUB" width="800">
   <br>
-  <b>Fig. 14.</b> Pasos de la cosecha de un limón.
+  <b>Fig. 16.</b> Pasos de la cosecha de un limón.
 </p>
 
 <!-- celda -->
@@ -1281,12 +1293,12 @@ display(HTML(
 | :--- | :--- |
 | Sensor de corriente en el servo de la pinza | Saber si el limón quedó agarrado (la corriente sube al apretarlo) y limitar la fuerza de cierre, en lugar de fijarla solo por la posición del servo |
 
-El sensor elegido es un módulo ACS712 de 5 A (efecto Hall, 185 mV/A, Fig. 15), en serie con la alimentación de 6 V del servo de la pinza y leído por un ADC del ESP32 del brazo.
+El sensor elegido es un módulo ACS712 de 5 A (efecto Hall, 185 mV/A, Fig. 17), en serie con la alimentación de 6 V del servo de la pinza y leído por un ADC del ESP32 del brazo.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/ID_FIG15=w2400" width="300">
+  <img src="https://lh3.googleusercontent.com/d/ID_FIG17=w2400" width="300">
   <br>
-  <b>Fig. 15.</b> Módulo sensor de corriente ACS712 de 5 A previsto para el servo de la pinza.
+  <b>Fig. 17.</b> Módulo sensor de corriente ACS712 de 5 A previsto para el servo de la pinza.
 </p>
 
 <!-- celda -->
