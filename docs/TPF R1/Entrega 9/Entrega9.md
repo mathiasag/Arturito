@@ -977,7 +977,7 @@ En el robot, la parada se define por el limón: la base se reubica hasta dejar c
 Es el sensor que ubica al robot respecto del árbol en las tres tareas. El lidar TFmini-S (Fig. 12) va en el costado izquierdo de la base, a 14 cm del suelo, 19,1 cm adelante y 13 cm a la izquierda de J1, mirando la maceta. Se alimenta con 5 V y manda la distancia por UART al ESP32 del brazo, que la publica en ROS 2 (`/range/lidar_izq`, 10 Hz). Su lectura es la distancia a la maceta, ≈ 27,3 cm menos que la distancia de J1 al eje del árbol.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/ID_FIG12=w2400" width="300">
+  <img src="https://lh3.googleusercontent.com/d/1a3DmdURdmgod9me3fkQLhgUD6oyN0kVp=w2400" width="300">
   <br>
   <b>Fig. 12.</b> Lidar TFmini-S, montado en el costado izquierdo de la base para medir la distancia a la maceta.
 </p>
@@ -1024,7 +1024,7 @@ La Raspberry Pi 5 corre la visión y la misión en ROS 2 Jazzy y envía las órd
 Antes de cualquier tarea: homing del brazo, base armada, visión con profundidad y el robot con el lidar mirando la maceta (sección 8). La Fig. 14 resume las tres tareas vistas de arriba.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/ID_FIG14=w2400" width="900">
+  <img src="https://lh3.googleusercontent.com/d/16rmx1XkmHYOzSyvLLxJ1Gf_vFK3vfAMs=w2400" width="900">
   <br>
   <b>Fig. 14.</b> Las tres tareas de cosecha vistas de arriba, con el lidar midiendo la distancia a la maceta (esquema sin escala).
 </p>
@@ -1296,7 +1296,7 @@ display(HTML(
 El sensor elegido es un módulo ACS712 de 5 A (efecto Hall, 185 mV/A, Fig. 17), en serie con la alimentación de 6 V del servo de la pinza y leído por un ADC del ESP32 del brazo.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/ID_FIG17=w2400" width="300">
+  <img src="https://lh3.googleusercontent.com/d/1_tnhyEG36qS67TpDTfPQbMdHfwahfrSL=w2400" width="300">
   <br>
   <b>Fig. 17.</b> Módulo sensor de corriente ACS712 de 5 A previsto para el servo de la pinza.
 </p>
