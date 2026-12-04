@@ -1,6 +1,7 @@
 """Arma el .ipynb de una entrega desde su .md: una celda por cada `<!-- celda -->`.
 
-Una celda que es solo un bloque ```python queda como celda de código; el resto, como markdown.
+Una celda que es solo un bloque ```python queda como celda de código (oculta en Colab si empieza con
+`# @title`); el resto, como markdown.
 Uso: python3 armar_cuaderno.py "Entrega 8/Entrega8.md" "Entrega 8/Entrega8.ipynb"
 """
 import hashlib
@@ -19,6 +20,8 @@ for i, texto in enumerate(open(md, encoding="utf-8").read().split("<!-- celda --
              "source": fuente.splitlines(keepends=True)}
     if codigo:
         celda.update(execution_count=None, outputs=[])
+        if fuente.startswith("# @title"):  # Colab muestra solo el título; el código se abre con un clic
+            celda["metadata"]["cellView"] = "form"
     celdas.append(celda)
 
 nb = {"nbformat": 4, "nbformat_minor": 0, "cells": celdas,
