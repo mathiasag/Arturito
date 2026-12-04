@@ -571,7 +571,7 @@ widgets.interact(dibujar, x=sl(0, -700, 700, "x [mm]"), y=sl(450, -500, 700, "y 
 
 El espacio de trabajo de arriba es el del modelo ideal de las Entregas 3 y 4, con los rangos de diseño. En el robot armado, el brazo tiene juego, J2 gira algo más de lo que mide su encoder y la biela se reimprimió, así que la posición de la punta se calcula con un modelo medido: los ángulos reales del brazo y del antebrazo se ajustaron a 19 poses filmadas (11/11) y a 12 poses medidas con cinta después de la reimpresión (30/11), con 17 mm de error medio en la punta.
 
-La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. Con los controles de J1, J2 y J3 se mueve el brazo en una vista 3D, que se gira y se acerca con el mouse, y en una vista superior y una lateral; el título dice si la pose es válida.
+La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. Con los controles de J1, J2 y J3 se mueve el brazo en una vista 3D, una superior y una lateral; la vista 3D se gira con los controles Giro e Inclinación, y el título dice si la pose es válida.
 
 <!-- celda -->
 
@@ -580,19 +580,8 @@ La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como 
 # Ángulos en grados del encoder, como el firmware. Marco del robot [mm]: origen en el eje de J1 a la altura
 # de la tapa, x hacia la derecha, y hacia adelante, z hacia arriba (el piso queda en z = -230).
 import numpy as np
-import plotly.graph_objects as go
 import ipywidgets as widgets
 import matplotlib.pyplot as plt
-from IPython.display import display, clear_output
-
-try:  # en Colab, la vista 3D interactiva (FigureWidget) necesita el administrador de widgets externos
-    from google.colab import output
-    output.enable_custom_widget_manager()
-    import importlib.util, subprocess, sys
-    if importlib.util.find_spec("anywidget") is None:  # plotly 6 lo pide para FigureWidget
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "anywidget"], check=False)
-except ImportError:
-    pass
 
 
 def espacio_real():
@@ -714,88 +703,54 @@ def espacio_real():
         return pts, titulo, "#137333" if not mot else "#d93025"
 
 
-    def caja_y_mastil():
-        """Contorno de la tapa en T (arriba y abajo), el mástil y el piso, como trazas de plotly."""
-        xs = [-90, 250, 250, 280, 280, -120, -120, -90, -90]
-        ys = [-90, -90, 80, 80, 310, 310, 80, 80, -90]
-        t = [go.Scatter3d(x=xs, y=ys, z=[z]*len(xs), mode="lines", line=dict(color="saddlebrown", width=4),
-                          name="Caja (tapa y base)" if z == 0 else None, showlegend=z == 0, hoverinfo="skip")
-             for z in (0, -CAJA_ALTO)]
-        ang = np.linspace(0, 2*np.pi, 25)
-        for z in (-CAJA_ALTO, 600):
-            t.append(go.Scatter3d(x=MASTIL[0] + MASTIL[2]*np.cos(ang), y=MASTIL[1] + MASTIL[2]*np.sin(ang),
-                                  z=[z]*25, mode="lines", line=dict(color="gray", width=4),
-                                  name="Mástil de las cámaras" if z == 600 else None, showlegend=z == 600,
-                                  hoverinfo="skip"))
-        t.append(go.Mesh3d(x=[-900, 600, 600, -900], y=[-500, -500, 900, 900], z=[-CAJA_ALTO]*4,
-                           i=[0, 0], j=[1, 2], k=[2, 3], color="lightgray", opacity=0.25, name="Piso",
-                           hoverinfo="skip"))
-        return t
+    # Mover el brazo con los controles: vista 3D, superior y lateral (matplotlib: plotly dentro de los controles
+    # sale en blanco en Colab). La vista 3D se gira con los controles "Giro" e "Inclinación".
 
-
-    # Mover el brazo con los controles. Vista 3D (plotly): se gira y se acerca con el mouse, y los controles solo
-    # mueven el brazo, así que la cámara queda donde se la deja. Debajo, vista superior y lateral (matplotlib).
     TAPA = ([-90, 250, 250, 280, 280, -120, -120, -90, -90], [-90, -90, 80, 80, 310, 310, 80, 80, -90])
-    trazas = caja_y_mastil() + [
-        go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
-                     marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
-        go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
-                     marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip"),
-        go.Scatter3d(x=[0], y=[0], z=[0], mode="lines+markers", name="Brazo")]
-    capa = dict(width=900, height=620, margin=dict(l=0, r=0, t=50, b=0), legend=dict(itemsizing="constant"),
-                uirevision="fija",  # no mover la cámara al actualizar el brazo
-                scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)", zaxis_title="z [mm]",
-                           aspectmode="data", camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
-    try:
-        vista3d = go.FigureWidget(trazas, layout=capa)
-    except Exception as e:  # plotly sin soporte de widgets: vista 3D fija
-        print("Sin vista 3D interactiva (", e, "): se muestra fija, sin el brazo.")
-        vista3d = None
-        go.Figure(trazas[:-1], layout=capa).show()
+    sub = np.random.default_rng(1).choice(len(W), min(5000, len(W)), replace=False)  # menos puntos: 3D más rápido
+    W3, Z3 = W[sub], Z[sub]
+
+
+    def dibujar_pose(q1=50.0, q2=50.0, q3=45.0, giro=-125.0, inclinacion=22.0):
+        pts, titulo, color = estado(q1, q2, q3)
+        fig = plt.figure(figsize=(20, 6.5))
+        g = fig.add_gridspec(1, 3, width_ratios=[1.5, 1, 1])
+        a3 = fig.add_subplot(g[0], projection="3d")
+        ax = [fig.add_subplot(g[1]), fig.add_subplot(g[2])]
+        a3.scatter(*W3[~Z3].T, s=2, color="royalblue", alpha=0.15)
+        a3.scatter(*W3[Z3].T, s=3, color="orange", alpha=0.5)
+        for z in (0, -CAJA_ALTO):
+            a3.plot(*TAPA, [z] * len(TAPA[0]), color="saddlebrown", lw=1.5)
+        a3.plot([MASTIL[0]] * 2, [MASTIL[1]] * 2, [-CAJA_ALTO, 600], color="gray", lw=6)
+        a3.plot(pts[:, 0], pts[:, 1], pts[:, 2], "-o", color=color, lw=5, ms=6)
+        a3.set(xlabel="x [mm] (derecha)", ylabel="y [mm] (adelante)", zlabel="z [mm]", title="Vista 3D")
+        a3.set_box_aspect(np.ptp(np.vstack([W3, pts]), axis=0))
+        a3.view_init(elev=inclinacion, azim=giro)
+        ax[0].scatter(W[~Z, 0], W[~Z, 1], s=1, color="royalblue", alpha=0.08)
+        ax[0].scatter(W[Z, 0], W[Z, 1], s=2, color="orange", alpha=0.5, label="Zona segura de las tareas")
+        ax[0].plot(*TAPA, color="saddlebrown", lw=2, label="Tapa de la caja")
+        ax[0].add_patch(plt.Circle(MASTIL[:2], MASTIL[2], color="gray", label="Mástil"))
+        ax[0].plot(pts[:, 0], pts[:, 1], "-o", color=color, lw=4, ms=5, label="Brazo")
+        ax[0].set(xlabel="x [mm] (derecha)", ylabel="y [mm] (adelante)", title="Vista superior", aspect="equal")
+        r = lambda P: np.hypot(P[..., 0], P[..., 1])
+        ax[1].scatter(r(W[~Z]), W[~Z, 2] + CAJA_ALTO, s=1, color="royalblue", alpha=0.08)
+        ax[1].scatter(r(W[Z]), W[Z, 2] + CAJA_ALTO, s=2, color="orange", alpha=0.5)
+        ax[1].axhline(0, color="gray", lw=2, label="Piso")
+        ax[1].axhline(CAJA_ALTO, color="saddlebrown", lw=1, ls="--", label="Altura de la tapa")
+        ax[1].plot(r(pts), pts[:, 2] + CAJA_ALTO, "-o", color=color, lw=4, ms=5)
+        ax[1].set(xlabel="Distancia al eje de J1 [mm]", ylabel="Altura sobre el piso [mm]",
+                  title="Vista lateral (plano del brazo)", aspect="equal")
+        for a in ax:
+            a.grid(alpha=0.3)
+            a.legend(loc="best", fontsize=8)
+        fig.suptitle(titulo, color=color, fontsize=10)
+        plt.tight_layout(); plt.show()
+
 
     sl = lambda v, lim, n: widgets.FloatSlider(value=v, min=lim[0], max=lim[1], step=1, description=n,
                                                continuous_update=False)
-    controles = [sl(50, Q1_LIM, "J1 [°]"), sl(50, Q2_LIM, "J2 [°]"), sl(45, Q3_LIM, "J3 [°]")]
-    vistas2d = widgets.Output()
-
-
-    def actualizar(_=None):
-        q1, q2, q3 = (c.value for c in controles)
-        pts, titulo, color = estado(q1, q2, q3)
-        if vista3d is not None:
-            with vista3d.batch_update():
-                brazo = vista3d.data[-1]
-                brazo.x, brazo.y, brazo.z = pts[:, 0], pts[:, 1], pts[:, 2]
-                brazo.line, brazo.marker = dict(color=color, width=10), dict(size=5, color=color)
-                vista3d.layout.title = dict(text=titulo, font=dict(size=12, color=color))
-        with vistas2d:
-            clear_output(wait=True)
-            fig, ax = plt.subplots(1, 2, figsize=(13, 5.5))
-            ax[0].scatter(W[~Z, 0], W[~Z, 1], s=1, color="royalblue", alpha=0.08)
-            ax[0].scatter(W[Z, 0], W[Z, 1], s=2, color="orange", alpha=0.5, label="Zona segura de las tareas")
-            ax[0].plot(*TAPA, color="saddlebrown", lw=2, label="Tapa de la caja")
-            ax[0].add_patch(plt.Circle(MASTIL[:2], MASTIL[2], color="gray", label="Mástil"))
-            ax[0].plot(pts[:, 0], pts[:, 1], "-o", color=color, lw=4, ms=5, label="Brazo")
-            ax[0].set(xlabel="x [mm] (derecha)", ylabel="y [mm] (adelante)", title="Vista superior", aspect="equal")
-            r = lambda P: np.hypot(P[..., 0], P[..., 1])
-            ax[1].scatter(r(W[~Z]), W[~Z, 2] + CAJA_ALTO, s=1, color="royalblue", alpha=0.08)
-            ax[1].scatter(r(W[Z]), W[Z, 2] + CAJA_ALTO, s=2, color="orange", alpha=0.5)
-            ax[1].axhline(0, color="gray", lw=2, label="Piso")
-            ax[1].axhline(CAJA_ALTO, color="saddlebrown", lw=1, ls="--", label="Altura de la tapa")
-            ax[1].plot(r(pts), pts[:, 2] + CAJA_ALTO, "-o", color=color, lw=4, ms=5)
-            ax[1].set(xlabel="Distancia al eje de J1 [mm]", ylabel="Altura sobre el piso [mm]",
-                      title="Vista lateral (plano del brazo)", aspect="equal")
-            for a in ax:
-                a.grid(alpha=0.3)
-                a.legend(loc="best", fontsize=8)
-            fig.suptitle(titulo, color=color, fontsize=10)
-            plt.tight_layout(); plt.show()
-
-
-    for c in controles:
-        c.observe(actualizar, names="value")
-    display(widgets.VBox([widgets.HBox(controles)] + ([vista3d] if vista3d is not None else []) + [vistas2d]))
-    actualizar()
+    widgets.interact(dibujar_pose, q1=sl(50, Q1_LIM, "J1 [°]"), q2=sl(50, Q2_LIM, "J2 [°]"), q3=sl(45, Q3_LIM, "J3 [°]"),
+                     giro=sl(-125, (-180, 180), "Giro [°]"), inclinacion=sl(22, (0, 90), "Inclinación [°]"));
 
 
 espacio_real()
