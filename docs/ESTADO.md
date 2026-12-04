@@ -1,7 +1,6 @@
-# Estado actual (al 2026-12-03, tarde)
+# Estado actual (al 2026-12-04)
 
-Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la presentación final del **jueves 17/12**: `PENDIENTES.md`.
-
+Foto del estado. Historia: `BITACORA.md`; plan hasta el **jueves 17/12**: `PENDIENTES.md`.
 ## Avance
 - **3/12:** ajuste fino nuevo de 9 puntos (soporte de las cámaras fijado): Hilera y Recolector "funcionó" (usuario).
 - **3/12 tarde:** la **S3 se corta** (sesión micro-ROS rehecha en ~0,1 s) varias veces seguidas **moviendo el brazo**
@@ -9,7 +8,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
   homing); **`vigilar_agentes.sh`** relanza agentes muertos. Ambos en la Pi; homing de 16:58 bien (sin corte en medio).
 - **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
   sin sesión; recuperación en "App y puente"); cortes de la S3; correa de J1; visión al sol sin probar. Sin ArUco.
-- **Buzzer (H8, GPIO 27):** lo lanza `arrancar_pi.sh`.
+- **Buzzer (H8, GPIO 27):** lo lanza `arrancar_pi.sh`. **R1 E9** en Colab (4/12): vista 3D en matplotlib con deslizadores.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
 - En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (app en 0x10000; el serie
@@ -19,8 +18,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
 - **Franja** (`limites_20261130_183011`): abajo 56 → 18 · 61,5 → 21 · 70,5 → 28 · 75,6 → 34,5; arriba 55 → 71,7 ·
   62 → 79,4 · 70,3 → 89,5. `FRANJA_HOLGURA` 1,5°.
 - **Plegado / canasta:** J2 46,7 y J3 63 (tramo "plegar" a `vel 0.25`); `CANASTA` (130, 46,7, 63).
-- Homing: J3, J2 y J1 (con cero a 8 °/s). Si J2 < 6,5°, el puente la sube antes del `h`.
-- **Destrabar el brazo:** "Brazo al reposo" en la app o `python3 ~/scripts/brazo_al_reposo.py [--salir] --mover`.
+- Homing: J3, J2 y J1 (cero a 8 °/s; si J2 < 6,5°, el puente la sube antes). **Destrabar:** "Brazo al reposo" en la app.
 
 ## Agarre (`punta.py`, en la Pi `~/scripts/20-brazo-coordinado/tools`)
 - **De frente, horizontal** (`ENTRADA_ABAJO_MM` 0; la entrada desde abajo quedó en el código, apagada). "Ir frente al
@@ -45,8 +43,12 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
 - **Batería:** corta si sigue < 10,5 V 3 s o al instante < 9,9 V (`control_gate.battery_low`).
 
 ## TFmini-S (lidar lateral izquierdo)
-- Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (10 Hz). 14 cm del suelo, 19,1 cm adelante y 13 a
-  la izquierda de J1. Lectura ≈ D − 27,3 cm (D = J1 → eje del árbol). Macetas 2 y 3: 21 cm a 14 cm del piso (MEDIR).
+- Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (10 Hz). Lectura ≈ D − 27,3 cm (D = J1 → eje
+  del árbol). Macetas 2 y 3: 21 cm a 14 cm del piso (MEDIR). Posición en `CONEXIONES.md`.
+
+## ACS712 (corriente del servo de apertura, 4/12) · sin probar
+- IP+ ← 6 V, IP− → rojo del servo de apertura; VCC 5 V; OUT → 10 k → **WROOM GPIO 15**, 20 k a GND. Variante y umbral: MEDIR.
+  Conexionado en `CONEXIONES.md` y las páginas; prueba en `pruebas-esp32/28-corriente-acs712` (por hacer).
 
 ## App Arturito y puente (`app/`)
 - **App 0.16.2** (versionCode 47) en el Poco X6 Pro (adb `~/Android/Sdk/platform-tools/adb`; si dice "no
@@ -57,7 +59,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
   arranca solo. **Cargar un cambio:** copiar (guardar el viejo `.antes_*`), `pkill -f
   "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `cd ~/arturito-bridge-0.9.0 && (nohup ./arrancar_pi.sh &)`
   (por ssh no vuelve). En la Pi: `control_gate.py`, `arrancar_pi.sh` y `vigilar_agentes.sh` de `72e256d`.
-- Suite del puente: **174 OK**, en la Pi (el `.venv` local es de Windows): rsync a `/tmp/...` y `unittest` con su `.venv`.
+- Suite del puente: **174 OK**, en la Pi (el `.venv` local es de Windows).
 - **"TOO_OLD" / "NOT_FRESH" en la app** = dato viejo de la base (no batería baja). Agentes caídos: los relanza
   `vigilar_agentes.sh` (`~/logs/vigilar_agentes.log`). A mano: `pgrep -af micro_ros_agent`; si no está el de la S3,
   `bash ~/scripts/agente_base.sh`; si está y no llega nada: 12 V apagados, `~/venvs/esptool/bin/esptool --port
@@ -65,9 +67,7 @@ Foto del estado (cada `/cerrar`). Historia: `BITACORA.md`; plan hasta la present
 - **Visión trabada / "video en espera":** `parar_vision.sh`, `fastdds shm clean` y que la prenda el puente (entrar y
   salir del control manual). Lanzada a mano, el puente cree que se está apagando. **Brazo sin `/brazo/estado`:**
   relanzar su agente. **Puente muerto o colgado:** relanzarlo (comando de `arrancar_pi.sh`) o reiniciar la Pi.
-
-## Base (S3, `firmware/base`)
-- En la S3 `~/firmware/base_ros_20261121_sin_r` (env `ros`). `BATERIA_BAJA` a 10,5 V es solo aviso (no frena).
+- **Base (S3):** en la S3 `~/firmware/base_ros_20261121_sin_r`. `BATERIA_BAJA` a 10,5 V es solo aviso (no frena).
 
 ## Visión (repo `HecVelaz/vision_estereo`, `671ac3b`)
 - La lanza el puente a pedido; apagar con `~/vision_estereo/scripts/parar_vision.sh`. 640×480 a 10 FPS, detector v4

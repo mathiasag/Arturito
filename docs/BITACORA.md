@@ -1579,3 +1579,27 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   (sin cortes de la S3 en ese momento: el cambio de la batería quedó sin probar con un corte real).
 - `ssh ... arrancar_pi.sh` no vuelve (los procesos de fondo heredan la sesión): lanzarlo con `(nohup ... &)`.
 - Commit `72e256d`.
+
+
+## 2026-12-04 — R1 Entrega 9 (vista 3D del espacio de trabajo en Colab) y sensor de corriente ACS712 en la pinza
+
+- **R1 Entrega 9** (commits `1799a7e` … `7279ff0`): cambios de Colab del 4/12 (Fig. 3 de 90 mm por lh3, pinza en
+  color). Espacio de trabajo real: se probó plotly dentro de los controles (en Colab salía en blanco) y `FigureWidget`
+  (no mostró nada); quedó **matplotlib con giro e inclinación por deslizadores** (`3e48ac6`). `armar_cuaderno.py`
+  oculta en Colab las celdas con `# @title` (cellView form): 6 celdas ocultas en la E9.
+- **Clasificación por tamaño:** la consigna de R1 (`[2026S2] TPF_DescripcionGeneral.txt`) pide "al menos dos cajones,
+  según su tamaño". Sigue fuera del mínimo (`ARQUITECTURA.md` §10) y la E9 la declara no implementada. Hacerla sería
+  diámetro = ancho_px · Z / f con un umbral y una segunda posición de soltar; falta un 2.º cajón al alcance.
+- **Sensor de corriente:** el usuario consiguió un módulo **ACS712** (fotos en `docs/fotos/sensor_de_corriente/`;
+  variante 05B/20A/30A sin leer: MEDIR). Uso: corriente del **servo de apertura** para confirmar el agarre y no
+  apretar de más. Conexión decidida: IP+ ← riel de 6 V, IP− → rojo del servo de apertura, VCC 5 V, GND común,
+  **OUT → 10 k en serie → GPIO 15, 20 k de GPIO 15 a GND** (2,5 V → 1,67 V; sin divisor puede pasar los 3,3 V).
+  Pines libres de la WROOM revisados: el 13 ya es del TFmini-S (el `pins.h` viejo decía "reserva"); el 12 no sirve
+  (en alto al arrancar la flash pasa a 1,8 V); 15 es ADC2 (sin WiFi; el brazo va por USB) y en alto solo silencia el log.
+  Quedan libres el 2 (LED, arranque) y el 5 (sin ADC).
+- Documentado en `placa_wroom.html` (sección `h-acs`, bloque en el cableado con el divisor, plano con D15 y puntos en
+  los rieles), `conexiones.html`, `potencia.html`, `checklist_brazo.html`, `CONEXIONES.md`, manual `05_placas.tex`;
+  regla nueva en `armar_todo.py` y `todo.html` regenerado. Republicadas potencia, conexiones, placa_wroom y todo en
+  sus links. Capturas revisadas con Brave headless por DevTools (Firefox snap no arranca). Commit `60db9be`.
+- Prueba propuesta: `pruebas-esp32/28-corriente-acs712` desde `23-servos-wroom` (respaldar la flash de la WROOM antes);
+  después integrarlo en `20-brazo-coordinado`. Prompt entregado al usuario.

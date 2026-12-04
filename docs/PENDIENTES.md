@@ -14,6 +14,9 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **jueves 17/12/2026** (present
    5. Agarre: ajuste fino según la distancia y reubicarse a 61 cm antes del 2.º intento ("Después de la demo").
    6. Hilera de punta a punta: banderín ArUco → 2-3 árboles → 3 limones por árbol (0000w.6, 0000x #7).
    7. 16/12: ensayo general afuera, video de respaldo y hoja de recuperación de cada pieza.
+   8. **ACS712 en la pinza** (4/12, si sobra tiempo): leer la variante del chip, armar el divisor 10 k / 20 k, prueba
+      `pruebas-esp32/28-corriente-acs712` (respaldar la flash de la WROOM), umbrales de "agarró" y "no apretar más";
+      después integrarlo en `20-brazo-coordinado`. No es requisito de la demo.
 0000w. **Para la demo (era el viernes 4/12; sigue valiendo), en orden:**
    1. **ArUco:** escribir el chequeo de la cámara (3-4 poses fijas, basado en `~/fotos_aruco/sesion_aruco.py`, con el
       puente parado) y **grabar la referencia** si los agarres de afuera andan bien. Antes de la demo, correrlo.
