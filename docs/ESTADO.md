@@ -1,5 +1,4 @@
 # Estado actual (al 2026-12-04)
-
 Foto del estado. Historia: `BITACORA.md`; plan hasta el **jueves 17/12**: `PENDIENTES.md`.
 ## Avance
 - **3/12:** ajuste fino nuevo de 9 puntos (soporte de las cámaras fijado): Hilera y Recolector "funcionó" (usuario).
