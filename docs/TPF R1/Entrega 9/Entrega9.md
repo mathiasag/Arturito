@@ -34,7 +34,7 @@ TRABAJO PRÁCTICO FINAL 2026S2
 
 Este cuaderno es el informe final del trabajo práctico. Reúne lo hecho en las Entregas 1 a 8, corrige lo que cambió en el camino y presenta el resultado de la integración: el robot «Arturito R2D2», una base móvil con un brazo de tres articulaciones, una pinza con muñeca giratoria y un par de cámaras, que se ubica junto al limonero, detecta los limones, los arranca y los deposita en una canasta que lleva encima.
 
-Esta versión (1.1) actualiza el informe al 03/12: la cosecha se maneja desde la app Arturito, con tres tareas (Recolector estático, Rodear árbol e Hilera), el robot se ubica junto a la maceta con un lidar, el brazo se reimprimió con una biela nueva y el punto de agarre se recalibró. Las secciones que cambiaron son la 1, la 2, la 3, la 5, la 7, la 8, la 9, la 10, la 11, la 12 y la 13.
+Esta versión (1.1) actualiza el informe al 03/12: la cosecha se maneja desde la app Arturito, con tres tareas (Recolector estático, Rodear árbol e Hilera), el robot se ubica junto a la maceta con un lidar, el brazo se reimprimió con una biela nueva y el punto de agarre se recalibró. Las secciones que cambiaron son la 1, la 2, la 3, la 4, la 5, la 6, la 7, la 8, la 9, la 10, la 11, la 12 y la 13.
 
 #### Estado del sistema al cierre del informe
 
@@ -46,7 +46,6 @@ Esta versión (1.1) actualiza el informe al 03/12: la cosecha se maneja desde la
 | Visión | YOLO26n en la Raspberry Pi 5: detector v4 a 640 px (P = 0,963 y R = 0,948 con 10 fotos propias; la v2 de la Entrega 8 dio P = 0,894 y R = 0,832) y posición 3D corregida con un ajuste fino de 9 puntos (error típico de ±0,7 cm lateral, ±0,9 cm en altura y ±2,4 cm en profundidad) |
 | Ubicación junto al árbol | Lidar TFmini-S lateral: el robot se corre solo para quedar a 32–34 cm de la maceta (hasta 2 reintentos) |
 | Cosecha autónoma | Tres tareas desde la app: Recolector estático (3 de 3 el 23/11), Rodear árbol en 4 paradas (3 de 3 el 1/12) e Hilera de 1 a 3 árboles (2 de 2 en el primer árbol el 2/12) |
-| Banderín y marcas ArUco | Fueron pruebas (marca en la maceta el 13/11, plan con banderín en Gazebo); las tareas ya no los usan: el robot se ubica con el lidar |
 
 
 <p align="center">
@@ -81,7 +80,7 @@ Ubicarse junto al árbol $\rightarrow$ Escanear $\rightarrow$ Detectar $\rightar
 | Desplazamiento | Recorrido lineal de 1,20 m | Tres tareas: una parada junto al árbol, 4 paradas alrededor o una hilera de 1 a 3 árboles | Una parada alcanza ≈ 31 % de los limones; 4 paradas, el 100 % (prueba 26) |
 | Extracción | Succión | Pinza de dos dedos: tracción de 2 cm, giro de la muñeca y arrastre de la rama | Imita la cosecha manual [2], [3] |
 | Depósito | Cajones clasificados por tamaño | Una canasta sobre la base | La clasificación no llegó a implementarse |
-| Localización del árbol | — | Lidar TFmini-S que mide la distancia a la maceta; el banderín ArUco quedó en la simulación | La IMU no tiene brújula, el GPS tiene ≈ 21 m de error (σ medida) y el lidar da la distancia a la maceta en cada parada |
+| Localización del árbol | — | Lidar TFmini-S que mide la distancia a la maceta (una marca ArUco en la maceta se usó solo en las primeras pruebas) | La IMU no tiene brújula, el GPS tiene ≈ 21 m de error (σ medida) y el lidar da la distancia a la maceta en cada parada |
 | Operación | Programa de misión en la Pi | App Arturito en el celular, conectada a un puente en la Pi | El operador elige la tarea, ve la cámara y puede detener el robot |
 
 <!-- celda -->
@@ -105,45 +104,13 @@ Cada entrega tiene su propio cuaderno y su carpeta en el Drive, con las imágene
 | 8 | 01/11 | Visión artificial | YOLO26n en la Raspberry Pi 5 y visión estéreo | [Entrega 8](https://colab.research.google.com/drive/14EYIK5PjD4RKbt4TvPuuG4uEJSVy7NhZ) | [Carpeta](https://drive.google.com/drive/folders/1jMpml2V6CARzGf1UwgtPQUHwf8NQ-H_Q) |
 
 
-Cada componente (sensor, motor y servomotor) fue validado inicialmente de forma individual mediante su propio programa de prueba. Solo tras confirmar su correcto funcionamiento se los integró en un sistema completo. La siguiente celda genera la línea de tiempo correspondiente a este proceso.
+Cada componente (sensor, motor y servomotor) fue validado inicialmente de forma individual mediante su propio programa de prueba. Solo tras confirmar su correcto funcionamiento se los integró en un sistema completo. La Fig. 2 muestra la línea de tiempo de ese proceso.
 
-<!-- celda -->
-
-```python
-# @title Línea de tiempo de las pruebas (23/09 – 03/12/2026)
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-from datetime import date
-
-etapas = [  # (etapa, inicio, fin, color)
-    ("1. Primeros pasos",        date(2026, 9, 23), date(2026, 9, 25), "#7fa7d4"),
-    ("2. Conocer los motores",   date(2026, 9, 25), date(2026, 9, 26), "#4f81bd"),
-    ("3. Primer control",        date(2026, 10, 1), date(2026, 10, 13), "#2f5f9a"),
-    ("4. Articulaciones",        date(2026, 10, 17), date(2026, 10, 31), "#5ba35b"),
-    ("5. Brazo completo",        date(2026, 10, 31), date(2026, 11, 11), "#2e6b30"),
-    ("6. Pinza y sensores",      date(2026, 11, 6), date(2026, 11, 6), "#b8960c"),
-    ("7. Robot completo",        date(2026, 11, 11), date(2026, 11, 19), "#c0392b"),
-    ("8. Tareas desde la app",   date(2026, 11, 20), date(2026, 12, 3), "#8e44ad"),
-]
-fig, ax = plt.subplots(figsize=(11, 4.2))
-for i, (nom, a, b, c) in enumerate(etapas):
-    ini = mdates.date2num(a)
-    ax.barh(i, max(mdates.date2num(b) - ini, 0.6), left=ini, color=c, height=0.55)
-    ax.text(mdates.date2num(b) + 0.6, i, f"{a:%d/%m}–{b:%d/%m}", va="center", fontsize=8)
-hitos = {"Agarre con visión (13/11)": date(2026, 11, 13),
-         "Cosecha 2 de 3 (18/11)": date(2026, 11, 18),
-         "Recolector 3 de 3 (23/11)": date(2026, 11, 23),
-         "Rodear 3 de 3 (1/12) · Hilera (2/12)": date(2026, 12, 1)}
-for j, (t, d) in enumerate(hitos.items()):
-    ax.axvline(mdates.date2num(d), color="gray", ls="--", lw=0.8)
-    ax.text(mdates.date2num(d) - 0.4, 1.6, t, fontsize=7.5, ha="right", va="center", rotation=90, color="dimgray")
-ax.set_yticks(range(len(etapas)), [e[0] for e in etapas])
-ax.invert_yaxis()
-ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))
-ax.set_title("Etapas de las pruebas de integración")
-ax.grid(axis="x", alpha=0.3)
-plt.tight_layout(); plt.show()
-```
+<p align="center">
+  <img src="https://lh3.googleusercontent.com/d/ID_LINEA=w2400" width="900">
+  <br>
+  <b>Fig. 2.</b> Etapas de las pruebas de integración, del 23/09 al 03/12/2026, con los hitos de la cosecha.
+</p>
 
 <!-- celda -->
 
@@ -172,13 +139,13 @@ El concepto es el mismo que el de los robots industriales de paletizado, como el
 <p align="center">
 <img src="https://drive.google.com/uc?export=view&id=1HGrjBzB5KM3XzJsMMhDXzSZXTtaJGPwf" width="800">
   <br>
-  <b>Fig. 2.</b> Cadena cinemática del brazo, desde la base móvil hasta la pinza.
+  <b>Fig. 3.</b> Cadena cinemática del brazo, desde la base móvil hasta la pinza.
 </p>
 
 <p align="center">
 <img src="https://lh3.googleusercontent.com/d/1tK-Exy4lDFm6lsfGo4_lwc0GZq7aFUZE=w2401" width="800">
   <br>
-  <b>Fig. 3.</b> Cuatro barras del codo con el balancín rojo de 90 mm del diseño final, a escala.
+  <b>Fig. 4.</b> Cuatro barras del codo con el balancín rojo de 90 mm del diseño final, a escala.
 </p>
 
 
@@ -243,13 +210,13 @@ La pinza agarra el limón, tracciona 2 cm para tensar el pedúnculo y gira para 
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1rL35StXvDwxIsOmN8bIoPRTdQoLtfUE4" width="400">
   <br>
-  <b>Fig. 4.</b> Modelo CAD del brazo.
+  <b>Fig. 5.</b> Modelo CAD del brazo.
 </p>
 
 <p align="center">
   <img src="https://lh3.googleusercontent.com/d/1YLf9pOiHRA8cda8ZZT-QvY4TNR__Y8Fn=w2400" width="400">
   <br>
-  <b>Fig. 5.</b> Diseño final de la pinza con la muñeca (J4).
+  <b>Fig. 6.</b> Diseño final de la pinza con la muñeca (J4).
 </p>
 
 
@@ -826,7 +793,7 @@ El robot tiene una computadora principal, la Raspberry Pi 5, y dos microcontrola
 <p align="center">
 <img src="https://lh3.googleusercontent.com/d/1ispwPl2vsUkrCF3LvlRKFz_b7IFxCvLY=w2401" width="800">
   <br>
-  <b>Fig. 6.</b> Diagrama de conexión de las partes del robot.
+  <b>Fig. 7.</b> Diagrama de conexión de las partes del robot.
 </p>
 
 
@@ -864,33 +831,49 @@ Avisos sonoros. Un buzzer en la Raspberry Pi suena cuando algo cambia: seta, vue
 
 <!-- celda -->
 
-Cada motor se modeló en lazo abierto como un sistema de primer orden (E5): el 36GP-555 tiene $K\approx1{,}6$ rpm/% y $\tau\approx65$ ms, con una zona muerta de 11 a 17 %. Con ese modelo se diseñó el control en cascada de la Entrega 6: un lazo de posición P (cada 20 ms) pide una velocidad y un lazo de velocidad PI (cada 10 ms) calcula el PWM.
+Las tres articulaciones del brazo usan el mismo controlador, que corre en el ESP32 del brazo: un control en cascada (Entrega 6) en el que un lazo de posición P (cada 20 ms) pide una velocidad y un lazo de velocidad PI (cada 10 ms) calcula el PWM. Cambian los parámetros de cada una, porque cada articulación tiene otro motor, otra transmisión y otra carga.
 
 $$
 \omega_{ref}=K_{pp}\,(\theta_{ref}-\theta),\qquad
 u[k]=u_{ff}+K_p\,e[k]+K_i\,T_s\sum_{j=0}^{k}e[j]
 $$
 
-- $u_{ff}$ compensa la zona muerta; la integral tiene anti-windup.
-- La velocidad y la aceleración se limitan para no golpear la mecánica ni el árbol; las tres articulaciones arrancan y terminan juntas.
+- $u_{ff}$ compensa la zona muerta del motor; la integral tiene anti-windup.
+- Las tres siguen el mismo perfil de movimiento (velocidad y aceleración nulas en los extremos), arrancan y terminan juntas, con la velocidad y la aceleración limitadas para no golpear la mecánica ni el árbol.
 - Protecciones: límites de ángulo, rechazo de órdenes fuera de la franja del cuatro barras, corte por atasco o encoder sin señal, y homing con finales de carrera al encender.
 
+#### Cada articulación
+
+| | J1 (base) | J2 (hombro) | J3 (codo) |
+| :--- | :---: | :---: | :---: |
+| Motor y transmisión | 36GP-555 (50:1) y correa 18 → 84 | 36-555 (139:1) y helicoidales 15 → 75 | 36-555 (139:1) y helicoidales 15 → 75 |
+| Resolución del encoder | 41,5 cuentas/° | 123,6 cuentas/° | 123,6 cuentas/° |
+| Rango | 0 a 133° (118° con el brazo estirado, por el mástil) | 0 a 83° | 0 a 125°, recortado por la franja del cuatro barras |
+| Carga | Gira en horizontal: sin peso que sostener | Sostiene todo el brazo | Sostiene el antebrazo y la pinza |
+| PI de velocidad | $K_p$ = 0,549, $K_i$ = 4 | Igual que J1 | Igual que J1 |
+| Al llegar | Frena: la correa y la reductora la autobloquean | El lazo de posición la sostiene (el motor no se autobloquea) | Igual que J2, con 15 % de compensación de fricción |
+| Modelo del motor | Primer orden identificado (E5): $K\approx1{,}6$ rpm/%, $\tau\approx65$ ms, zona muerta 11 a 17 % | Sin modelo: ganancias ajustadas probando en el brazo | Sin modelo: ganancias ajustadas probando en el brazo |
+
+#### Ensayos de cada articulación
+
+Para comparar las tres en las mismas condiciones, la Fig. 8 muestra un mismo movimiento coordinado del brazo montado (prueba 20, 11/11): dos idas y vueltas entre el brazo plegado y estirado, la primera al 75 % de la velocidad máxima y la segunda al 50 %.
+
 <p align="center">
-<img src="https://drive.google.com/uc?export=view&id=1Pmtg32OTgUQuJpdQtyYaLDIy7fxduBeP" width="800">
+  <img src="https://lh3.googleusercontent.com/d/ID_CONTROL=w2400" width="850">
   <br>
-  <b>Fig. 7.</b> J1 en el brazo montado: ángulo pedido (punteado, ±20°) y medido (rojo). Fuente: datos de la prueba 12.
+  <b>Fig. 8.</b> Ángulo pedido (punteado) y medido por el encoder (rojo) de J1, J2 y J3 en el mismo movimiento coordinado. Fuente: prueba 20, 11/11.
 </p>
 
+| Ensayo | J1 (base) | J2 (hombro) | J3 (codo) |
+| :--- | :---: | :---: | :---: |
+| Error de seguimiento en el movimiento (máximo / 95 % de las muestras) | 1,3° / 0,5° | 2,7° / 1,8° | 2,9° / 1,5° |
+| PWM máximo en el movimiento | 28 % | 49 % | 50 % |
+| Error al llegar (4 llegadas, máximo) | 0,13° | 0,28° | 0,18° |
+| Repetibilidad RP, ISO 9283 (10 ciclos × 5 poses, 10/11) | 0,13° | 0,20° | 0,06° |
+| Quieta en una pose | Frenada, sin consumo | Sostiene con error ≤ 0,20° (prueba 19) | Sostiene con error ≤ 0,09° (prueba 19) |
+| Ensayo propio | Escalones de ±20° (prueba 12): llega en 1,7 a 1,9 s, sin sobrepico, error ≤ 0,31°; igual con un limón en la pinza; frenada a mano, el PI recupera la velocidad en ≈ 0,8 s | Mapa de gravedad con J3 en distintos ángulos (prueba 19): PWM para subir, bajar y sostener | Mapa de gravedad con J2 en distintos ángulos (prueba 19): PWM para subir, bajar y sostener |
 
-
-| Ensayo | Resultado |
-| :--- | :--- |
-| J1, escalones de ±20° | Llega en 1,71–1,77 s, sin sobrepico, error final de 0,27–0,30° |
-| J1 con un limón en la pinza | Misma respuesta: con la reducción total, la carga casi no se nota |
-| J1 frenada a mano | El PI recupera la velocidad en ≈ 0,8 s |
-| J2 + J3 dentro de la franja | Se mueven juntas; las órdenes peligrosas se rechazan |
-| Repetibilidad del brazo | 0,06° a 0,2° |
-| Posición de la punta del brazo | ≈ 1 cm de error medio (recalibrado con video, 11/11) |
+Las tres llegan con menos de 0,3° de error y repiten la pose dentro de 0,2°. J2 y J3 se atrasan más en el recorrido y piden casi el doble de PWM que J1 porque cargan el peso del brazo, y por la misma razón su motor no las frena: el lazo de posición las tiene que sostener. Con el modelo de la punta calibrado con video (11/11), el error de posición de la punta es ≈ 1 cm en promedio.
 
 <!-- celda -->
 
@@ -925,7 +908,7 @@ Marcas ArUco (pruebas). En las primeras pruebas se pegó una marca ArUco grande 
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1qDTOLa_P09dWMLSnZ-TmSqhGulJkbPZJ" width="400">
   <br>
-  <b>Fig. 8.</b> El limonero de prueba con la marca ArUco en la maceta, usada en las primeras pruebas (ya no se usa).
+  <b>Fig. 9.</b> El limonero de prueba con la marca ArUco en la maceta, usada en las primeras pruebas (ya no se usa).
 </p>
 
 
@@ -940,7 +923,7 @@ La base es de tracción diferencial, controlada por el ESP32-S3, y se puede mane
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1grnCX4Pqna2VqXrWccmtP1bFaSvsvnk8" width="800">
   <br>
-  <b>Fig. 9.</b> Sensores de seguridad de la base, vista de arriba.
+  <b>Fig. 10.</b> Sensores de seguridad de la base, vista de arriba.
 </p>
 
 
@@ -954,7 +937,7 @@ La base es de tracción diferencial, controlada por el ESP32-S3, y se puede mane
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1I9qQGgpSJLXmh024ahhvEfNzde3BczV3" width="400">
   <br>
-  <b>Fig. 10.</b>  El robot frenó solo frente a la caja (vista de arriba).
+  <b>Fig. 11.</b>  El robot frenó solo frente a la caja (vista de arriba).
 </p>
 
 
@@ -966,7 +949,7 @@ Una simulación con las medidas reales del brazo, la cámara y el arbolito (prue
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1i2a_uou7aqVyjswqAIlzQ8HxMURra68u" width="400">
   <br>
-  <b>Fig. 11.</b> Porcentaje de limones al alcance según el número de paradas. Fuente: simulación de la prueba 26
+  <b>Fig. 12.</b> Porcentaje de limones al alcance según el número de paradas. Fuente: simulación de la prueba 26
 </p>
 
 
@@ -974,35 +957,18 @@ En el robot, la parada se define por el limón: la base se reubica hasta dejar c
 
 #### Ubicarse junto al árbol con el lidar
 
-Es el sensor que ubica al robot respecto del árbol en las tres tareas. El lidar TFmini-S (Fig. 12) va en el costado izquierdo de la base, a 14 cm del suelo, 19,1 cm adelante y 13 cm a la izquierda de J1, mirando la maceta. Se alimenta con 5 V y manda la distancia por UART al ESP32 del brazo, que la publica en ROS 2 (`/range/lidar_izq`, 10 Hz). Su lectura es la distancia a la maceta, ≈ 27,3 cm menos que la distancia de J1 al eje del árbol.
+Es el sensor que ubica al robot respecto del árbol en las tres tareas. El lidar TFmini-S (Fig. 13) va en el costado izquierdo de la base, a 14 cm del suelo, 19,1 cm adelante y 13 cm a la izquierda de J1, mirando la maceta. Se alimenta con 5 V y manda la distancia por UART al ESP32 del brazo, que la publica en ROS 2 (`/range/lidar_izq`, 10 Hz). Su lectura es la distancia a la maceta, ≈ 27,3 cm menos que la distancia de J1 al eje del árbol.
 
 <p align="center">
   <img src="https://lh3.googleusercontent.com/d/1a3DmdURdmgod9me3fkQLhgUD6oyN0kVp=w2400" width="300">
   <br>
-  <b>Fig. 12.</b> Lidar TFmini-S, montado en el costado izquierdo de la base para medir la distancia a la maceta.
+  <b>Fig. 13.</b> Lidar TFmini-S, montado en el costado izquierdo de la base para medir la distancia a la maceta.
 </p>
 
 - Las tres tareas de cosecha arrancan solo si el lidar lee entre 20 y 60 cm: con más, lo que ve puede no ser la maceta; con menos, la esquina delantera la puede rozar al girar.
 - Antes de escanear, la base se corre sola hasta dejar la lectura entre 32 y 34 cm (hasta 2 reintentos). Si no lo logra, escanea igual.
 
 Con esto el robot no necesita buscar el árbol: el operador lo deja al lado de la primera maceta y el lidar corrige la distancia en cada parada.
-
-#### Plan anterior con banderín (simulación)
-
-Antes del lidar se probó ubicar el árbol con un banderín ArUco. Quedó programado y probado solo en la simulación de Gazebo, con la cinemática inversa del paquete `brazo_ik`:
-
-1. El robot gira en el lugar hasta ver el banderín ArUco.
-2. Calcula dónde está el árbol a partir de la posición conocida del árbol respecto del banderín.
-3. Va a la parada 1 y cosecha.
-4. Rodea el árbol en sentido antihorario (paradas 2, 3 y 4) por odometría y cosecha en cada una.
-
-En el robot real no se usa: el lidar da la distancia a la maceta en cada parada sin depender de que la cámara vea una marca.
-
-<p align="center">
-  <img src="https://drive.google.com/uc?export=view&id=1Kd1Hg5tvnSEhBi5UYfzy8KyNGw1BiWoW" width="800">
-  <br>
-  <b>Fig. 13.</b> Plan con un solo banderín, vista de arriba (simulación).
-</p>
 
 
 <!-- celda -->
@@ -1078,22 +1044,6 @@ Al terminar el último árbol vuelve al inicio por la derecha de la hilera (nece
 | Vuelta al inicio | Desandando el camino | Desde la última parada | Por la derecha de la hilera |
 | Probado en el robot | 3 de 3 (23/11) | 3 de 3 (1/12) | 2 de 2 en el árbol 1 (2/12) |
 
-#### Máquina de estados de la simulación
-
-En la simulación de Gazebo, la misión con el banderín (sección 8) es una máquina de estados del paquete de ROS 2 `mision`:
-
-| Estado | Qué hace | Pasa a |
-| :--- | :--- | :--- |
-| `HOMING` | El brazo busca sus finales de carrera y fija el cero | `BUSCAR` |
-| `BUSCAR` | La base gira en el lugar hasta ver el banderín | `IR_A_PARADA` |
-| `IR_A_PARADA` | Calcula la parada y va hasta ella | `DETECTAR` |
-| `DETECTAR` | YOLO + estéreo: limones al alcance | `COSECHAR`, o `RODEAR` si no hay |
-| `COSECHAR` | Agarra, desprende y deposita un limón | `DETECTAR` |
-| `RODEAR` | Va a la parada siguiente (90° alrededor del árbol) | `DETECTAR`, o `FIN` tras la parada 4 |
-| `PARADA_EMERGENCIA` | Seta, paragolpes, obstáculo o vuelco | — |
-
-Las tres tareas del robot real siguen los mismos pasos (escanear, agarrar, depositar, pasar a la parada siguiente), pero están programadas en el puente y usan el modelo de la punta recalibrado en el robot. La máquina de estados de la simulación no está integrada con el puente ni con el brazo real.
-
 #### Cosecha de un limón
 
 La cámara mide dónde está el limón → J1 gira y el brazo va frente al limón, con la pinza abierta y horizontal → entra de frente en pasos de 2,5 cm → espera a que las tres articulaciones estén firmes y cierra la pinza → tira 2 cm y la muñeca gira → J1 arrastra la rama y el brazo sale → se pliega y gira hasta la canasta → suelta el limón.
@@ -1143,81 +1093,20 @@ Las fallas que quedan son del agarre (limones empujados o que se caen, ramas que
 
 
 
-<!-- celda -->
+#### Intentos de cosecha contados
 
-```python
-# @title Registro de intentos de cosecha y métricas
-import pandas as pd
-from IPython.display import display, HTML
+| Fecha | Tarea | Limones intentados | En la canasta | Causa de las fallas |
+| :---: | :--- | :---: | :---: | :--- |
+| 18/11 | Cosecha de 3 limones | 3 | 2 | Limón en el borde de la imagen (el brazo se recuperó solo) |
+| 23/11 | Recolector estático | 3 | 3 | — |
+| 25/11 | Recolector estático | 3 | 2 | J1 trabada en la canasta (batería a 10,8 V) |
+| 26/11 | Recolector estático con el lidar | 4 | 2 | 2 limones no se vieron al medir |
+| 01/12 | Rodear árbol | 3 | 3 | — |
+| 02/12 | Recolector estático | 1 | 1 | — |
+| 02/12 | Hilera (árbol 1) | 2 | 2 | — |
+| | Total | 19 | 15 (79 %) | |
 
-# Una fila por limón intentado. Para sumar ensayos nuevos, agregar filas a la lista.
-#   exito: True si el limón terminó en la canasta
-#   tiempo_s: duración del ciclo de cosecha (None si no se midió; ≈ 34 s según la prueba 20)
-#   parada: número de parada, o "—" si el registro no la guarda
-#   No se cargan las corridas del 30/11 (2 en la canasta, sin el total de intentos) ni las del 3/12 (sin contar)
-#   falla: causa si no se logró
-intentos = [
-    dict(fecha="18/11", ensayo="Cosecha de 3 limones", parada=1, limon=1, exito=True,  tiempo_s=34,   falla=""),
-    dict(fecha="18/11", ensayo="Cosecha de 3 limones", parada=1, limon=2, exito=True,  tiempo_s=34,   falla=""),
-    dict(fecha="18/11", ensayo="Cosecha de 3 limones", parada=1, limon=3, exito=False, tiempo_s=None, falla="Limón en el borde de la imagen (el brazo se recuperó solo)"),
-    dict(fecha="23/11", ensayo="Recolector estático", parada=1, limon=1, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="23/11", ensayo="Recolector estático", parada=1, limon=2, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="23/11", ensayo="Recolector estático", parada=1, limon=3, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="25/11", ensayo="Recolector estático", parada=1, limon=1, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="25/11", ensayo="Recolector estático", parada=1, limon=2, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="25/11", ensayo="Recolector estático", parada=1, limon=3, exito=False, tiempo_s=None, falla="J1 trabada en la canasta (batería a 10,8 V)"),
-    dict(fecha="26/11", ensayo="Recolector con lidar", parada=1, limon=1, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="26/11", ensayo="Recolector con lidar", parada=1, limon=2, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="26/11", ensayo="Recolector con lidar", parada=1, limon=3, exito=False, tiempo_s=None, falla="No se vio al medir"),
-    dict(fecha="26/11", ensayo="Recolector con lidar", parada=1, limon=4, exito=False, tiempo_s=None, falla="No se vio al medir"),
-    dict(fecha="01/12", ensayo="Rodear árbol", parada="—", limon=1, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="01/12", ensayo="Rodear árbol", parada="—", limon=2, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="01/12", ensayo="Rodear árbol", parada="—", limon=3, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="02/12", ensayo="Recolector estático", parada=1, limon=1, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="02/12", ensayo="Hilera (árbol 1)", parada=1, limon=1, exito=True,  tiempo_s=None, falla=""),
-    dict(fecha="02/12", ensayo="Hilera (árbol 1)", parada=1, limon=2, exito=True,  tiempo_s=None, falla=""),
-]
-df = pd.DataFrame(intentos)
-
-ESTILO = [
-    {"selector": "th", "props": "background-color:#f2f2f2; color:#222; font-weight:600; text-align:center;"
-                                "padding:6px 12px; border-bottom:1px solid #999;"},
-    {"selector": "td", "props": "text-align:center; padding:6px 12px; border-bottom:1px solid #e0e0e0;"},
-    {"selector": "caption", "props": "caption-side:top; font-weight:600; padding-bottom:6px; text-align:left;"},
-    {"selector": "", "props": "border-collapse:collapse; margin-bottom:14px;"},
-]
-
-# Tabla 1: detalle de cada intento
-detalle = pd.DataFrame({
-    "Fecha": df["fecha"],
-    "Ensayo": df["ensayo"],
-    "Parada": df["parada"],
-    "Limón": df["limon"],
-    "Cosechado": df["exito"].map({True: "Sí", False: "No"}),
-    "Tiempo [s]": df["tiempo_s"].map(lambda t: "—" if pd.isna(t) else f"{t:.0f}"),
-    "Causa de la falla": df["falla"].replace("", "—"),
-})
-display(detalle.style.hide(axis="index").set_caption("Detalle de los intentos de cosecha").set_table_styles(ESTILO))
-
-# Tabla 2: resumen por ensayo
-res = (df.groupby(["fecha", "ensayo"], sort=False)
-         .agg(intentos=("exito", "size"), cosechados=("exito", "sum"), tiempo=("tiempo_s", "mean"))
-         .reset_index())
-resumen = pd.DataFrame({
-    "Fecha": res["fecha"],
-    "Ensayo": res["ensayo"],
-    "Intentos": res["intentos"],
-    "Cosechados": res["cosechados"],
-    "Tasa de éxito": (100 * res["cosechados"] / res["intentos"]).map(lambda p: f"{p:.0f} %"),
-    "Tiempo medio por limón [s]": res["tiempo"].map(lambda t: "—" if pd.isna(t) else f"{t:.0f}"),
-})
-display(resumen.style.hide(axis="index").set_caption("Resumen por ensayo").set_table_styles(ESTILO))
-
-tm = df["tiempo_s"].mean()
-display(HTML(
-    f"<p>Total: {int(df['exito'].sum())} de {len(df)} limones cosechados "
-    f"({100 * df['exito'].mean():.0f} %); tiempo medio por limón: {'—' if pd.isna(tm) else f'{tm:.0f} s'}.</p>"))
-```
+No se cuentan las corridas del 30/11 (2 limones en la canasta, sin el total de intentos) ni las del 3/12 (sin contar). El ciclo por limón se midió el 18/11: ≈ 34 s.
 
 <!-- celda -->
 
@@ -1234,7 +1123,7 @@ display(HTML(
 | Control de posición | Sin sobrepico, t ≤ 2 s, error ≤ 0,5° (Entrega 6) | J1: 0 %, 1,7 s, 0,3° | Sí |
 | Seguridad de la base | Detenerse ante obstáculos | Frena a 20 cm; paragolpes, seta y vuelco | Sí |
 | Cosecha autónoma | Detectar, agarrar, desprender y depositar | 3 de 3 en Recolector estático (23/11) y en Rodear árbol (1/12); 2 de 2 en Hilera (2/12) | Sí |
-| Navegación | Encontrar el árbol y rodearlo | Rodea el árbol en 4 paradas corrigiendo con el lidar; en la Hilera, probado en el primer árbol (la hilera completa queda por probar). El operador lo deja junto al primer árbol. Con banderín, solo en simulación | Parcial |
+| Navegación | Encontrar el árbol y rodearlo | Rodea el árbol en 4 paradas corrigiendo con el lidar; en la Hilera, probado en el primer árbol (la hilera completa queda por probar). El operador lo deja junto al primer árbol | Parcial |
 | Clasificación por tamaño | Separar por tamaño | No implementada | No |
 
 <!-- celda -->
@@ -1316,10 +1205,6 @@ Cosecha autónoma con la app, lista de reproducción "Entrega 9 Robótica 1" (po
 Sistema de visión (Entrega 8):
 
 [![Visión](https://img.youtube.com/vi/bvTBD7E0DD0/hqdefault.jpg)](https://youtu.be/bvTBD7E0DD0)
-
-Simulación en Gazebo (Entrega 7): el robot completo en una hilera virtual de limoneros, con la cinemática inversa del paquete `brazo_ik` y la máquina de estados de la misión.
-
-[![Gazebo](https://img.youtube.com/vi/1bYreQDusFI/hqdefault.jpg)](https://youtu.be/1bYreQDusFI)
 
 Otros videos del proyecto, en orden de entrega:
 
