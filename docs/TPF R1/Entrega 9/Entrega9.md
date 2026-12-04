@@ -571,7 +571,7 @@ widgets.interact(dibujar, x=sl(0, -700, 700, "x [mm]"), y=sl(450, -500, 700, "y 
 
 El espacio de trabajo de arriba es el del modelo ideal de las Entregas 3 y 4, con los rangos de diseño. En el robot armado, el brazo tiene juego, J2 gira algo más de lo que mide su encoder y la biela se reimprimió, así que la posición de la punta se calcula con un modelo medido: los ángulos reales del brazo y del antebrazo se ajustaron a 19 poses filmadas (11/11) y a 12 poses medidas con cinta después de la reimpresión (30/11), con 17 mm de error medio en la punta.
 
-La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. La primera vista 3D muestra todo el espacio de trabajo y se puede girar con el mouse. Debajo, con los controles de J1, J2 y J3 se mueve el brazo en una vista 3D, una superior y una lateral, y se ve si la pose es válida.
+La celda siguiente usa ese modelo, con los ángulos en grados del encoder (como el firmware), y descarta las poses estáticas que el robot no puede tomar (no verifica las trayectorias entre ellas): fuera del rango de cada articulación (J1 queda limitada por el mástil), fuera de la franja del cuatro barras medida con el joystick, con J3 sin quedar firme, o con el brazo chocando contra la caja, el mástil o el piso. En naranja se marca, como aproximación, la zona segura de Rodear árbol e Hilera (sección 9): las tareas la aplican al centro del limón según la visión, y acá se dibuja sobre la punta de la pinza. Fuera de la zona donde se calibró el modelo ($q_2$ de 9° a 79°, $q_3$ de 4° a 76°) la posición es una extrapolación. Con los controles de J1, J2 y J3 se mueve el brazo en una vista 3D, que se puede girar con el mouse, y en una vista superior y una lateral; el título dice si la pose es válida.
 
 <!-- celda -->
 
@@ -583,6 +583,7 @@ import numpy as np
 import plotly.graph_objects as go
 import ipywidgets as widgets
 import matplotlib.pyplot as plt
+from IPython.display import display, HTML
 
 
 def espacio_real():
@@ -723,42 +724,28 @@ def espacio_real():
         return pts, titulo, "#137333" if not mot else "#d93025"
 
 
-    # 1) Vista 3D de todo el espacio de trabajo (se puede girar con el mouse). Es fija: el brazo que se mueve
-    #    con los controles está en las vistas de abajo (plotly dentro de interact sale en blanco en Colab)
-    fig = go.Figure(caja_y_mastil() + [
-        go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
-                     marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
-        go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
-                     marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip")])
-    fig.update_layout(title="Espacio de trabajo del robot real (girar con el mouse)", width=900, height=650, margin=dict(l=0, r=0, t=50, b=0),
-                      legend=dict(itemsizing="constant"),
-                      scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)",
-                                 zaxis_title="z [mm]", aspectmode="data",
-                                 camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
-    fig.show()
-
-
-    # 2) Mover el brazo con los controles: vista 3D, superior y lateral (matplotlib, se redibuja en Colab)
+    # Mover el brazo con los controles: vista 3D (plotly, se gira con el mouse), superior y lateral (matplotlib).
+    # Plotly va como HTML con la librería de la CDN: con fig.show() dentro de interact, Colab la deja en blanco.
 
     TAPA = ([-90, 250, 250, 280, 280, -120, -120, -90, -90], [-90, -90, 80, 80, 310, 310, 80, 80, -90])
-    sub = np.random.default_rng(1).choice(len(W), min(5000, len(W)), replace=False)  # menos puntos: 3D rápido
-    W3, Z3 = W[sub], Z[sub]
+    nube = [go.Scatter3d(x=W[~Z, 0], y=W[~Z, 1], z=W[~Z, 2], mode="markers", name="Espacio de trabajo",
+                         marker=dict(size=1.5, color="royalblue", opacity=0.15), hoverinfo="skip"),
+            go.Scatter3d(x=W[Z, 0], y=W[Z, 1], z=W[Z, 2], mode="markers", name="Zona segura de las tareas",
+                         marker=dict(size=2, color="orange", opacity=0.5), hoverinfo="skip")]
 
 
     def dibujar_pose(q1=50.0, q2=50.0, q3=45.0):
         pts, titulo, color = estado(q1, q2, q3)
-        fig = plt.figure(figsize=(18, 5.8))
-        a3 = fig.add_subplot(1, 3, 1, projection="3d")
-        ax = [fig.add_subplot(1, 3, 2), fig.add_subplot(1, 3, 3)]
-        a3.scatter(*W3[~Z3].T, s=2, color="royalblue", alpha=0.15)
-        a3.scatter(*W3[Z3].T, s=2, color="orange", alpha=0.4)
-        for z in (0, -CAJA_ALTO):
-            a3.plot(*TAPA, [z] * len(TAPA[0]), color="saddlebrown", lw=1.5)
-        a3.plot([MASTIL[0]] * 2, [MASTIL[1]] * 2, [-CAJA_ALTO, 600], color="gray", lw=6)
-        a3.plot(pts[:, 0], pts[:, 1], pts[:, 2], "-o", color=color, lw=4, ms=5)
-        a3.set(xlabel="x [mm]", ylabel="y [mm]", zlabel="z [mm]", title="Vista 3D")
-        a3.set_box_aspect(np.ptp(np.vstack([W3, pts]), axis=0))
-        a3.view_init(elev=22, azim=-125)
+        fig3 = go.Figure(caja_y_mastil() + nube + [
+            go.Scatter3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], mode="lines+markers", name="Brazo",
+                         line=dict(color=color, width=10), marker=dict(size=5, color=color))])
+        fig3.update_layout(title=dict(text=titulo, font=dict(size=12, color=color)), width=900, height=620,
+                           margin=dict(l=0, r=0, t=50, b=0), legend=dict(itemsizing="constant"),
+                           scene=dict(xaxis_title="x [mm] (derecha)", yaxis_title="y [mm] (adelante)",
+                                      zaxis_title="z [mm]", aspectmode="data",
+                                      camera=dict(eye=dict(x=-1.4, y=-1.2, z=0.7))))
+        display(HTML(fig3.to_html(include_plotlyjs="cdn", full_html=False)))
+        fig, ax = plt.subplots(1, 2, figsize=(13, 5.5))
         ax[0].scatter(W[~Z, 0], W[~Z, 1], s=1, color="royalblue", alpha=0.08)
         ax[0].scatter(W[Z, 0], W[Z, 1], s=2, color="orange", alpha=0.5, label="Zona segura de las tareas")
         ax[0].plot(*TAPA, color="saddlebrown", lw=2, label="Tapa de la caja")
