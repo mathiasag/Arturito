@@ -46,7 +46,7 @@ Esta versión (1.1) actualiza el informe al 03/12: la cosecha se maneja desde la
 | Visión | YOLO26n en la Raspberry Pi 5: detector v4 a 640 px (P = 0,963 y R = 0,948 con 10 fotos propias; la v2 de la Entrega 8 dio P = 0,894 y R = 0,832) y posición 3D corregida con un ajuste fino de 9 puntos (error típico de ±0,7 cm lateral, ±0,9 cm en altura y ±2,4 cm en profundidad) |
 | Ubicación junto al árbol | Lidar TFmini-S lateral: el robot se corre solo para quedar a 32–34 cm de la maceta (hasta 2 reintentos) |
 | Cosecha autónoma | Tres tareas desde la app: Recolector estático (3 de 3 el 23/11), Rodear árbol en 4 paradas (3 de 3 el 1/12) e Hilera de 1 a 3 árboles (2 de 2 en el primer árbol el 2/12) |
-| Navegación con banderín ArUco | Programada y probada en la simulación (Gazebo); en el robot real el árbol se ubica con el lidar |
+| Banderín y marcas ArUco | Fueron pruebas (marca en la maceta el 13/11, plan con banderín en Gazebo); las tareas ya no los usan: el robot se ubica con el lidar |
 
 
 <p align="center">
@@ -851,7 +851,7 @@ Drivers y alimentación. Los tres motores del brazo usan el IBT-2, que no tiene 
 | 3 finales de carrera | Homing del brazo al encender |
 | IMU MPU-6500 | Giro de la base y detección de vuelco (no tiene brújula) |
 | 3 ultrasonidos HC-SR04 y 3 paragolpes | Frenar antes de chocar o al tocar algo |
-| 2 cámaras Pi Camera Module 3 NoIR (separadas 100,3 mm, sincronizadas) | Detectar y localizar limones; ver las marcas ArUco |
+| 2 cámaras Pi Camera Module 3 NoIR (separadas 100,3 mm, sincronizadas) | Detectar y localizar limones |
 | Lidar TFmini-S (lateral izquierdo, 14 cm del suelo) | Medir la distancia a la maceta para ubicarse junto al árbol |
 | GPS UP501 | Solo registra el recorrido (σ ≈ 21 m) |
 
@@ -920,12 +920,12 @@ Ajuste fino del agarre (03/12). Cada vez que el brazo o el soporte de las cámar
 | 19/11 | — | ±1,6 cm | — | — |
 | 03/12 | 9 | ±0,7 cm | ±0,9 cm | ±2,4 cm |
 
-Marcas ArUco. La misma cámara reconoce el banderín ArUco y mide su distancia y su ángulo con ≈ 3 cm de error a 1–2 m. Se usa en la simulación para encontrar el árbol sin brújula ni GPS. En el robot real se usó también para medir la pose de la pinza: una marca pegada a su costado se vio en 24 poses del brazo y confirmó que la pinza queda horizontal (±2°) y que la altura del modelo es correcta (4 mm).
+Marcas ArUco (pruebas). En las primeras pruebas se pegó una marca ArUco grande en la maceta para que la cámara ubicara el árbol (≈ 3 cm de error a 1–2 m); con ella se hizo la primera recolección autónoma (13/11). Las tareas actuales ya no la usan: la distancia a la maceta la mide el lidar (sección 8). Las marcas quedaron como herramienta de medición: una pegada al costado de la pinza se vio en 24 poses del brazo y confirmó que la pinza queda horizontal (±2°) y que la altura del modelo es correcta (4 mm).
 
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1qDTOLa_P09dWMLSnZ-TmSqhGulJkbPZJ" width="400">
   <br>
-  <b>Fig. 8.</b> El limonero de prueba con una marca ArUco en la maceta.
+  <b>Fig. 8.</b> El limonero de prueba con la marca ArUco en la maceta, usada en las primeras pruebas (ya no se usa).
 </p>
 
 
@@ -962,7 +962,7 @@ La base es de tracción diferencial, controlada por el ESP32-S3, y se puede mane
 
 #### Dónde estacionar
 
-Una simulación con las medidas reales del brazo, la cámara y el arbolito (prueba 26) mostró que conviene parar con el árbol a 70 cm a la izquierda del brazo. El porcentaje de limones al alcance crece con el número de paradas: 31 % con una, 61 % con dos, 92 % con tres y 100 % con cuatro. Un error de 5 cm al estacionar casi no cambia el resultado, y la marca ArUco se ubica con ≈ 3 cm de error, dentro de esa tolerancia.
+Una simulación con las medidas reales del brazo, la cámara y el arbolito (prueba 26) mostró que conviene parar con el árbol a 70 cm a la izquierda del brazo. El porcentaje de limones al alcance crece con el número de paradas: 31 % con una, 61 % con dos, 92 % con tres y 100 % con cuatro. Un error de 5 cm al estacionar casi no cambia el resultado; el lidar deja la maceta a 32–34 cm, dentro de esa tolerancia.
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1i2a_uou7aqVyjswqAIlzQ8HxMURra68u" width="400">
   <br>
@@ -974,28 +974,34 @@ En el robot, la parada se define por el limón: la base se reubica hasta dejar c
 
 #### Ubicarse junto al árbol con el lidar
 
-El lidar TFmini-S va en el costado izquierdo de la base, a 14 cm del suelo, mirando la maceta. Su lectura es la distancia a la maceta, ≈ 27,3 cm menos que la distancia de J1 al eje del árbol.
+Es el sensor que ubica al robot respecto del árbol en las tres tareas. El lidar TFmini-S (Fig. 12) va en el costado izquierdo de la base, a 14 cm del suelo, 19,1 cm adelante y 13 cm a la izquierda de J1, mirando la maceta. Se alimenta con 5 V y manda la distancia por UART al ESP32 del brazo, que la publica en ROS 2 (`/range/lidar_izq`, 10 Hz). Su lectura es la distancia a la maceta, ≈ 27,3 cm menos que la distancia de J1 al eje del árbol.
+
+<p align="center">
+  <img src="https://lh3.googleusercontent.com/d/ID_FIG12=w2400" width="300">
+  <br>
+  <b>Fig. 12.</b> Lidar TFmini-S, montado en el costado izquierdo de la base para medir la distancia a la maceta.
+</p>
 
 - Las tres tareas de cosecha arrancan solo si el lidar lee entre 20 y 60 cm: con más, lo que ve puede no ser la maceta; con menos, la esquina delantera la puede rozar al girar.
 - Antes de escanear, la base se corre sola hasta dejar la lectura entre 32 y 34 cm (hasta 2 reintentos). Si no lo logra, escanea igual.
 
 Con esto el robot no necesita buscar el árbol: el operador lo deja al lado de la primera maceta y el lidar corrige la distancia en cada parada.
 
-#### Navegación con banderín (simulación)
+#### Plan anterior con banderín (simulación)
 
-El plan con el banderín ArUco está programado y probado en la simulación de Gazebo, con la cinemática inversa del paquete `brazo_ik`:
+Antes del lidar se probó ubicar el árbol con un banderín ArUco. Quedó programado y probado solo en la simulación de Gazebo, con la cinemática inversa del paquete `brazo_ik`:
 
 1. El robot gira en el lugar hasta ver el banderín ArUco.
 2. Calcula dónde está el árbol a partir de la posición conocida del árbol respecto del banderín.
 3. Va a la parada 1 y cosecha.
 4. Rodea el árbol en sentido antihorario (paradas 2, 3 y 4) por odometría y cosecha en cada una.
 
-En el robot real se reemplazó por el lidar, que da la distancia a la maceta en cada parada sin depender de que la cámara vea el banderín.
+En el robot real no se usa: el lidar da la distancia a la maceta en cada parada sin depender de que la cámara vea una marca.
 
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1Kd1Hg5tvnSEhBi5UYfzy8KyNGw1BiWoW" width="800">
   <br>
-  <b>Fig. 12.</b> Plan con un solo banderín, vista de arriba (simulación).
+  <b>Fig. 13.</b> Plan con un solo banderín, vista de arriba (simulación).
 </p>
 
 
@@ -1091,7 +1097,7 @@ Para que la tarea no se corte:
 <p align="center">
   <img src="https://drive.google.com/uc?export=view&id=1WjBSgnkV7vlQwe2r6V6z-dsZfu6cfvUB" width="800">
   <br>
-  <b>Fig. 13.</b> Pasos de la cosecha de un limón.
+  <b>Fig. 14.</b> Pasos de la cosecha de un limón.
 </p>
 
 <!-- celda -->
@@ -1275,12 +1281,12 @@ display(HTML(
 | :--- | :--- |
 | Sensor de corriente en el servo de la pinza | Saber si el limón quedó agarrado (la corriente sube al apretarlo) y limitar la fuerza de cierre, en lugar de fijarla solo por la posición del servo |
 
-El sensor elegido es un módulo ACS712 de 5 A (efecto Hall, 185 mV/A, Fig. 14), en serie con la alimentación de 6 V del servo de la pinza y leído por un ADC del ESP32 del brazo.
+El sensor elegido es un módulo ACS712 de 5 A (efecto Hall, 185 mV/A, Fig. 15), en serie con la alimentación de 6 V del servo de la pinza y leído por un ADC del ESP32 del brazo.
 
 <p align="center">
-  <img src="https://lh3.googleusercontent.com/d/ID_FIG14=w2400" width="300">
+  <img src="https://lh3.googleusercontent.com/d/ID_FIG15=w2400" width="300">
   <br>
-  <b>Fig. 14.</b> Módulo sensor de corriente ACS712 de 5 A previsto para el servo de la pinza.
+  <b>Fig. 15.</b> Módulo sensor de corriente ACS712 de 5 A previsto para el servo de la pinza.
 </p>
 
 <!-- celda -->
