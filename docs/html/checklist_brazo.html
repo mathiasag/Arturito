@@ -157,10 +157,10 @@ Pines de <code>firmware/brazo/include/pins.h</code> (v0.5); cables de <code>plac
   <h2>Qué entra y qué no</h2>
   <div class="tabla"><table>
     <tr><th>Se revisa</th><th class="fuera">Fuera de esta lista</th></tr>
-    <tr><td>Shield → perforada de distribución: VIN, 3V3, GND y EN 23 con su 10 k</td><td class="fuera">Servos de la pinza y buck 3 (6 V)</td></tr>
+    <tr><td>Shield → perforada de distribución: VIN, 3V3, GND y EN 23 con su 10 k</td><td class="fuera">Servos de la pinza, sensor de corriente ACS712 y buck 3 (6 V)</td></tr>
     <tr><td>3 IBT-2 (J1, J2, J3): B+/B−, PWM, EN, VCC/GND lógica, M+/M−</td><td class="fuera">Potencia de 12 V hasta la bornera (ya está en Continuidad de tracción)</td></tr>
     <tr><td>3 encoders SCX-555 a 3,3 V (sin divisor)</td><td class="fuera">Seta y bumpers de la base (son de la S3)</td></tr>
-    <tr><td>3 finales de carrera (32, 33, 27) y GND común</td><td class="fuera">GPIO 13 (reserva), 4 y 14 (servos)</td></tr>
+    <tr><td>3 finales de carrera (32, 33, 27) y GND común</td><td class="fuera">GPIO 13 (TFmini-S), 15 (ACS712), 4 y 14 (servos)</td></tr>
   </table></div>
   <div class="nota"><b>Todo desenergizado:</b> LiPo y USB desenchufados. Cada renglón es una medición entre dos puntos:
   <span class="esp si">pita</span> continuidad, <span class="esp no">no pita</span> abierto,

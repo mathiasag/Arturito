@@ -88,8 +88,8 @@ selector en OFF se apagan los encoders y la lógica de los IBT-2.
 ## ESP32-WROOM-32D · brazo (v0.5)
 
 DevKit con CH340, `/dev/ttyUSB0`, en un **shield de borneras de 30 pines** (`fotos/esp32 wroom 32D/`). Tres IBT-2 con un
-solo EN; GPIO 13 conectado al TX del TFmini-S (25/11). v0.5 (12/10): encoder de J2 a 36/39 y finales de carrera de J1/J2 a 32/33. Así la
-única resistencia de la placa es el pull-down del 23: los encoders traen su pull-up y los finales de carrera usan el interno.
+solo EN; GPIO 13 conectado al TX del TFmini-S (25/11); GPIO 15 al ACS712 de la pinza (4/12, pendiente de prueba). v0.5 (12/10): encoder de J2 a 36/39 y finales de carrera de J1/J2 a 32/33. Resistencias: el
+pull-down del 23 y el divisor 10 k / 20 k del ACS712; los encoders traen su pull-up y los finales de carrera usan el interno.
 
 | GPIO | Conecta a | Nota |
 |---|---|---|
@@ -104,6 +104,7 @@ solo EN; GPIO 13 conectado al TX del TFmini-S (25/11). v0.5 (12/10): encoder de 
 | 14 | Servo de giro J4 | pulsa durante el arranque |
 | 32 · 33 · 27 | Finales de carrera (cero) J1 · J2 · J3 | NA a GND, pull-up interno; sin 100 nF (el homing pide 3 lecturas seguidas) |
 | 13 | TFmini-S: cable verde TX → RX UART1 | 115200 8N1, lógica 3,3 V; firmware 20 actualizado pendiente de carga |
+| 15 | OUT del ACS712 (corriente del servo de apertura) | 10 kΩ en serie + 20 kΩ a GND (2,5 V → 1,67 V); ADC2, sin WiFi; pendiente de prueba |
 
 Motores 36GP-555 (J1, J2, J3), encoder SCX-555 de 16 PPR (64 cuentas por vuelta del motor), salida de colector abierto
 (pull-ups de 5,1 kΩ en la placa), 3,3-5 V, alimentado aparte del motor: blanco = motor +,
@@ -298,8 +299,27 @@ margen (calor, ESP32, picos).
       trabados con la LiPo**; cables a las borneras con **cobre pelado y retorcido, sin estañar** (el estaño cede
       bajo el tornillo).
 - [ ] Cables de cámara de 15 a 22 pines para la Pi 5.
-- [ ] GPIO de reserva: S3 40 (sin ADC); WROOM 13 ocupado por TFmini-S.
+- [ ] GPIO de reserva: S3 40 (sin ADC); WROOM 2 (LED de la placa, de arranque) y 5 (sin ADC). WROOM 13 = TFmini-S, 15 = ACS712;
+      el 12 no se usa (en alto al arrancar la flash pasa a 1,8 V y no bootea).
 - [ ] TFmini-S por UART1 RX GPIO 13 en la WROOM: cableado confirmado, falta cargar y probar el firmware 20.
+- [ ] ACS712 en el GPIO 15 de la WROOM: probar en `pruebas-esp32` (prueba 28) y después en `20-brazo-coordinado`.
+
+## Sensor de corriente ACS712 · servo de apertura (4/12/2026)
+
+Módulo ACS712 (fotos en `fotos/sensor_de_corriente/`), en serie con el + del servo de apertura de la pinza: al cerrar
+sobre el limón el servo se traba y la corriente sube. Sirve para confirmar el agarre y para dejar de apretar pasado un
+umbral. El servo de giro no pasa por el sensor. Variante (05B / 20A / 30A: 185 / 100 / 66 mV/A) y umbral: **MEDIR**.
+
+| Borne | Conexión |
+|---|---|
+| IP+ (tornillo) | Riel de 6 V de la perforada de la WROOM (buck 3), alambre grueso |
+| IP− (tornillo) | Cable rojo (V+) del servo de apertura. Si al cerrar la lectura baja, invertir IP+ e IP− (o el signo) |
+| VCC | Riel de 5 V (VIN). El chip pide 5 V |
+| GND | Riel GND (común con el buck 3) |
+| OUT | 10 kΩ en serie a la bornera D15 (GPIO 15) y 20 kΩ de D15 a GND, en la perforada. 2,5 V con 0 A → 1,67 V; 5 V → 3,33 V. **Sin divisor puede pasar los 3,3 V** |
+
+GPIO 15: ADC2 (no anda con WiFi; el brazo usa micro-ROS por USB) y pin de arranque (en alto solo silencia el log).
+Firmware: cero al arrancar con el servo quieto y promedio de ~64 lecturas (el servo consume a pulsos).
 
 ## Decisiones de esta propuesta
 

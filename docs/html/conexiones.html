@@ -258,7 +258,7 @@
           <rect class="board" x="670" y="196" width="150" height="376" rx="6"></rect>
           <text class="t-big" x="745" y="224" text-anchor="middle">ESP32-WROOM</text>
           <text class="t-sub" x="745" y="243" text-anchor="middle">brazo · 32D</text>
-          <text class="t-sub" x="745" y="544" text-anchor="middle">13: TFmini-S previsto</text>
+          <text class="t-sub" x="745" y="544" text-anchor="middle">13: TFmini-S · 15: ACS712</text>
           <text class="t-sub" x="745" y="560" text-anchor="middle">+ 4 de solo entrada</text>
 
           <g>
@@ -285,9 +285,9 @@
           <g>
             <rect class="box" x="974" y="430" width="210" height="56" rx="4"></rect>
             <text class="t-title" x="986" y="452">Pinza · 2 servos</text>
-            <text class="t-sub" x="986" y="472">apertura + giro J4 · 5–6 V</text>
+            <text class="t-sub" x="986" y="472">apertura (+ por el ACS712) · giro J4</text>
             <path class="w gpio" d="M820 458 H974"></path>
-            <g class="lbl gpio"><text class="t-pin" x="897" y="451" text-anchor="middle">4 · 14</text></g>
+            <g class="lbl gpio"><text class="t-pin" x="897" y="451" text-anchor="middle">4 · 14</text><text class="t-pin" x="897" y="473" text-anchor="middle">corriente 15 ÷</text></g>
           </g>
           <g>
             <rect class="box" x="974" y="504" width="210" height="56" rx="4"></rect>
@@ -305,7 +305,7 @@
           <text class="t-sub" x="670" y="692">La potencia de 12 V de los drivers está en el esquema de alimentación</text>
         </svg>
       </div>
-      <figcaption>La Pi no toca ningún motor: manda consignas por USB y cada ESP32 cierra sus lazos y reacciona solo ante un bumper, la seta o la pérdida de comandos. La S3 tiene libre solo el GPIO 40; el 13 de la WROOM queda previsto para el TFmini-S; la reserva está en la Pi (el GPS pasó ahí para liberar dos TRIG).</figcaption>
+      <figcaption>La Pi no toca ningún motor: manda consignas por USB y cada ESP32 cierra sus lazos y reacciona solo ante un bumper, la seta o la pérdida de comandos. La S3 tiene libre solo el GPIO 40; en la WROOM, el 13 es del TFmini-S y el 15 del sensor de corriente de la pinza (ACS712); la reserva está en la Pi (el GPS pasó ahí para liberar dos TRIG).</figcaption>
     </figure>
   </section>
 
@@ -367,7 +367,7 @@
           <text class="t-sub" x="882" y="134">36GP-555 · EN WROOM 23: lo desarma mision</text>
           <rect class="box" x="870" y="158" width="314" height="44" rx="4"></rect>
           <text class="t-title" x="882" y="178">Buck 3 · 12 → 6 V · CC 5 A</text>
-          <text class="t-sub" x="882" y="194">2 servos RDS3218 · 20 kg·cm · 4,8–6,8 V</text>
+          <text class="t-sub" x="882" y="194">2 servos RDS3218 · apertura por el ACS712</text>
           <rect class="box" x="870" y="228" width="314" height="44" rx="4"></rect>
           <text class="t-title" x="882" y="248">Tracción · IBT-2 izq. + IBT-2 der.</text>
           <text class="t-sub" x="882" y="264">42GM-895H 53 rpm · EN S3 38 (10 k a GND)</text>
@@ -498,6 +498,7 @@
             <tr><td class="gpio"><span class="tag gpio"></span>14</td><td>Servo giro J4</td><td>pulsa al arrancar</td></tr>
             <tr><td class="gpio"><span class="tag gpio"></span>32 · 33 · 27</td><td>Finales de carrera (cero) J1 · J2 · J3</td><td>pull-up interno</td></tr>
             <tr><td class="gpio">13</td><td>TX verde del TFmini-S → RX UART</td><td>incorporación pendiente; lógica 3,3 V</td></tr>
+            <tr><td class="gpio"><span class="tag analog"></span>15</td><td>OUT del ACS712 (corriente del servo de apertura)</td><td>divisor 10 k / 20 k; ADC2; pendiente de prueba</td></tr>
           </tbody>
         </table></div>
       </article>
@@ -574,7 +575,8 @@
       <li><span><b>Servos con su propio buck</b> (buck 3, CC en 5 A) y GND común con la WROOM: el pico al moverse resetea un ESP32 alimentado por USB.</span></li>
       <li><span><b>Cables de cámara</b> de 15 a 22 pines: la Pi 5 usa el conector chico en CSI0 y CSI1.</span></li>
       <li><span><b>GPS a 3,3 V</b> en el UART de la Pi (<span class="mono">dtparam=uart0=on</span>): TX del GPS al GPIO 15, RX al 14.</span></li>
-      <li><span><b>Pocos GPIO de reserva:</b> el 40 de la S3 (sin ADC); el 13 de la WROOM queda previsto para el TFmini-S.</span></li>
+      <li><span><b>Pocos GPIO de reserva:</b> el 40 de la S3 (sin ADC); en la WROOM, el 13 es del TFmini-S y el 15 del ACS712; quedan el 2 (LED de la placa) y el 5 (sin ADC). El 12 no: en alto al arrancar la placa no bootea.</span></li>
+      <li><span><b>ACS712 en el + del servo de apertura, pendiente.</b> IP+ ← riel de 6 V, IP− → rojo del servo; VCC a 5 V, GND común; OUT por 10 k en serie al GPIO 15, con 20 k a GND (sin divisor pasa los 3,3 V). Para confirmar el agarre y no apretar de más el limón.</span></li>
       <li><span><b>TFmini-S por UART a la WROOM, pendiente.</b> Verde → GPIO 13, negro → GND, rojo → bornera de 5 V disponible, blanco aislado. No usar los 6 V de servos.</span></li>
     </ul>
   </section>

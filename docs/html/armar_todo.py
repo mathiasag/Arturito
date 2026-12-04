@@ -22,6 +22,7 @@ PAGINAS = [  # (id, archivo, pestaña)
 # Destino: un id ("h-...") o el comienzo del texto de un h2/h3 de esa página.
 REGLAS = [
     [r"tfmini|lidar", "wroom", "h-lidar"],
+    [r"acs712|corriente 15", "wroom", "h-acs"],
     [r"bloque a", "seta", "Bloque A"],
     [r"bloque b", "seta", "Bloque B"],
     [r"seta", "seta", "h-idea"],
