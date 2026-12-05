@@ -1,53 +1,123 @@
-# Recolector de limones — "Arturito R2D2" (Grupo 2, 2026S2)
+# 🍋 Arturito R2D2 · Robot recolector de limones
 
-Robot móvil autónomo recolector de limones (FIUNA, Ingeniería Mecatrónica): Robótica I (brazo) y Robótica II
-(robot móvil con ROS 2). Objetivo mínimo: **el robot se mueve, detecta el limón con YOLO, lo localiza con
-estéreo y lo agarra** (ver `docs/ARQUITECTURA.md`).
+Robot móvil autónomo que **recorre una hilera de arbolitos, detecta los limones con YOLO, los ubica en 3D con visión
+estéreo, los agarra con un brazo de 3 articulaciones y los deja en su canasta**. Proyecto final del Grupo 2
+(FIUNA, Ingeniería Mecatrónica, 2026S2): **Robótica I** evalúa el brazo y **Robótica II**, el robot móvil con ROS 2.
 
-## Estructura
+![ESP32](https://img.shields.io/badge/ESP32--S3_%2B_WROOM--32D-E7352C?logo=espressif&logoColor=white)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi_5-Ubuntu_24.04-A22846?logo=raspberrypi&logoColor=white)
+![ROS 2](https://img.shields.io/badge/ROS_2-Jazzy_%2B_micro--ROS-22314E?logo=ros&logoColor=white)
+![YOLO](https://img.shields.io/badge/YOLO26n-mAP50_0%2C97-00FFFF)
+![Gazebo](https://img.shields.io/badge/Gazebo-Harmonic-F58113)
+![Android](https://img.shields.io/badge/App-Android-3DDC84?logo=android&logoColor=white)
+![Python](https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python&logoColor=white)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/TPF%20R1/Entrega%209/Imagenes/Robot_05_vista_general_oblicua.jpg" alt="Arturito"><br>
+<sub><b>Arturito</b>: base en T con la canasta, el brazo tipo uArm con su pinza y la electrónica arriba.</sub></td>
+<td width="50%"><img src="docs/TPF%20R1/Entrega%209/Imagenes/Robot_04_detalle_brazo_manipulador.jpg" alt="Brazo"><br>
+<sub><b>El brazo</b>: J2 y J3 con motores DC y reductoras helicoidales; paralelogramo que mantiene la pinza
+horizontal.</sub></td>
+</tr>
+</table>
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    APP["📱 App Arturito<br/>Recolector · Rodear árbol · Hilera"] -->|Wi-Fi / Tailscale| PUENTE
+    subgraph PI["🧠 Raspberry Pi 5 · ROS 2 Jazzy"]
+        PUENTE["Puente FastAPI<br/>misiones y seguridad"]
+        VIS["👁️ YOLO + estéreo<br/>posición 3D del limón"]
+        IK["Cinemática inversa<br/>y ajuste del agarre"]
+        VIS --> PUENTE --> IK
+    end
+    CAM["📷 2 cámaras NoIR<br/>baseline 100 mm"] -->|CSI| VIS
+    PUENTE -->|micro-ROS USB| S3
+    IK -->|micro-ROS USB| WR
+    subgraph S3["ESP32-S3 · base"]
+        T["2 motores de tracción + encoders<br/>odometría con IMU"]
+        SEG["3 ultrasonidos · bumpers · seta · batería"]
+    end
+    subgraph WR["ESP32-WROOM · brazo"]
+        J["J1 · J2 · J3 en lazo cerrado<br/>motores DC + IBT-2"]
+        P["Pinza y muñeca (servos)<br/>lidar TFmini-S"]
+    end
+```
+
+## Una recolección, paso a paso
+
+| | Paso | Qué hace |
+|---|---|---|
+| 1️⃣ | **Llegar** | El lidar lateral encuentra la maceta y la base se acomoda a 32-34 cm |
+| 2️⃣ | **Ver** | YOLO marca los limones y el estéreo da su posición 3D (con el robot quieto) |
+| 3️⃣ | **Elegir** | Solo los que caen en la zona segura del brazo (45-62 cm de J1) |
+| 4️⃣ | **Agarrar** | El brazo va frente al limón, entra de frente de a 2,5 cm y cierra la pinza |
+| 5️⃣ | **Guardar** | Deja el limón en la canasta y sigue al próximo árbol de la hilera (cada 80 cm) |
+
+## Números
+
+| | Resultado |
+|---|---|
+| Detector YOLO26n v3 (validación) | P 1,00 · R 0,93 · **mAP50 0,97** · 68 ms por imagen en la Pi |
+| Profundidad con estéreo | útil de 0,40 a 1,15 m · error en Z de +7 a +11 mm en el arbusto |
+| **Repetibilidad del brazo** (J1 / J2 / J3) | **0,13° / 0,20° / 0,06°** |
+| Recolección completa | limón a la canasta en ~49 s · vuelta al punto de partida a 0,9 cm / 4° |
+| Pruebas automáticas | firmware 38 · ROS 2 80 · puente 174 |
+
+## Lo que ve el robot
+
+<table>
+<tr>
+<td width="60%"><img src="vision/entrenamiento_limon/versiones/v3/resultados/val_batch0_pred.jpg" alt="Detecciones YOLO"><br>
+<sub><b>Detector de limones</b> (v3) sobre las fotos de validación: los arbolitos de la demo, afuera.</sub></td>
+<td width="40%"><img src="docs/TPF%20R1/Entrega%209/Imagenes/Robot_06_detalle_electronica.jpg" alt="Electrónica"><br>
+<sub><b>Electrónica</b>: la Pi 5 en el mástil, con el GPS y las cintas CSI de las dos cámaras; abajo, la
+seta de emergencia.</sub></td>
+</tr>
+</table>
+
+## Qué hay en el repo
 
 ```
 recolector_de_frutas/
-├── docs/                 documentación: consignas, entregas R1/R2, arquitectura, índice
-│   ├── INDICE.md         qué hay en cada documento (empezar por acá)
-│   └── ARQUITECTURA.md   arquitectura del objetivo mínimo, plan y decisiones abiertas
 ├── firmware/
-│   ├── lib/              compartido: BTS7960, EncoderPCNT, HCSR04, MPU9250, UP501, ControlArticulacion,
-│   │                     EnlaceMicroRos (conexión con el agente)
-│   ├── brazo/            ESP32-WROOM-32D: J1-J3 en lazo cerrado + pinza (PlatformIO)
-│   └── base/             ESP32-S3: tracción diferencial, odometría, sensores y seguridad (PlatformIO)
+│   ├── lib/          drivers compartidos: IBT-2, encoders PCNT, HC-SR04, MPU9250, UP501, control, micro-ROS
+│   ├── base/         ESP32-S3: tracción diferencial, odometría, sensores y seguridad (PlatformIO)
+│   └── brazo/        ESP32-WROOM-32D: J1-J3 en lazo cerrado + pinza (PlatformIO)
 ├── ros2_ws/src/
-│   └── brazo_ik/         nodo ROS 2: cinemática inversa de la E4 (/brazo/objetivo -> /brazo/joint_cmd)
-└── (próximamente) más paquetes ROS 2 (cámaras, YOLO, estéreo, misión)
+│   ├── brazo_ik/     cinemática inversa (/brazo/objetivo → /brazo/joint_cmd)
+│   ├── mision/       máquina de estados de la demo y TF cámara → brazo
+│   └── simulacion/   Gazebo Harmonic: robot, arbolitos y banderín ArUco
+├── app/
+│   ├── android-app/  app Arturito de la tablet (control, misiones, mapa, estado)
+│   └── robot-bridge/ puente FastAPI en la Pi (puerto 8001): misiones, seguridad, batería
+├── vision/           entrenamiento del detector YOLO (versiones v1-v3 con resultados)
+└── docs/             entregas R1 y R2, arquitectura, conexiones, manual LaTeX, bitácora
 ```
 
-| Parte | Placa | Estado |
-|---|---|---|
-| `firmware/brazo` | ESP32-WROOM-32D | Compila (serial y micro-ROS); 18 pruebas del control OK en la PC. **Sin probar en placa** |
-| `firmware/base` | ESP32-S3 | Compila (serial y micro-ROS); 20 pruebas de la lógica OK en la PC. **Sin probar en placa** |
-| `ros2_ws/src/brazo_ik` | Pi 5 / notebook (Ubuntu 24.04, ROS 2 Jazzy) | 9 pruebas OK; nodo probado en la notebook |
-| resto de `ros2_ws` | Raspberry Pi 5 | Pendiente (cámaras, YOLO, estéreo, misión, seguridad) |
+> 📌 Empezar por [`docs/INDICE.md`](docs/INDICE.md). El estado del día está en [`docs/ESTADO.md`](docs/ESTADO.md)
+> y el conexionado, en [`docs/CONEXIONES.md`](docs/CONEXIONES.md).
 
 ## Comandos
 
 ```bash
 PIO=~/.platformio/penv/bin/pio
-cd firmware/brazo
-$PIO test -e native              # pruebas del control en la PC, sin placa (igual en firmware/base)
-$PIO run -t upload -t monitor    # flashear (12 V de los motores APAGADOS) y abrir el monitor
-$PIO run -e ros -t upload        # la versión micro-ROS (ver el README de cada firmware)
+cd firmware/base
+$PIO test -e native              # pruebas de la lógica en la PC, sin placa (igual en firmware/brazo)
+$PIO run -e ros -t upload        # flashear la versión micro-ROS (12 V de los motores APAGADOS)
 
 cd ../../ros2_ws && source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install && colcon test && colcon test-result --verbose
 ```
 
-## Fuera de git (solo en local)
+## Repos hermanos
 
-- Videos de evidencias (`*.mp4`, ≈500 MB): están en la lista de YouTube de la Entrega 1 de R2.
-- Artículos y libro de referencia (material de terceros).
-- `graphify-out/` (grafo de conocimiento generado con graphify).
+| Repo | Qué tiene |
+|---|---|
+| [`pruebas-esp32`](https://github.com/HecVelaz/pruebas-esp32) | Banco de pruebas: cada sensor y motor por separado, con sus mediciones. El firmware del brazo que corre hoy es su prueba `20-brazo-coordinado` |
+| [`vision_estereo`](https://github.com/HecVelaz/vision_estereo) | Nodos de cámaras, YOLO y estéreo que corren en la Pi |
 
-## Relación con `~/pruebas-esp32`
-
-Ese repo sigue siendo el de **pruebas de componentes de a uno** (IMU, GPS, motores en lazo abierto). Lo que va al
-robot vive acá. Los drivers de `firmware/lib` se copiaron de ahí el 2026-09-27: los arreglos nuevos se hacen acá.
+**Fuera de git:** los videos de evidencias (≈500 MB, en la lista de YouTube de la Entrega 1 de R2), los artículos de
+terceros y `graphify-out/`.
