@@ -1,5 +1,5 @@
 # Estado actual (al 2026-12-04)
-Foto del estado. Historia: `BITACORA.md`; plan hasta el **jueves 17/12**: `PENDIENTES.md`.
+Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada, fecha a confirmar** (16/12); plan: `PENDIENTES.md`.
 ## Avance
 - **3/12:** ajuste fino nuevo de 9 puntos (soporte de las cámaras fijado): Hilera y Recolector "funcionó" (usuario).
 - **3/12 tarde:** la **S3 se corta** (sesión micro-ROS rehecha en ~0,1 s) varias veces seguidas **moviendo el brazo**

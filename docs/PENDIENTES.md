@@ -1,19 +1,20 @@
 # Próximos pasos
 
-Movido de `RULES.md` §7 el 22/10. Fecha límite: **jueves 17/12/2026** (presentación final; era el 4/12 y antes el 27/11). Estado: `ESTADO.md`.
+Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación final recalendarizada, aviso del 16/12; era el 17/12, antes el 4/12 y el 27/11). Estado: `ESTADO.md`.
 
-0000v. **Hasta la presentación final (jueves 17/12), en orden** (plan del 3/12 tarde; los bloques de abajo siguen):
+0000v. **Hasta la presentación final (fecha a confirmar), en orden** (plan del 3/12 tarde; los bloques de abajo siguen):
    1. **Cortes de la S3 moviendo el brazo** (3/12: 3 en un homing, 9 sesiones en 30 min; desde 16:36 ninguno: ¿se tocó
       el cable?). En el robot con 12 V: mover cada motor (J1, J2, J3, ruedas) por separado mirando `destroy_session` en
       `~/logs/agente_base.log`; después ordenar el cableado con lo que haya (USB lejos de los cables de motor, sujeto,
       ferrita si hay, cables de motor trenzados). Ver también el ítem 0000y.5 (USB de la S3) y la correa de J1.
    2. **Probar con un corte real** que el homing ya no se frena por `BATTERY_TOO_OLD` (límite 3,5 s) y que
       `vigilar_agentes.sh` relanza un agente muerto (matar el del brazo con el brazo quieto y mirar su log).
+      **Falta copiar a la Pi** el `vigilar_agentes.sh` del 16/12 (al relanzar conserva el log del agente: `>>`).
    3. Puente colgado en `publish` / visión caída sin aviso (0000w.3 y 0000w.4).
    4. Lógica de los IBT-2 del brazo con buck propio (0000y.1, "después de la demo"): puede tener que ver con el 1.
    5. Agarre: ajuste fino según la distancia y reubicarse a 61 cm antes del 2.º intento ("Después de la demo").
    6. Hilera de punta a punta: banderín ArUco → 2-3 árboles → 3 limones por árbol (0000w.6, 0000x #7).
-   7. 16/12: ensayo general afuera, video de respaldo y hoja de recuperación de cada pieza.
+   7. El día antes de la presentación: ensayo general afuera, video de respaldo y hoja de recuperación de cada pieza.
    8. **ACS712 en la pinza** (4/12, si sobra tiempo): leer la variante del chip, armar el divisor 10 k / 20 k, prueba
       `pruebas-esp32/28-corriente-acs712` (respaldar la flash de la WROOM), umbrales de "agarró" y "no apretar más";
       después integrarlo en `20-brazo-coordinado`. No es requisito de la demo.

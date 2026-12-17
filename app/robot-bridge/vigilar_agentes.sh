@@ -21,7 +21,7 @@ vigilar() {   # nombre, patrón del puerto, log del agente
   if ! pgrep -f "[m]icro_ros_agent serial --dev $patron" > /dev/null; then   # el glob vale como regex
     if [ -n "$puerto" ]; then
       echo "$(date +%T) $nombre: agente caído, lo relanzo en $puerto" >> "$LOG"
-      nohup setsid ros2 run micro_ros_agent micro_ros_agent serial --dev "$puerto" > "$log" 2>&1 < /dev/null &
+      nohup setsid ros2 run micro_ros_agent micro_ros_agent serial --dev "$puerto" >> "$log" 2>&1 < /dev/null &
       sleep 3
     fi
     return
