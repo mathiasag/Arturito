@@ -416,6 +416,7 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                     onTrees = { if (missionId == null) rowTrees = it.coerceIn(1, 3) },
                     onStops = { if (missionId == null) treeStops = it.coerceIn(1, 4) },
                     onLemons = { if (missionId == null) lemonCount = it },
+                    speedMps = measuredLinearMps, gripperA = arm?.gripperCurrentA,
                     address = address, token = token, video = foreground && telemetry != null) {
                     HomeButton(homing && session != null,
                         foreground && arm != null && ((baseAvailable && idle && !captureBusy) || homing && !closing),
@@ -487,8 +488,8 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                                 Text("$maximumSpeed cm/s", Modifier.align(Alignment.CenterEnd),
                                     style = MaterialTheme.typography.labelMedium)
                             }
-                            val measured = measuredLinearMps?.let { " · Medida ${number(it * 100)} cm/s" }.orEmpty()
-                            Text("Límite del puente: ${number(limitCmS)} cm/s$measured", style = MaterialTheme.typography.bodySmall)
+                            Text("Velocidad medida: ${speedText(measuredLinearMps)}", style = MaterialTheme.typography.titleMedium)
+                            Text("Límite del puente: ${number(limitCmS)} cm/s", style = MaterialTheme.typography.bodySmall)
                         }
                         if (showArm) SectionCard("Brazo y pinza", Modifier.weight(1f), compact = true) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -572,7 +573,11 @@ private fun ServoPositions(arm: ArmReadings?, enabled: Boolean, onTarget: (Servo
             wrist = ((1500 - it) * 90f / if (it <= 1500) 640 else 650).coerceIn(-90f, 90f)
         }
     }
-    Text("Apertura: ${open.roundToInt()} %", style = MaterialTheme.typography.titleSmall)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically) {
+        Text("Apertura: ${open.roundToInt()} %", style = MaterialTheme.typography.titleSmall)
+        Text("Corriente: ${currentText(arm?.gripperCurrentA)}", style = MaterialTheme.typography.titleMedium)
+    }
     Slider(open, { open = it; openTouched = true }, valueRange = 0f..100f, enabled = enabled,
         modifier = Modifier.semantics { contentDescription = "Apertura de la pinza" },
         onValueChangeFinished = { if (enabled) onTarget(ServoTarget(open.roundToInt(), wrist = false)) })

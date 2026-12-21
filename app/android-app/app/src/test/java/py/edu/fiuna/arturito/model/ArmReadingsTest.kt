@@ -15,6 +15,13 @@ class ArmReadingsTest {
         assertEquals(1500, arm.wristPulseUs ?: -1)
     }
 
+    @Test fun gripperCurrentIsOptional() {
+        val base = "q=0,0,0;e=0,0,0;c=111;fc=000;pz=1200;mn=1500"
+        assertEquals(4.54, ArmReadings.decode("$base;ia=4.54")?.gripperCurrentA ?: 0.0, 0.0)
+        assertNull(requireNotNull(ArmReadings.decode(base)).gripperCurrentA)
+        assertNull(requireNotNull(ArmReadings.decode("$base;ia=nan")).gripperCurrentA)
+    }
+
     @Test fun malformedJointReadingsStayUnknown() {
         assertNull(ArmReadings.decode(null))
         assertNull(ArmReadings.decode("q=NaN,0,0;e=0,0,0;c=000;fc=000"))

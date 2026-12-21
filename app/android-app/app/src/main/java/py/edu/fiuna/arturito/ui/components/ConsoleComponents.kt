@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import py.edu.fiuna.arturito.model.ManualDirection
 
 @Composable
@@ -48,6 +49,12 @@ fun DetailRow(label: String, value: String) {
             textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
+
+fun speedText(metersPerSecond: Double?): String =
+    metersPerSecond?.let { String.format(Locale.getDefault(), "%.1f cm/s", it * 100) } ?: "— cm/s"
+
+fun currentText(amperes: Double?): String =
+    amperes?.let { String.format(Locale.getDefault(), "%.1f A", it) } ?: "— A"
 
 @Composable
 fun DirectionButton(direction: ManualDirection, enabled: Boolean, onHeld: (ManualDirection, Boolean) -> Unit) {

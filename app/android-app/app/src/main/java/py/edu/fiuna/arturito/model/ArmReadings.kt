@@ -8,7 +8,9 @@ enum class ArmJointState(val label: String) {
 data class ArmJointReading(val angleDegrees: Double, val state: ArmJointState,
     val zeroKnown: Boolean, val limitActive: Boolean)
 
-data class ArmReadings(val joints: List<ArmJointReading>, val gripperPulseUs: Int?, val wristPulseUs: Int?) {
+data class ArmReadings(val joints: List<ArmJointReading>, val gripperPulseUs: Int?, val wristPulseUs: Int?,
+    /** Corriente del servo de apertura (ACS712); null sin cero o con el firmware anterior del brazo. */
+    val gripperCurrentA: Double? = null) {
     companion object {
         fun decode(message: String?): ArmReadings? {
             val fields = message?.split(';')?.mapNotNull { part ->
@@ -27,7 +29,8 @@ data class ArmReadings(val joints: List<ArmJointReading>, val gripperPulseUs: In
                 ArmJointReading(angle, state, zero[i] == '1', limits[i] == '1')
             }
             return ArmReadings(joints, fields["pz"]?.toIntOrNull()?.takeIf { it > 0 },
-                fields["mn"]?.toIntOrNull()?.takeIf { it > 0 })
+                fields["mn"]?.toIntOrNull()?.takeIf { it > 0 },
+                fields["ia"]?.toDoubleOrNull()?.takeIf { it.isFinite() })
         }
     }
 }

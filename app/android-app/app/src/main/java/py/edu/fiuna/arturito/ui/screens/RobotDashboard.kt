@@ -122,14 +122,18 @@ fun RobotDashboard(bridge: BridgeConnection, alertSound: Boolean = true, onAlert
                 val speed = data?.measuredLinearMps
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     InstrumentArt(Figure.Drive, Modifier.size(45.dp))
-                    Text(speed?.let { String.format(Locale.getDefault(), "%.1f cm/s", it * 100) } ?: "— cm/s",
+                    Text(speedText(speed),
                         style = MaterialTheme.typography.headlineMedium)
                 }
                 StatusLight(if (speed == null) "Sin odometría" else "Velocidad medida",
                     if (speed != null) Signal.Ready else if (bridge.connected) Signal.Fault else Signal.Off)
             }
             SectionCard("Brazo y pinza", Modifier.weight(1f)) {
-                InstrumentArt(Figure.Arm, Modifier.size(45.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    InstrumentArt(Figure.Arm, Modifier.size(45.dp))
+                    Text(currentText(arm?.gripperCurrentA), style = MaterialTheme.typography.headlineMedium)
+                }
+                Text("Corriente de la pinza", style = MaterialTheme.typography.bodySmall)
                 val ready = data?.manualArmReady ?: (arm?.joints?.all { it.zeroKnown } == true)
                 StatusLight(when {
                     arm == null -> "Sin lectura"

@@ -18,6 +18,8 @@ import py.edu.fiuna.arturito.ui.components.DetailRow
 import py.edu.fiuna.arturito.ui.components.SectionCard
 import py.edu.fiuna.arturito.ui.components.Signal
 import py.edu.fiuna.arturito.ui.components.StatusLight
+import py.edu.fiuna.arturito.ui.components.currentText
+import py.edu.fiuna.arturito.ui.components.speedText
 
 @Composable
 fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, armReady: Boolean,
@@ -25,6 +27,7 @@ fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, arm
     homingStatus: String?, mission: CollectionStatus?, missionRequested: Boolean, canStart: Boolean,
     onStart: () -> Unit, onStop: () -> Unit, lemons: Int = 1, onLemons: (Int) -> Unit = {},
     address: String = "", token: String = "", video: Boolean = false,
+    speedMps: Double? = null, gripperA: Double? = null,
     canReturn: Boolean = false, onReturn: () -> Unit = {},
     canScan: Boolean = false, onScan: () -> Unit = {}, recolector: Boolean = false,
     around: Boolean = false, stops: Int = 2, onStops: (Int) -> Unit = {},
@@ -99,6 +102,10 @@ fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, arm
         else if (recolector) Text("Escanea 3 s, guarda dónde está cada limón y los cosecha todos, de a uno; si hace falta, " +
             "reubica el Móvil (un limón que no ve al medir lo saltea).",
             style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Text("Velocidad del Móvil: ${speedText(speedMps)}", style = MaterialTheme.typography.titleMedium)
+            Text("Corriente de la pinza: ${currentText(gripperA)}", style = MaterialTheme.typography.titleMedium)
+        }
         mission?.let { status ->
             DetailRow("Estado", when (status.state) {
                 "BUSCANDO" -> "Buscando"
