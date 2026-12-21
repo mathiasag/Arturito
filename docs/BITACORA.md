@@ -1644,3 +1644,9 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   `vigilar_agentes.sh` del 16/12 copiado al puente (`.antes_20261221`); sigue corriendo el viejo hasta el próximo arranque.
   `vision_estereo` pasado a la Pi con `git bundle` (sin push).
 - Commits: recolector `2c35619`, `70d621b`, `581517a`; vision_estereo `5bf1022`. Sin push.
+- **Batería en la app (18:18):** mostraba 11,51 y 12,71 V con 11,9 en el voltímetro de la caja. `/battery` durante 30 s: 24
+  lecturas de ~12,03 V y 4 saltos a ~13,27 (× 0,959 = los dos valores de la app). Causa probable, sin confirmar: una sola
+  muestra del ADC por lectura en la S3. Los saltos reiniciaban los 3 s del corte por batería baja. Arreglo en el puente
+  (`battery_volts` en `ros_source.py`: mínimo entre la lectura y la mediana de 5; las bajadas pasan al instante), 180 pruebas
+  OK, **sin copiar a la Pi**. La escala no se tocó: el 25/11 el tester dio 11,8 con 12,31 de la placa y hoy el voltímetro de
+  la caja da 11,9 con 12,03; falta medir con el tester.

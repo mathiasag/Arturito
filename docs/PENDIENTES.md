@@ -3,6 +3,9 @@
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación final recalendarizada, aviso del 16/12; era el 17/12, antes el 4/12 y el 27/11). Estado: `ESTADO.md`.
 
 0000u. **Desde el 21/12, antes de volver a cosechar, en orden:**
+   0. **Batería:** copiar `app/robot-bridge/ros_source.py` a `~/arturito-bridge-0.9.0` (con respaldo) y reiniciar el puente con
+      el robot quieto. Medir el bus de 12 V con el tester y, a la vez, anotar el voltímetro de la caja y la app: con eso
+      fijar `BATTERY_SCALE` (hoy 0,959 por un solo punto del 25/11; contra el voltímetro de la caja daría 0,989).
    1. **Cinta contra la visión:** cámara izquierda → cara del limón grande (la visión dijo 81,4 cm; con el desfase de ~2 cm
       del 12/11 se espera 79-81). Repetir con grande y chico a ~60 y ~100 cm y fijar `SIZE_THRESHOLD_MM` (72; quizás 68).
    2. **Rehacer el ajuste fino** (`~/fotos_aruco/ajuste_app.py`) y revisar la zona segura: los del 2-3/12 son de cámaras

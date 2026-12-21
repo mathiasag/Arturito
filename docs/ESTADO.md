@@ -37,7 +37,8 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
   la derecha (~1,4 m libres).
 - Verificación con reintento (`PICK_TRIES` 2). `bridge.log`: comandos (`brazo << ...`) y cortes (`brazo >> ...`);
   informes en `data/missions/*.json` (UTC) y grabación por misión (`.db3`: `/yolo/detecciones`, `/limon/todos`, odom).
-- **Batería:** corta si sigue < 10,5 V 3 s o al instante < 9,9 V (`control_gate.battery_low`).
+- **Batería:** corta si sigue < 10,5 V 3 s o al instante < 9,9 V (`control_gate.battery_low`). La S3 da saltos falsos de
+  +1,24 V que reinician esos 3 s: arreglo en el repo, **sin copiar a la Pi**. Escala 0,959 en duda: guiarse por el valor más bajo.
 
 ## TFmini-S (lidar lateral izquierdo)
 - Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (10 Hz). Lectura ≈ D − 27,3 cm (D = J1 → eje
@@ -55,8 +56,8 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
   arranca solo. **Cargar un cambio:** copiar (guardar el viejo `.antes_*`), `pkill -f
   "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `cd ~/arturito-bridge-0.9.0 && (nohup ./arrancar_pi.sh &)`
-  (por ssh no vuelve). En la Pi, los archivos del puente son iguales al repo (`581517a`).
-- Suite del puente: **178 OK** (21/12), en la Pi (el `.venv` local es de Windows).
+  (por ssh no vuelve). En la Pi, los archivos del puente son los de `581517a` (falta `ros_source.py` nuevo).
+- Suite del puente: **180 OK** (21/12), en la Pi (el `.venv` local es de Windows).
 - **"TOO_OLD" / "NOT_FRESH" en la app** = dato viejo de la base (no batería baja). Agentes caídos: los relanza
   `vigilar_agentes.sh` (`~/logs/vigilar_agentes.log`). A mano: `pgrep -af micro_ros_agent`; si no está el de la S3,
   `bash ~/scripts/agente_base.sh`; si está y no llega nada: 12 V apagados, `~/venvs/esptool/bin/esptool --port
