@@ -137,14 +137,19 @@ fun CollectionPreparation(origin: NavigationOrigin?, stereo: StereoReading?, arm
 fun StereoTargets(stereo: StereoReading?) {
     val targets = stereo?.lemons.orEmpty()
     StatusLight(when (stereo?.status) {
-        "located" -> "Limones localizados · ${targets.size}"
+        "located" -> "Limones localizados · ${targets.size}" +
+            listOfNotNull(targets.count { it.size == "grande" }.takeIf { it > 0 }?.let { if (it == 1) "1 grande" else "$it grandes" },
+                targets.count { it.size == "chico" }.takeIf { it > 0 }?.let { if (it == 1) "1 chico" else "$it chicos" })
+                .joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" }
         "searching" -> "Estéreo activo · buscando limones"
         else -> "Sin profundidad reciente"
     }, if (stereo?.status in listOf("located", "searching")) Signal.Ready else Signal.Off)
     if (targets.isNotEmpty()) {
         Text("Coordenadas respecto a la cámara izquierda", style = MaterialTheme.typography.bodySmall)
         targets.take(4).forEachIndexed { index, point ->
-            DetailRow("Limón ${index + 1}", "X ${cm(point.xM)} · Y ${cm(point.yM)} · Z ${cm(point.zM)} cm")
+            DetailRow("Limón ${index + 1} · " + (point.size?.let { size ->
+                size.replaceFirstChar { it.uppercase() } + (point.sizeMm?.let { " (~$it mm)" } ?: "") } ?: "midiendo tamaño"),
+                "X ${cm(point.xM)} · Y ${cm(point.yM)} · Z ${cm(point.zM)} cm")
         }
     }
 }

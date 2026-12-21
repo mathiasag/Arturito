@@ -30,7 +30,8 @@ data class BridgeTelemetry(val simulated: Boolean, val source: String, val upstr
             ?.get("linear_m_s")?.asDouble?.takeIf { it.isFinite() }
 }
 
-data class Position3D(val xM: Double, val yM: Double, val zM: Double)
+/** size: "grande" o "chico" (puente del 21/12); null mientras no se clasificó o con un puente viejo. */
+data class Position3D(val xM: Double, val yM: Double, val zM: Double, val size: String? = null, val sizeMm: Int? = null)
 data class StereoReading(val status: String, val frameId: String?, val lemons: List<Position3D>)
 data class LocalPose(val xM: Double, val yM: Double, val yawDegrees: Double)
 data class CollectionStatus(val state: String, val message: String, val active: Boolean, val events: List<String>)
@@ -133,7 +134,9 @@ object BridgeProtocol {
             StereoReading(it.get("status").asString, it.get("frame_id")?.takeUnless { value -> value.isJsonNull }?.asString,
                 it.getAsJsonArray("lemons").map { entry ->
                     val point = entry.asJsonObject
-                    Position3D(point.get("x_m").asDouble, point.get("y_m").asDouble, point.get("z_m").asDouble)
+                    Position3D(point.get("x_m").asDouble, point.get("y_m").asDouble, point.get("z_m").asDouble,
+                        point.get("size")?.takeIf { value -> value.isJsonPrimitive }?.asString,
+                        point.get("size_mm")?.takeIf { value -> value.isJsonPrimitive }?.asInt)
                 })
         }
         return BridgeTelemetry(simulated, source, root.get("upstream_available").asBoolean,

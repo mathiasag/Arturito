@@ -23,7 +23,10 @@ un nombre inválido. Los fotogramas caducan después de 1,5 segundos.
 
 La telemetría `stereo` indica si se recibe disparidad y publica los limones
 recientes de `/limon/todos` en metros, en el marco óptico de la cámara
-izquierda. `POST /api/v1/navigation/origin` (21/11) mide durante tres segundos,
+izquierda. Desde el 21/12 cada limón puede traer `size` (`"grande"` o `"chico"`) y
+`size_mm` (lado mayor medido, mediana de hasta 9 imágenes); faltan mientras no hay 3
+mediciones. El corte es `SIZE_THRESHOLD_MM` en `vision_3d.py` (72 mm, MEDIR con chicos
+reales). Es solo informativo: no cambia la cosecha. `POST /api/v1/navigation/origin` (21/11) mide durante tres segundos,
 con el Móvil quieto, el limón más cercano a J1 (estéreo + correcciones de
 `punta.limon_de_cara`) y guarda el cero: `{kind: "lemon", lemon_in_arm: {x_mm,
 y_mm, z_mm}, lemons_seen, distance_m, odom_origin}`, con la odometría de ese

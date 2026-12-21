@@ -141,6 +141,8 @@ class RosReader:
                     def callback(m):
                         p = [float(v) for v in m.p]
                         projection[key] = p if len(p) == 12 and p[0] > 0 and p[10] == 1 else None
+                        if key == 'left' and stereo is not None:
+                            stereo.set_camera(projection[key], m.width, m.height)
                     return callback
 
                 def camera(key):
@@ -160,6 +162,8 @@ class RosReader:
                         if best is not None and all(map(math.isfinite, values)) and values[2] > 0 and values[3] > 0:
                             found.append(values + (best.hypothesis.class_id[:20], float(best.hypothesis.score)))
                     boxes['at'], boxes['list'] = camera_frames.clock(), found
+                    if stereo is not None:
+                        stereo.detections((message.header.stamp.sec, message.header.stamp.nanosec), found)
 
                 if Detection2DArray is not None:
                     subscribe(Detection2DArray, '/yolo/detecciones', detections)
@@ -173,7 +177,8 @@ class RosReader:
             self.node.create_subscription(DisparityImage, '/disparity', lambda m: stereo.disparity(),
                                           qos_profile_sensor_data, raw=True)
             subscribe(PoseArray, '/limon/todos', lambda m: stereo.positions(
-                m.header.frame_id, ((pose.position.x, pose.position.y, pose.position.z) for pose in m.poses)))
+                m.header.frame_id, ((pose.position.x, pose.position.y, pose.position.z) for pose in m.poses),
+                (m.header.stamp.sec, m.header.stamp.nanosec)))
         if marker_tools is not None:
             path = Path(marker_tools) / 'marcas.py'
             if path.is_file():

@@ -64,4 +64,14 @@ class BridgeProtocolTest {
         assertFalse(BridgeProtocol.controlHostAllowed("192.168.1.159"))
         assertFalse(BridgeProtocol.controlHostAllowed("100.200.1.1"))
     }
+
+    @Test fun decodesLemonSizeAndAcceptsBridgesWithoutIt() {
+        val lemons = checkNotNull(BridgeProtocol.decode("""{"schema_version":1,"source":"simulation","simulated":true,
+            "upstream_available":true,"commands_enabled":false,"geofence_enforced":false,
+            "stereo":{"status":"located","frame_id":"camera","lemons":[
+            {"x_m":0.1,"y_m":0.0,"z_m":0.7,"size":"chico","size_mm":62},{"x_m":0.2,"y_m":0.0,"z_m":0.7}]}}""").stereo).lemons
+        assertEquals("chico", lemons[0].size)
+        assertEquals(62, lemons[0].sizeMm)
+        assertEquals(null, lemons[1].size)
+    }
 }

@@ -15,7 +15,8 @@ CAMERAS = {
 }
 MAX_JPEG_BYTES = 1_048_576
 LEMON_RADIUS_M = .025          # limón de juguete de 5 cm (punta.RADIO_LIMON)
-MARK_COLOR = (0, 255, 255)     # BGR: amarillo
+MARK_COLOR = (0, 255, 255)     # BGR: amarillo (grande o sin clasificar)
+SMALL_COLOR = (255, 0, 255)    # BGR: magenta (chico)
 JPEG_QUALITY = 70
 
 
@@ -67,7 +68,7 @@ def project(point, p):
 
 
 def draw_lemons(cv2, image, points, p):
-    """Marca cada limón (círculo del tamaño del limón y su distancia en cm) sobre una imagen BGR de esa cámara."""
+    """Marca cada limón (círculo, distancia en cm y grande/chico si ya se clasificó) sobre una imagen BGR de esa cámara."""
     if p is None:
         return image
     height, width = image.shape[:2]
@@ -80,11 +81,12 @@ def draw_lemons(cv2, image, points, p):
             continue
         center, radius = (round(u), round(v)), max(6, round(radius))
         cv2.circle(image, center, radius + 2, (0, 0, 0), 4)
-        cv2.circle(image, center, radius, MARK_COLOR, 2)
-        label = f"{point['z_m'] * 100:.0f} cm"
+        color = SMALL_COLOR if point.get('size') == 'chico' else MARK_COLOR
+        cv2.circle(image, center, radius, color, 2)
+        label = f"{point['z_m'] * 100:.0f} cm {point.get('size', '')}".rstrip()
         origin = (center[0] - radius, max(14, center[1] - radius - 6))
         cv2.putText(image, label, origin, cv2.FONT_HERSHEY_SIMPLEX, .55, (0, 0, 0), 4, cv2.LINE_AA)
-        cv2.putText(image, label, origin, cv2.FONT_HERSHEY_SIMPLEX, .55, MARK_COLOR, 1, cv2.LINE_AA)
+        cv2.putText(image, label, origin, cv2.FONT_HERSHEY_SIMPLEX, .55, color, 1, cv2.LINE_AA)
     return image
 
 
