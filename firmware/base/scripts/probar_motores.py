@@ -26,8 +26,8 @@ p.add_argument('--duty', type=float, default=25, help='%%, el firmware recorta a
 p.add_argument('--atras', action='store_true')
 p.add_argument('--ver', action='store_true')
 a = p.parse_args()
-if not (0 < a.duty <= 25 and 0 < a.segundos <= 60):
-    p.error('duty hasta 25 y segundos hasta 60')
+if not (0 < a.duty <= 25 and 0 < a.segundos <= 300):
+    p.error('duty hasta 25 y segundos hasta 300')
 
 rclpy.init(signal_handler_options=SignalHandlerOptions.NO)   # con Ctrl+C todavía se manda "s" y "desarmar"
 n = rclpy.create_node('probar_motores')
