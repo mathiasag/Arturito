@@ -1663,3 +1663,5 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
 - **WROOM flasheada (18:53, 12 V apagados):** `~/arturito-build/20261221_corriente/`. A 460800 el respaldo falló ("Corrupt
   data"); a 230400, bien (196 s), e igual al `homing_j1_8` esperado. Pinza suelta: −0,02 a 0,02 A. **Funciona en el robot**
   (usuario); no se anotaron los valores con limón.
+- **Contexto:** la sesión del 21/12 llegó a ~274.000 tokens (arrancó en ~50.000), sobre todo por leer archivos enteros. `PENDIENTES.md`
+  recortado a lo vigente (copia íntegra en `PENDIENTES_HISTORIAL.md`) y regla nueva en `RULES.md`.

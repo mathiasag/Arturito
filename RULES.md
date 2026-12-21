@@ -38,6 +38,9 @@ YOLO, lo localiza con estéreo y lo agarra** (`docs/ARQUITECTURA.md`). **Fecha l
   regenera con `armar_todo.py` cada vez que cambia una página.
 - Roles: asistente de desarrollo escribe, compila y hace commits; **revisor solo revisa** (`-s read-only`, lanzado desde el repo con
   `< /dev/null`). Si se agota el límite y el usuario lo pide, revisor puede editar; al volver, revisar `git log`.
+- **Cuidar el contexto:** buscar primero (`grep -n`) y leer solo las líneas necesarias; nada de volcar archivos enteros ni
+  releer lo ya leído. Salidas largas: a un archivo y mostrar el final. Al cambiar de tarea, sugerir `/cerrar` y `/clear`.
+- `PENDIENTES.md` lleva solo lo vigente (< 8 KB): lo hecho se borra de ahí y va a la bitácora.
 - graphify (`graphify query`) para preguntas amplias; sus aristas INFERRED pueden estar mal: confirmar en el archivo.
   Rehacerlo una vez por semana o antes de una entrega, no después de cada commit (los documentos cuestan tokens).
 - Valores marcados `MEDIR` en el código son provisorios: no darlos por medidos ni copiarlos a una entrega como reales.
