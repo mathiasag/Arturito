@@ -8,9 +8,12 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación
    2. **Rehacer el ajuste fino** (`~/fotos_aruco/ajuste_app.py`) y revisar la zona segura: los del 2-3/12 son de cámaras
       corridas. Después, un Recolector con un solo limón.
    3. Cuando haya tablero: calibrar de nuevo (`calibrar_estereo.py`) y comparar con `calibracion_mastil_20261221`.
-   4. **App 0.17.0 en el Poco:** regla udev para `2717` (Xiaomi) en `/etc/udev/rules.d/51-android.rules` y `adb install -r`.
+   4. ~~App 0.17.0 en el Poco~~ (21/12; regla udev para `2717`, Xiaomi, en `/etc/udev/rules.d/51-android.rules`).
    5. Visión: que `parar_vision.sh` / `vision.sh` borren los puertos vacíos de `/dev/shm` (bitácora del 21/12); el limón
       verde no se detectó; decidir si la clasificación llega a dos cajones (hoy es solo informativa).
+   6. Ver la app 0.17.0 en pantalla (Visión → lista de limones con grande / chico y mm).
+   7. `potencia.html` (luz piloto, 18/12): confirmar si se republicó en su link, y `todo.html`. Push de los dos repos si el
+      usuario lo pide.
 0000v. **Hasta la presentación final (fecha a confirmar), en orden** (plan del 3/12 tarde; los bloques de abajo siguen):
    1. **Cortes de la S3 moviendo el brazo** (3/12: 3 en un homing, 9 sesiones en 30 min; desde 16:36 ninguno: ¿se tocó
       el cable?). En el robot con 12 V: mover cada motor (J1, J2, J3, ruedas) por separado mirando `destroy_session` en

@@ -3,7 +3,7 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
 ## Avance
 - **21/12: NO usar Recolector, Hilera ni Rodear árbol hasta rehacer el ajuste fino:** el del 3/12 (y la zona segura) se
   midió con las cámaras corridas una respecto de la otra; hoy se recalibró el estéreo (abajo, "Visión").
-- **21/12: limón grande / chico** en el puente y la app 0.17.0 (compilada, sin instalar: falta permiso USB). Solo informativo.
+- **21/12: limón grande / chico** en el puente y la app 0.17.0 (instalada en el Poco, sin ver en pantalla todavía). Solo informativo.
 - **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
   sin sesión; recuperación en "App y puente"); cortes de la S3 moviendo el brazo; correa de J1; visión al sol sin probar. Sin ArUco.
 
@@ -20,7 +20,7 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
 ## Agarre (`punta.py`, en la Pi `~/scripts/20-brazo-coordinado/tools`)
 - **De frente, horizontal** (`ENTRADA_ABAJO_MM` 0; la entrada desde abajo quedó en el código, apagada). "Ir frente al
   limón" a `vel 0.35`, "entrar de frente" de a 2,5 cm a `vel 0.25`; antes de cerrar espera las 3 articulaciones firmes.
-- **Ajuste fino** (`resultados/ajuste_agarre.json`, 3/12 14:26, 9 puntos): **adelante −2,1, izquierda +2,0, arriba
+- **Ajuste fino, VENCIDO: rehacer** (`resultados/ajuste_agarre.json`, 3/12 14:26, 9 puntos): **adelante −2,1, izquierda +2,0, arriba
   +4,1 cm** (error típico ±2,4 / ±0,7 / ±0,9). Viejos en `ajuste_viejo/`. Puntos nuevos: `~/fotos_aruco/ajuste_app.py
   limon` → centrar con la app → `pinza`; `fin` calcula sin aplicar (con el entorno UDPv4 + LOCALHOST del puente).
 - Modelo de la punta: `cinematica.py` + `resultados/modelo_biela.json` (brazo 35, antebrazo 32,8 cm).
@@ -48,15 +48,15 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
   Conexionado en `CONEXIONES.md` y las páginas; prueba en `pruebas-esp32/28-corriente-acs712` (por hacer).
 
 ## App Arturito y puente (`app/`)
-- **App 0.16.2** (versionCode 47) en el Poco X6 Pro (adb `~/Android/Sdk/platform-tools/adb`; si dice "no
+- **App 0.17.0** (versionCode 48) en el Poco X6 Pro (adb `~/Android/Sdk/platform-tools/adb`; si dice "no
   permissions": `adb kill-server` y `start-server`).
 - Conexión por Tailscale `http://100.116.96.71:18006` (clave en `~/arturito-bridge-0.4.0/data/.connection-token`),
   **con el celular en el mismo hotspot que la Pi**: por Internet van 184 ms y el puente corta el mando a los 3 s.
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
   arranca solo. **Cargar un cambio:** copiar (guardar el viejo `.antes_*`), `pkill -f
   "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `cd ~/arturito-bridge-0.9.0 && (nohup ./arrancar_pi.sh &)`
-  (por ssh no vuelve). En la Pi: `control_gate.py`, `arrancar_pi.sh` y `vigilar_agentes.sh` de `72e256d`.
-- Suite del puente: **174 OK**, en la Pi (el `.venv` local es de Windows).
+  (por ssh no vuelve). En la Pi, los archivos del puente son iguales al repo (`581517a`).
+- Suite del puente: **178 OK** (21/12), en la Pi (el `.venv` local es de Windows).
 - **"TOO_OLD" / "NOT_FRESH" en la app** = dato viejo de la base (no batería baja). Agentes caídos: los relanza
   `vigilar_agentes.sh` (`~/logs/vigilar_agentes.log`). A mano: `pgrep -af micro_ros_agent`; si no está el de la S3,
   `bash ~/scripts/agente_base.sh`; si está y no llega nada: 12 V apagados, `~/venvs/esptool/bin/esptool --port
@@ -75,5 +75,5 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
   ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (dominio 0). `pkill -f` siempre con patrón anclado.
 
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `16f7dd4` (3/12).
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `581517a` (21/12).
 - **Red: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi (si no, el puente en 127.0.0.1).

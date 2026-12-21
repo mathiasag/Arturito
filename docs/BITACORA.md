@@ -1638,3 +1638,9 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   borrar el `fastrtps_port<N>` de 0-1 bytes y su `sem.fastrtps_port<N>_mutex`; después `~/scripts/vision.sh` (con la app
   abierta el puente cree que la visión sigue prendida y no la relanza).
 - Respaldos en la Pi: `~/arturito-bridge-0.9.0/*.antes_tamano_20261221`.
+- **App 0.17.0 instalada en el Poco** (18:13). El celular se conecta como Xiaomi (`2717`) y la regla udev solo tenía Google
+  (`18d1`): línea nueva en `/etc/udev/rules.d/51-android.rules` y volver a enchufar. Falta verla en pantalla con la visión.
+- **`/pi-sync`:** Pi en `581517a` (72 archivos; sin cambios en `ros2_ws/src` ni `firmware/`: nada compilado ni flasheado).
+  `vigilar_agentes.sh` del 16/12 copiado al puente (`.antes_20261221`); sigue corriendo el viejo hasta el próximo arranque.
+  `vision_estereo` pasado a la Pi con `git bundle` (sin push).
+- Commits: recolector `2c35619`, `70d621b`, `581517a`; vision_estereo `5bf1022`. Sin push.

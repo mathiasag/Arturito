@@ -158,3 +158,11 @@ el Recolector y Recolección siguen como estaban.
   ante una muestra perdida o una reconexión de la S3; la tensión cambia lento y el filtro de batería baja ya espera 3 s.
 - **3/12 tarde — `vigilar_agentes.sh` solo relanza agentes, no reinicia placas:** reiniciar un ESP32 va con los 12 V
   apagados (regla); con la placa muda y el agente vivo, solo lo anota.
+
+## 2026-12-21
+- **Grande / chico solo informativo por ahora** (usuario: "por el momento"): se ve en la app y el video, no cambia la cosecha.
+  Se calcula en el puente, que ya recibe cajas y posiciones, para no tocar los nodos de visión. Se usa el **lado mayor** de la
+  caja: es donde más difieren los dos limones (70,9 contra 52,2 mm).
+- **Calibración estéreo sin tablero** (no había): se conservan lentes y baseline del 12/11 y solo se recalcula el giro entre
+  cámaras con la escena. Provisoria hasta el control con cinta; con tablero, se calibra de nuevo.
+- **No cosechar hasta rehacer el ajuste fino:** el del 3/12 compensaba distancias medidas con las cámaras corridas.
