@@ -2,6 +2,11 @@
 
 > Una entrada por sesión, la más nueva arriba. El estado actual va en `docs/ESTADO.md`.
 
+## 2026-12-21 — Recalibración sin tablero
+
+Cámaras corridas entre sí; giro relativo recalculado con la escena (`config/calibracion_mastil_20261221/reporte.txt`).
+Detalle en la bitácora de `recolector_de_frutas`, 21/12.
+
 ## 2026-11-12 — Calibración en el mástil y ensayo del limón
 
 **Contexto**: el soporte estéreo quedó montado en el mástil del robot con las cámaras cabeza abajo

@@ -16,7 +16,11 @@
 - **El brazo ocupa la mitad izquierda de la imagen izquierda** (hasta u ≈ 280 px). Más allá de la zona ciega
   (u < ~190 px): un limón detrás del brazo no se ve. Los limones se localizan en la mitad derecha.
 
-## Calibración en uso: `config/calibracion_mastil/` (12/11)
+## Calibración en uso: `config/calibracion_mastil_20261221/` (21/12, sin tablero)
+- Las cámaras se movieron entre sí (+11,3 px de diferencia vertical). Lentes y baseline del 12/11; el giro de la derecha se
+  ajustó con puntos de la escena (0,17 px). Falta control con cinta y calibrar con tablero. Detalle en su `reporte.txt`.
+
+## Calibración anterior: `config/calibracion_mastil/` (12/11)
 - `datos/calibracion/20261112_173838`: 40 pares, 33 usados. RMS estéreo 0,22 px (mono 0,16 / 0,22), epipolar
   medio 0,19 px (p95 0,62), **baseline 100,3 mm**, fx rectificado 672,1 px, FOV 50,9° × 39,3°.
 - Ventana de `limon` (z 0,40-0,95): disparidad 70-181 px, mide de 0,37 a 0,96 m.
