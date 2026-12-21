@@ -1650,3 +1650,16 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   (`battery_volts` en `ros_source.py`: mínimo entre la lectura y la mediana de 5; las bajadas pasan al instante), 180 pruebas
   OK, **sin copiar a la Pi**. La escala no se tocó: el 25/11 el tester dio 11,8 con 12,31 de la placa y hoy el voltímetro de
   la caja da 11,9 con 12,03; falta medir con el tester.
+- **Noche, retomado:** `/verificar-robot` (pruebas, compilaciones y `colcon test` OK; fallas menores: dos PDF versionados de
+  más de 5 MB y `ESTADO.md` en 80 líneas), `/pi-sync repo` (Pi en `52fc0aa`) y `ros_source.py` cargado en el puente (18:26,
+  respaldo `ros_source.py.antes_20261221_bateria`). Todavía no se vio descartar un salto de batería en uso.
+- **HC-SR04 izquierdo inválido:** 122 de 122 lecturas en NaN (ningún pulso de eco) con los otros dos bien. Más tarde, 71 de 71
+  válidas (~1,13 m); no quedó anotado qué se tocó: si vuelve, mirar el conector y el divisor del GPIO 12.
+- **Corriente de la pinza en la app (pedido del usuario):** `pruebas-esp32/20-brazo-coordinado` lee el ACS712 (GPIO 15) en una
+  tarea propia (1 lectura por ms, media de 100 ms) y suma `ia=<A>` a `/brazo/estado`. Cero único por arranque con la pinza
+  suelta 5 s y el agente conectado; si el ADC2 lee los ~480 mV de más (DTR inactiva), no hay cero y no se informa. El puente no
+  cambió. App **0.18.1**: corriente en el renglón de "Apertura" (se tiene que ver mientras se mueve la barra), en el tablero y
+  en las tareas; velocidad medida (odometría, solo avance) en Control del móvil y en las tareas de recolección.
+- **WROOM flasheada (18:53, 12 V apagados):** `~/arturito-build/20261221_corriente/`. A 460800 el respaldo falló ("Corrupt
+  data"); a 230400, bien (196 s), e igual al `homing_j1_8` esperado. Pinza suelta: −0,02 a 0,02 A. **Funciona en el robot**
+  (usuario); no se anotaron los valores con limón.

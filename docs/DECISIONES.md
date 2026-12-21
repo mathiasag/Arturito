@@ -165,4 +165,5 @@ el Recolector y Recolección siguen como estaban.
   caja: es donde más difieren los dos limones (70,9 contra 52,2 mm).
 - **Calibración estéreo sin tablero** (no había): se conservan lentes y baseline del 12/11 y solo se recalcula el giro entre
   cámaras con la escena. Provisoria hasta el control con cinta; con tablero, se calibra de nuevo.
+- **Corriente de la pinza solo para mirar:** no corta el servo ni decide si agarró; sumarlo a la cosecha queda para después.
 - **No cosechar hasta rehacer el ajuste fino:** el del 3/12 compensaba distancias medidas con las cámaras corridas.

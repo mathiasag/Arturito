@@ -498,7 +498,7 @@
             <tr><td class="gpio"><span class="tag gpio"></span>14</td><td>Servo giro J4</td><td>pulsa al arrancar</td></tr>
             <tr><td class="gpio"><span class="tag gpio"></span>32 · 33 · 27</td><td>Finales de carrera (cero) J1 · J2 · J3</td><td>pull-up interno</td></tr>
             <tr><td class="gpio">13</td><td>TX verde del TFmini-S → RX UART</td><td>incorporación pendiente; lógica 3,3 V</td></tr>
-            <tr><td class="gpio"><span class="tag analog"></span>15</td><td>OUT del ACS712 (corriente del servo de apertura)</td><td>divisor 10 k / 20 k; ADC2; pendiente de prueba</td></tr>
+            <tr><td class="gpio"><span class="tag analog"></span>15</td><td>OUT del ACS712 (corriente del servo de apertura)</td><td>divisor 10 k / 20 k; ADC2; funcionando (21/12)</td></tr>
           </tbody>
         </table></div>
       </article>
@@ -576,7 +576,7 @@
       <li><span><b>Cables de cámara</b> de 15 a 22 pines: la Pi 5 usa el conector chico en CSI0 y CSI1.</span></li>
       <li><span><b>GPS a 3,3 V</b> en el UART de la Pi (<span class="mono">dtparam=uart0=on</span>): TX del GPS al GPIO 15, RX al 14.</span></li>
       <li><span><b>Pocos GPIO de reserva:</b> el 40 de la S3 (sin ADC); en la WROOM, el 13 es del TFmini-S y el 15 del ACS712; quedan el 2 (LED de la placa) y el 5 (sin ADC). El 12 no: en alto al arrancar la placa no bootea.</span></li>
-      <li><span><b>ACS712 en el + del servo de apertura, pendiente.</b> IP+ ← riel de 6 V, IP− → rojo del servo; VCC a 5 V, GND común; OUT por 10 k en serie al GPIO 15, con 20 k a GND (sin divisor pasa los 3,3 V). Para confirmar el agarre y no apretar de más el limón.</span></li>
+      <li><span><b>ACS712 en el + del servo de apertura, funcionando (21/12).</b> IP+ ← riel de 6 V, IP− → rojo del servo; VCC a 5 V, GND común; OUT por 10 k en serie al GPIO 15, con 20 k a GND (sin divisor pasa los 3,3 V). La app muestra la corriente al lado de la apertura: ~4,5 A apretando un limón, ~0 A quieta (5/12).</span></li>
       <li><span><b>TFmini-S por UART a la WROOM, pendiente.</b> Verde → GPIO 13, negro → GND, rojo → bornera de 5 V disponible, blanco aislado. No usar los 6 V de servos.</span></li>
     </ul>
   </section>

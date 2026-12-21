@@ -1,15 +1,15 @@
 # Estado actual (al 2026-12-21)
-Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada, fecha a confirmar** (16/12); plan: `PENDIENTES.md`.
+Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación final **recalendarizada, fecha a confirmar** (16/12).
 ## Avance
 - **21/12: NO usar Recolector, Hilera ni Rodear árbol hasta rehacer el ajuste fino:** el del 3/12 (y la zona segura) se
   midió con las cámaras corridas una respecto de la otra; hoy se recalibró el estéreo (abajo, "Visión").
-- **21/12: limón grande / chico** en el puente y la app 0.17.0 (instalada en el Poco, sin ver en pantalla todavía). Solo informativo.
+- **21/12: limón grande / chico** en el puente y la app; solo informativo, sin ver en pantalla. **Corriente de la pinza** en la app, funcionando.
 - **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
   sin sesión; recuperación en "App y puente"); cortes de la S3 moviendo el brazo; correa de J1; visión al sol sin probar. Sin ArUco.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
-- En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (app en 0x10000; el serie
-  `brazo20_serie_homing_j1_8.bin`, también app). **No flashear `firmware/brazo`.** Flashear con 12 V apagados y el puerto libre.
+- En la WROOM `~/arturito-build/20261221_corriente/firmware_ros_corriente.bin` (app en 0x10000; respaldo del anterior y
+  `flashear_brazo.sh` al lado; 230400 baudios). **No flashear `firmware/brazo`.** Con 12 V apagados y el puerto libre.
 - **J1:** abierto hasta 111° (joystick y `mv` hasta 108; toca el mástil en ~110); plegado hasta 130. Un `mv` con J1 < 3°
   se rechaza ("Fuera de rango"): el puente usa J1 ≥ 3.
 - **Franja** (`limites_20261130_183011`): abajo 56 → 18 · 61,5 → 21 · 70,5 → 28 · 75,6 → 34,5; arriba 55 → 71,7 ·
@@ -38,25 +38,24 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
 - Verificación con reintento (`PICK_TRIES` 2). `bridge.log`: comandos (`brazo << ...`) y cortes (`brazo >> ...`);
   informes en `data/missions/*.json` (UTC) y grabación por misión (`.db3`: `/yolo/detecciones`, `/limon/todos`, odom).
 - **Batería:** corta si sigue < 10,5 V 3 s o al instante < 9,9 V (`control_gate.battery_low`). La S3 da saltos falsos de
-  +1,24 V que reinician esos 3 s: arreglo en el repo, **sin copiar a la Pi**. Escala 0,959 en duda: guiarse por el valor más bajo.
+  +1,24 V que reiniciaban esos 3 s: arreglo cargado en el puente el 21/12. Escala 0,959 en duda: guiarse por el valor más bajo.
 
 ## TFmini-S (lidar lateral izquierdo)
 - Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (10 Hz). Lectura ≈ D − 27,3 cm (D = J1 → eje
   del árbol). Macetas 2 y 3: 21 cm a 14 cm del piso (MEDIR). Posición en `CONEXIONES.md`.
 
-## ACS712 (corriente del servo de apertura, 4/12) · sin probar
-- IP+ ← 6 V, IP− → rojo del servo de apertura; VCC 5 V; OUT → 10 k → **WROOM GPIO 15**, 20 k a GND. Variante y umbral: MEDIR.
-  Conexionado en `CONEXIONES.md` y las páginas; prueba en `pruebas-esp32/28-corriente-acs712` (por hacer).
+## ACS712 (corriente del servo de apertura) · funcionando (21/12)
+- `ia=<A>` en `/brazo/estado`, media de 100 ms; WROOM GPIO 15. ~4,5 A con limón, ~0 quieta (5/12). Escala de 30 A: MEDIR.
+- Cero: una vez por arranque, pinza suelta 5 s y agente conectado; sin cero falta `ia` y la app muestra "— A".
 
 ## App Arturito y puente (`app/`)
-- **App 0.17.0** (versionCode 48) en el Poco X6 Pro (adb `~/Android/Sdk/platform-tools/adb`; si dice "no
-  permissions": `adb kill-server` y `start-server`).
+- **App 0.18.1** (versionCode 50) en el Poco X6 Pro (adb en `~/Android/Sdk/platform-tools`; "no permissions": `adb kill-server`).
 - Conexión por Tailscale `http://100.116.96.71:18006` (clave en `~/arturito-bridge-0.4.0/data/.connection-token`),
   **con el celular en el mismo hotspot que la Pi**: por Internet van 184 ms y el puente corta el mando a los 3 s.
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
   arranca solo. **Cargar un cambio:** copiar (guardar el viejo `.antes_*`), `pkill -f
   "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `cd ~/arturito-bridge-0.9.0 && (nohup ./arrancar_pi.sh &)`
-  (por ssh no vuelve). En la Pi, los archivos del puente son los de `581517a` (falta `ros_source.py` nuevo).
+  (por ssh no vuelve). En la Pi, los archivos del puente son los de `82955be` (21/12).
 - Suite del puente: **180 OK** (21/12), en la Pi (el `.venv` local es de Windows).
 - **"TOO_OLD" / "NOT_FRESH" en la app** = dato viejo de la base (no batería baja). Agentes caídos: los relanza
   `vigilar_agentes.sh` (`~/logs/vigilar_agentes.log`). A mano: `pgrep -af micro_ros_agent`; si no está el de la S3,
@@ -76,5 +75,5 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
   ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (dominio 0). `pkill -f` siempre con patrón anclado.
 
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `581517a` (21/12).
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `52fc0aa` (21/12).
 - **Red: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi (si no, el puente en 127.0.0.1).

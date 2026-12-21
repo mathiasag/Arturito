@@ -88,7 +88,7 @@ selector en OFF se apagan los encoders y la lógica de los IBT-2.
 ## ESP32-WROOM-32D · brazo (v0.5)
 
 DevKit con CH340, `/dev/ttyUSB0`, en un **shield de borneras de 30 pines** (`fotos/esp32 wroom 32D/`). Tres IBT-2 con un
-solo EN; GPIO 13 conectado al TX del TFmini-S (25/11); GPIO 15 al ACS712 de la pinza (4/12, pendiente de prueba). v0.5 (12/10): encoder de J2 a 36/39 y finales de carrera de J1/J2 a 32/33. Resistencias: el
+solo EN; GPIO 13 conectado al TX del TFmini-S (25/11); GPIO 15 al ACS712 de la pinza (4/12, funcionando desde el 21/12). v0.5 (12/10): encoder de J2 a 36/39 y finales de carrera de J1/J2 a 32/33. Resistencias: el
 pull-down del 23 y el divisor 10 k / 20 k del ACS712; los encoders traen su pull-up y los finales de carrera usan el interno.
 
 | GPIO | Conecta a | Nota |
@@ -104,7 +104,7 @@ pull-down del 23 y el divisor 10 k / 20 k del ACS712; los encoders traen su pull
 | 14 | Servo de giro J4 | pulsa durante el arranque |
 | 32 · 33 · 27 | Finales de carrera (cero) J1 · J2 · J3 | NA a GND, pull-up interno; sin 100 nF (el homing pide 3 lecturas seguidas) |
 | 13 | TFmini-S: cable verde TX → RX UART1 | 115200 8N1, lógica 3,3 V; firmware 20 actualizado pendiente de carga |
-| 15 | OUT del ACS712 (corriente del servo de apertura) | 10 kΩ en serie + 20 kΩ a GND (2,5 V → 1,67 V); ADC2, sin WiFi; pendiente de prueba |
+| 15 | OUT del ACS712 (corriente del servo de apertura) | 10 kΩ en serie + 20 kΩ a GND (2,5 V → 1,67 V); ADC2, sin WiFi; funcionando (21/12) |
 
 Motores 36GP-555 (J1, J2, J3), encoder SCX-555 de 16 PPR (64 cuentas por vuelta del motor), salida de colector abierto
 (pull-ups de 5,1 kΩ en la placa), 3,3-5 V, alimentado aparte del motor: blanco = motor +,
@@ -303,7 +303,7 @@ margen (calor, ESP32, picos).
 - [ ] GPIO de reserva: S3 40 (sin ADC); WROOM 2 (LED de la placa, de arranque) y 5 (sin ADC). WROOM 13 = TFmini-S, 15 = ACS712;
       el 12 no se usa (en alto al arrancar la flash pasa a 1,8 V y no bootea).
 - [ ] TFmini-S por UART1 RX GPIO 13 en la WROOM: cableado confirmado, falta cargar y probar el firmware 20.
-- [ ] ACS712 en el GPIO 15 de la WROOM: probar en `pruebas-esp32` (prueba 28) y después en `20-brazo-coordinado`.
+- [x] ACS712 en el GPIO 15 de la WROOM: probado en `pruebas-esp32` (prueba 28, 5/12) y en `20-brazo-coordinado` (21/12).
 
 ## Sensor de corriente ACS712 · servo de apertura (4/12/2026)
 

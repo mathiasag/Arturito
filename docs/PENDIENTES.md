@@ -3,8 +3,7 @@
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación final recalendarizada, aviso del 16/12; era el 17/12, antes el 4/12 y el 27/11). Estado: `ESTADO.md`.
 
 0000u. **Desde el 21/12, antes de volver a cosechar, en orden:**
-   0. **Batería:** copiar `app/robot-bridge/ros_source.py` a `~/arturito-bridge-0.9.0` (con respaldo) y reiniciar el puente con
-      el robot quieto. Medir el bus de 12 V con el tester y, a la vez, anotar el voltímetro de la caja y la app: con eso
+   0. **Batería:** ~~copiar `ros_source.py` al puente~~ (21/12). Medir el bus de 12 V con el tester y, a la vez, anotar el voltímetro de la caja y la app: con eso
       fijar `BATTERY_SCALE` (hoy 0,959 por un solo punto del 25/11; contra el voltímetro de la caja daría 0,989).
    1. **Cinta contra la visión:** cámara izquierda → cara del limón grande (la visión dijo 81,4 cm; con el desfase de ~2 cm
       del 12/11 se espera 79-81). Repetir con grande y chico a ~60 y ~100 cm y fijar `SIZE_THRESHOLD_MM` (72; quizás 68).
@@ -14,7 +13,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación
    4. ~~App 0.17.0 en el Poco~~ (21/12; regla udev para `2717`, Xiaomi, en `/etc/udev/rules.d/51-android.rules`).
    5. Visión: que `parar_vision.sh` / `vision.sh` borren los puertos vacíos de `/dev/shm` (bitácora del 21/12); el limón
       verde no se detectó; decidir si la clasificación llega a dos cajones (hoy es solo informativa).
-   6. Ver la app 0.17.0 en pantalla (Visión → lista de limones con grande / chico y mm).
+   6. Ver la app (0.18.1) en pantalla (Visión → lista de limones con grande / chico y mm).
    7. `potencia.html` (luz piloto, 18/12): confirmar si se republicó en su link, y `todo.html`. Push de los dos repos si el
       usuario lo pide.
 0000v. **Hasta la presentación final (fecha a confirmar), en orden** (plan del 3/12 tarde; los bloques de abajo siguen):
@@ -30,9 +29,8 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación
    5. Agarre: ajuste fino según la distancia y reubicarse a 61 cm antes del 2.º intento ("Después de la demo").
    6. Hilera de punta a punta: banderín ArUco → 2-3 árboles → 3 limones por árbol (0000w.6, 0000x #7).
    7. El día antes de la presentación: ensayo general afuera, video de respaldo y hoja de recuperación de cada pieza.
-   8. **ACS712 en la pinza** (4/12, si sobra tiempo): leer la variante del chip, armar el divisor 10 k / 20 k, prueba
-      `pruebas-esp32/28-corriente-acs712` (respaldar la flash de la WROOM), umbrales de "agarró" y "no apretar más";
-      después integrarlo en `20-brazo-coordinado`. No es requisito de la demo.
+   8. ~~**ACS712 en la pinza**~~ (21/12: la corriente se ve en la app). Queda, si sobra tiempo: leer la variante del chip
+      (escala) y usar la corriente para decidir "agarró / no agarró" en la cosecha (> 2 A sí, < 1 A no). No es requisito.
 0000w. **Para la demo (era el viernes 4/12; sigue valiendo), en orden:**
    1. **ArUco:** escribir el chequeo de la cámara (3-4 poses fijas, basado en `~/fotos_aruco/sesion_aruco.py`, con el
       puente parado) y **grabar la referencia** si los agarres de afuera andan bien. Antes de la demo, correrlo.
