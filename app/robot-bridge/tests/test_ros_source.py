@@ -2,11 +2,33 @@
 import math
 import sys
 import unittest
+from collections import deque
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from ros_source import RosReader
+from control_gate import battery_low
+from ros_source import BATTERY_SCALE, RosReader, battery_volts
 from telemetry import TelemetryStore
+
+
+class BatteryTest(unittest.TestCase):
+    def test_upward_spikes_are_dropped(self):
+        recent = deque(maxlen=5)   # muestras del 21/12 en el robot
+        raw = [12.09, 12.03, 12.1, 12.02, 13.27, 11.98, 13.27, 12.05, 12.0, 12.07, 12.01, 13.26, 12.07]
+        shown = [battery_volts(v, recent) / BATTERY_SCALE for v in raw]
+        self.assertLess(max(shown), 12.11)
+        self.assertGreater(min(shown), 11.97)
+
+    def test_a_drop_passes_at_once_and_a_spike_does_not_restart_the_low_battery_count(self):
+        recent = deque(maxlen=5)
+        for _ in range(5):
+            battery_volts(12., recent)
+        self.assertAlmostEqual(battery_volts(9., recent), 9. * BATTERY_SCALE)
+        recent, low = deque(maxlen=5), 10.2 / BATTERY_SCALE
+        battery_low(12., 0.)   # deja la cuenta en cero
+        cut = [battery_low(battery_volts(low + (1.24 if t == 2 else 0), recent), float(t)) for t in range(5)]
+        self.assertEqual(cut, [False, False, False, True, True])
+        battery_low(12., 0.)
 
 
 class LidarSubscriptionTest(unittest.TestCase):

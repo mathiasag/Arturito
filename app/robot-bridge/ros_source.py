@@ -1,8 +1,10 @@
 """Suscripciones ROS 2 de observación. No crea publicadores, clientes ni comandos."""
 import math
 import threading
+from collections import deque
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from statistics import median
 from time import monotonic, sleep
 from telemetry import finite_vector, range_value
 
@@ -13,6 +15,17 @@ ULTRASONIC_HOLD_S = .5   # HC-SR04: lecturas inválidas sueltas que no borran la
 # lectura (salta a ~10,06 V reales). MEDIR: un segundo punto con la batería más baja; después pasarlo al firmware
 # (BATERIA_DIVISOR en firmware/base/include/base_config.h)
 BATTERY_SCALE = 11.8 / 12.31
+
+
+def battery_volts(raw, recent):
+    """Tensión corregida sin los saltos hacia arriba de la S3. 21/12, en el robot: 4 de 28 muestras a 13,27 V entre
+    otras de 12,03; además de verse en la app, cada salto reiniciaba los 3 s de batería baja (control_gate.battery_low).
+    Las bajadas pasan al instante: el corte no se atrasa. recent: deque con las últimas lecturas."""
+    volts = raw * BATTERY_SCALE
+    recent.append(volts)
+    return min(volts, median(recent))
+
+
 from vision import CAMERAS
 
 
@@ -47,7 +60,8 @@ class RosReader:
 
         subscribe(String, '/base/estado', lambda m: store.put('base', m.data[:4096], bool(m.data.strip()), 'Texto de estado vacío' if not m.data.strip() else None))
         subscribe(String, '/brazo/estado', lambda m: store.put('arm', m.data[:4096], bool(m.data.strip()), 'Texto de estado vacío' if not m.data.strip() else None))
-        subscribe(BatteryState, '/battery', lambda m: store.put('battery', float(m.voltage) * BATTERY_SCALE if math.isfinite(m.voltage) else None,
+        batteries = deque(maxlen=5)
+        subscribe(BatteryState, '/battery', lambda m: store.put('battery', battery_volts(float(m.voltage), batteries) if math.isfinite(m.voltage) else None,
                   math.isfinite(m.voltage) and m.voltage >= 0, 'Tensión no válida' if not math.isfinite(m.voltage) or m.voltage < 0 else None))
         subscribe(UInt8, '/bumpers', lambda m: store.put('bumpers', int(m.data)))
 
