@@ -165,6 +165,7 @@ LiPo 3S (9,9-12,6 V, sin BMS) → XT60 → fusible de auto 20 A (portafusible pe
   ├─ IBT-2 de tracción ×2 ── EN: S3 GPIO 38 → R_EN + L_EN (10 kΩ a GND)
   ├─ IBT-2 J1 + J2 + J3 ──── EN: WROOM GPIO 23 (lo desarma `mision` al ver SETA)
   ├─ Buck 3 (12 → 6 V, CC 5 A) → 2 servos RDS3218 (GND común con la WROOM)
+  ├─ luz piloto LED ámbar 12 V, al lado del selector (18/12): prendida = bus de motores con tensión
   └─ divisor 100 k / 30 k → S3 GPIO 1 (12,6 V → 2,91 V)
   indicador de barras (1S-8S) en el conector de balanceo, a la vista
 

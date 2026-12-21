@@ -1,13 +1,11 @@
-# Estado actual (al 2026-12-04)
+# Estado actual (al 2026-12-21)
 Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada, fecha a confirmar** (16/12); plan: `PENDIENTES.md`.
 ## Avance
-- **3/12:** ajuste fino nuevo de 9 puntos (soporte de las cámaras fijado): Hilera y Recolector "funcionó" (usuario).
-- **3/12 tarde:** la **S3 se corta** (sesión micro-ROS rehecha en ~0,1 s) varias veces seguidas **moviendo el brazo**
-  (16:34 ×3 en un homing); sin desconexión USB ni bajo voltaje. Compuerta: batería vieja a **3,5 s** (cortaba el
-  homing); **`vigilar_agentes.sh`** relanza agentes muertos. Ambos en la Pi; homing de 16:58 bien (sin corte en medio).
+- **21/12: NO usar Recolector, Hilera ni Rodear árbol hasta rehacer el ajuste fino:** el del 3/12 (y la zona segura) se
+  midió con las cámaras corridas una respecto de la otra; hoy se recalibró el estéreo (abajo, "Visión").
+- **21/12: limón grande / chico** en el puente y la app 0.17.0 (compilada, sin instalar: falta permiso USB). Solo informativo.
 - **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
-  sin sesión; recuperación en "App y puente"); cortes de la S3; correa de J1; visión al sol sin probar. Sin ArUco.
-- **Buzzer (H8, GPIO 27):** lo lanza `arrancar_pi.sh`. **R1 E9** en Colab (4/12): vista 3D en matplotlib con deslizadores.
+  sin sesión; recuperación en "App y puente"); cortes de la S3 moviendo el brazo; correa de J1; visión al sol sin probar. Sin ArUco.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
 - En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (app en 0x10000; el serie
@@ -63,12 +61,14 @@ Foto del estado. Historia: `BITACORA.md`; presentación final **recalendarizada,
   `vigilar_agentes.sh` (`~/logs/vigilar_agentes.log`). A mano: `pgrep -af micro_ros_agent`; si no está el de la S3,
   `bash ~/scripts/agente_base.sh`; si está y no llega nada: 12 V apagados, `~/venvs/esptool/bin/esptool --port
   /dev/serial/by-id/usb-Espressif* --before default-reset --after hard-reset chip-id`, matar y relanzar el agente.
-- **Visión trabada / "video en espera":** `parar_vision.sh`, `fastdds shm clean` y que la prenda el puente (entrar y
+- **Visión trabada / "video en espera":** `parar_vision.sh`, `fastdds shm clean` (y puertos vacíos: bitácora 21/12) y que la prenda el puente (entrar y
   salir del control manual). Lanzada a mano, el puente cree que se está apagando. **Brazo sin `/brazo/estado`:**
   relanzar su agente. **Puente muerto o colgado:** relanzarlo (comando de `arrancar_pi.sh`) o reiniciar la Pi.
 - **Base (S3):** en la S3 `~/firmware/base_ros_20261121_sin_r`. `BATERIA_BAJA` a 10,5 V es solo aviso (no frena).
 
-## Visión (repo `HecVelaz/vision_estereo`, `671ac3b`)
+## Visión (repo `HecVelaz/vision_estereo`)
+- **Calibración `calibracion_mastil_20261221`, sin tablero** (falta control con cinta). Tamaño: lado mayor de la caja, corte
+  72 mm (`vision_3d.py`, MEDIR): a ~83 cm grande 77, chico 59. Lejos (> 1,16 m) la distancia y el tamaño salen falsos.
 - La lanza el puente a pedido; apagar con `~/vision_estereo/scripts/parar_vision.sh`. 640×480 a 10 FPS, detector v4
   ~3 img/s, profundidad 0,40-1,15 m.
 - En la Pi `ros2 topic echo` se cuelga seguido: `timeout -k 2 8` y `FASTDDS_BUILTIN_TRANSPORTS=UDPv4

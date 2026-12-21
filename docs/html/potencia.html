@@ -385,6 +385,7 @@
       <article class="part"><img src="fotos/potencia/buck3.jpg" alt="10 · Buck 3 (XL4016 LIZAO)" loading="lazy"><div><h3>10 · Buck 3 (XL4016 LIZAO)</h3><p>12 → 6 V para los servos. Ajustarlo sin carga con el multímetro (6,0 V) y la corriente en 5 A antes de conectar los servos.</p><p class="con">IN+ / IN− ← bornera · OUT+ / OUT− → riel de 6 V de la placa de la WROOM.</p></div></article>
       <article class="part"><img src="fotos/potencia/servo.jpg" alt="Servos RDS3218 de la pinza" loading="lazy"><div><h3>Servos RDS3218 de la pinza</h3><p>Apertura y giro J4. Comparten GND con la WROOM (por la bornera GND).</p><p class="con">Rojo ← 6 V del buck 3 (el de apertura, a través del ACS712: IP+ ← 6 V, IP− → rojo) · marrón → GND · señal ← WROOM.</p></div></article>
       <article class="part"><img src="fotos/potencia/voltimetro.jpg" alt="12 · Voltímetro LED" loading="lazy"><div><h3>12 · Voltímetro LED</h3><p>Muestra la tensión de la LiPo con los motores encendidos (va después del selector: apagado, no descarga la batería).</p><p class="con">Rojo ← bornera +12 V · negro ← bornera GND. Parar a 10,5 V.</p></div></article>
+      <article class="part"><img src="fotos/potencia/luz_piloto.jpg" alt="Luz piloto LED ámbar" loading="lazy"><div><h3>Luz piloto LED ámbar</h3><p>Ojo de buey de 12 V en el panel de atrás, al lado del selector (18/12). Prendida = bus de motores con tensión: se apaga con el selector en OFF o con la seta apretada.</p><p class="con">Amarillo (+) ← salida del selector (bornera +12 V) · negro ← bornera GND.</p></div></article>
       <article class="part"><img src="fotos/potencia/powerbank.jpg" alt="14 · Power bank Xiaomi PB2020MI" loading="lazy"><div><h3>14 · Power bank Xiaomi PB2020MI</h3><p>Alimenta la Pi y, a través de ella, las dos ESP32. Su negativo no se une al de la LiPo por cable: queda común por el USB y el GND de las ESP32.</p><p class="con">Cable USB-C propio → Pi 5. Una sola salida; no cargarlo mientras alimenta.</p></div></article>
       <article class="part"><img src="fotos/potencia/esp32_s3.jpg" alt="16 · ESP32-S3 (base)" loading="lazy"><div><h3>16 · ESP32-S3 (base)</h3><p>Mide la batería (GPIO 1 por el divisor) y maneja el EN de la tracción (GPIO 38, con 10 k a GND). Lee el bloque B de la seta en el GPIO 47.</p><p class="con">GND → bornera GND con un cable propio (sin esto los PWM no tienen referencia).</p></div></article>
       <article class="part"><img src="fotos/potencia/hongo_atras.jpg" alt="18 · Seta AdvanCon (2 bloques NC)" loading="lazy"><div><h3>18 · Seta AdvanCon (2 bloques NC)</h3><p>Dos bloques NC 1-2 apilados (foto de atrás), separados entre sí. El de arriba (A) corta el + del bus de 12 V por hardware: los cinco IBT-2 y el buck de los servos quedan sin tensión (rueda libre: no frena). El de abajo (B) avisa a la S3.</p><p class="con">A: fusible ↔ selector (3), cable grueso · B: GPIO 47 ↔ GND, directo a las borneras. Rótulo 10(6)A 400V~: solo emergencias. Tester: suelta = continuidad, apretada = abierto.</p></div></article>
@@ -451,7 +452,7 @@
         <li>Ajustar el buck 3 a 6,0 V sin carga (con una fuente de laboratorio o con la LiPo y nada más conectado).</li>
         <li>Conectar voltímetro y divisor. Selector en OFF, enchufar la LiPo: el voltímetro apagado. ON: tiene que marcar la tensión de la LiPo. Medir el GPIO 1 del divisor: ≤ 2,7 V.</li>
         <li>Selector en OFF. Conectar los IBT-2 de tracción y sus motores; GND de la S3 a la bornera; EN desde el GPIO 38 (tira EN-T); bloque B de la seta al GPIO 47.</li>
-        <li>Power bank → Pi → S3. Ruedas en el aire, selector en ON, <code>armar</code> y velocidad baja. Apretar la seta: el voltímetro se apaga y las ruedas se sueltan.</li>
+        <li>Power bank → Pi → S3. Ruedas en el aire, selector en ON, <code>armar</code> y velocidad baja. Apretar la seta: el voltímetro y la luz piloto se apagan y las ruedas se sueltan.</li>
         <li>Después, uno por vez: IBT-2 del brazo, buck 3 y servos.</li>
       </ol>
     </section>
@@ -464,5 +465,5 @@
     </ul>
   </section>
 
-  <footer>19/10/2026: la seta pasa a ir entre el fusible y el selector, el selector usa un solo bloque y salen los capacitores del bus. Generado el 10/10/2026 a partir de <code>CONEXIONES.md</code> v0.6, con la térmica CHINT reemplazada por el selector WEG. Fotos recortadas en <code>docs/fotos/potencia/</code>.</footer>
+  <footer>18/12/2026: luz piloto a la salida del selector. 19/10/2026: la seta pasa a ir entre el fusible y el selector, el selector usa un solo bloque y salen los capacitores del bus. Generado el 10/10/2026 a partir de <code>CONEXIONES.md</code> v0.6, con la térmica CHINT reemplazada por el selector WEG. Fotos recortadas en <code>docs/fotos/potencia/</code>.</footer>
 </div>

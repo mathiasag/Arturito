@@ -1603,3 +1603,38 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   sus links. Capturas revisadas con Brave headless por DevTools (Firefox snap no arranca). Commit `60db9be`.
 - Prueba propuesta: `pruebas-esp32/28-corriente-acs712` desde `23-servos-wroom` (respaldar la flash de la WROOM antes);
   después integrarlo en `20-brazo-coordinado`. Prompt entregado al usuario.
+
+
+## 2026-12-18 — Vuelta al lab (~2 semanas sin luz por la tormenta): luz piloto y limones pequeños
+
+- **Luz piloto** instalada en el panel trasero, al lado del selector WEG (`docs/fotos/luz piloto/`): ojo de buey LED
+  ámbar de 12 V (Ø 19 mm visible, 30 mm con el aro, 22 mm de alto; cables amarillo y negro). En la foto del 18/12
+  prende con el selector. Va a la **salida del selector** (bus de 12 V y GND): prendida = motores con tensión; se apaga con la seta.
+- **Limones pequeños** nuevos, impresos en 3D (`docs/fotos/limones_pequenhos/`): **42,6 mm** de ancho, **52,2 mm**
+  de largo. Los **grandes** de siempre (`docs/fotos/limones_grandes/`): **50,9 mm** de ancho, **70,9 mm** de largo.
+  Base para la clasificación por tamaño (consigna R1, dos cajones): umbral ~47 mm de ancho o ~61 mm de largo; el
+  ancho de la caja de YOLO depende de cómo cuelgue el limón. `recorrido.py` sigue con `diametro_limon = 0.06`.
+
+
+## 2026-12-21 — Limón grande / chico en el puente y la app, cámaras corridas y calibración estéreo sin tablero
+
+- **Clasificación por tamaño** (`app/robot-bridge/vision_3d.py`): lado mayor de la caja de YOLO × (Z + 25 mm) / f, mediana de
+  hasta 9 imágenes por limón (mínimo 3), sin cajas cortadas por el borde ni Z < 45 cm. `size` y `size_mm` en la telemetría,
+  etiqueta sobre el video (chico en magenta) y en la lista de la app **0.17.0**. No cambia la cosecha. El lado mayor separa
+  mejor que el menor o la diagonal (medido en 97 misiones grabadas). Corte 72 mm, sacado de las grabaciones del 2-3/12
+  (cámaras corridas): provisorio. Pruebas: puente 178 OK (en la Pi), app compilada con pruebas y lint OK.
+- **Las cámaras se movieron entre sí:** diferencia vertical tras rectificar 0 px en las fotos del 12/11, −8,5 px en las del
+  2/12 y **+11,3 px** hoy (1867 puntos). El limón grande a ~1,3 m salía a 86 cm y "chico". El ajuste fino del 2-3/12 y la
+  zona segura se midieron así; puede explicar parte de la variación de los agarres (sin confirmar).
+- **Recalibrado sin tablero** (no había): intrínsecos y baseline del 12/11, y el giro relativo (−1,00°, −0,78°, +0,50°) por
+  mínimos cuadrados con puntos SIFT de la escena → 0,17 px de mediana. Control con limones de medida conocida: chico
+  46×48 mm (real 42,6×52,2), grande 53×67 (real 50,9×70,9). Supone que la distancia entre cámaras no cambió. En
+  `vision_estereo/config/calibracion_mastil_20261221`, activa en la Pi (`camaras.yaml.antes_20261221`).
+- **Resultado con el arbolito a ~83 cm:** grande 77 mm y chico 59 mm, 11 lecturas seguidas iguales. El verde no se detectó.
+  A ~1,3 m el chico tenía confianza 0,29 (mínimo 0,40).
+- **Puente y detector trabados al arrancar (Fast DDS):** el puente se arregló con `parar_vision.sh`, `fastdds shm clean` y
+  `arrancar_pi.sh`. El detector y el localizador, no: esperaban `/dev/shm/fastrtps_port7009`, de **0 bytes** (creado 17:20,
+  proceso cortado), que `fastdds shm clean` no borra. Receta: visión apagada, `fuser` para confirmar que nadie lo usa, y
+  borrar el `fastrtps_port<N>` de 0-1 bytes y su `sem.fastrtps_port<N>_mutex`; después `~/scripts/vision.sh` (con la app
+  abierta el puente cree que la visión sigue prendida y no la relanza).
+- Respaldos en la Pi: `~/arturito-bridge-0.9.0/*.antes_tamano_20261221`.

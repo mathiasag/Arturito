@@ -36,6 +36,10 @@ componentes del proyecto** (columnas Uso y Estado; 49 filas). La tabla de abajo 
 > **Agregado (10/10/2026):** selector WEG con 2 bloques BC10 NA 3-4 (`docs/fotos/llaves/selector.jpeg`) y seta AdvanCon con
 > 2 bloques NC SIB2-BE102 (`docs/fotos/llaves/hongo.jpeg`); fusible de auto de 20 A.
 
+> **Agregado (18/12/2026):** luz piloto LED ámbar 12 V tipo ojo de buey (Ø 19 mm, aro 30 mm), en el panel trasero junto al
+> selector (`docs/fotos/luz piloto/`); limones pequeños impresos en 3D, 42,6 × 52,2 mm (`docs/fotos/limones_pequenhos/`);
+> los grandes de siempre miden 50,9 × 70,9 mm (`docs/fotos/limones_grandes/`).
+
 > **Agregado (25/11/2026):** Benewake TFmini-S UART, sensor de distancia de un punto, fotos en
 > `docs/fotos/TFmini-S lidar/`. Cableado confirmado: TX verde → WROOM GPIO 13, rojo → 5 V, negro → GND;
 > RX blanco aislado. Montaje lateral izquierdo sobre el bumper; posición exacta MEDIR. Firmware y app preparados,

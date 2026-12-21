@@ -2,6 +2,15 @@
 
 Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación final recalendarizada, aviso del 16/12; era el 17/12, antes el 4/12 y el 27/11). Estado: `ESTADO.md`.
 
+0000u. **Desde el 21/12, antes de volver a cosechar, en orden:**
+   1. **Cinta contra la visión:** cámara izquierda → cara del limón grande (la visión dijo 81,4 cm; con el desfase de ~2 cm
+      del 12/11 se espera 79-81). Repetir con grande y chico a ~60 y ~100 cm y fijar `SIZE_THRESHOLD_MM` (72; quizás 68).
+   2. **Rehacer el ajuste fino** (`~/fotos_aruco/ajuste_app.py`) y revisar la zona segura: los del 2-3/12 son de cámaras
+      corridas. Después, un Recolector con un solo limón.
+   3. Cuando haya tablero: calibrar de nuevo (`calibrar_estereo.py`) y comparar con `calibracion_mastil_20261221`.
+   4. **App 0.17.0 en el Poco:** regla udev para `2717` (Xiaomi) en `/etc/udev/rules.d/51-android.rules` y `adb install -r`.
+   5. Visión: que `parar_vision.sh` / `vision.sh` borren los puertos vacíos de `/dev/shm` (bitácora del 21/12); el limón
+      verde no se detectó; decidir si la clasificación llega a dos cajones (hoy es solo informativa).
 0000v. **Hasta la presentación final (fecha a confirmar), en orden** (plan del 3/12 tarde; los bloques de abajo siguen):
    1. **Cortes de la S3 moviendo el brazo** (3/12: 3 en un homing, 9 sesiones en 30 min; desde 16:36 ninguno: ¿se tocó
       el cable?). En el robot con 12 V: mover cada motor (J1, J2, J3, ruedas) por separado mirando `destroy_session` en
@@ -9,7 +18,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación
       ferrita si hay, cables de motor trenzados). Ver también el ítem 0000y.5 (USB de la S3) y la correa de J1.
    2. **Probar con un corte real** que el homing ya no se frena por `BATTERY_TOO_OLD` (límite 3,5 s) y que
       `vigilar_agentes.sh` relanza un agente muerto (matar el del brazo con el brazo quieto y mirar su log).
-      **Falta copiar a la Pi** el `vigilar_agentes.sh` del 16/12 (al relanzar conserva el log del agente: `>>`).
+      El `vigilar_agentes.sh` del 16/12 se copió al puente el 21/12; corre desde el próximo arranque.
    3. Puente colgado en `publish` / visión caída sin aviso (0000w.3 y 0000w.4).
    4. Lógica de los IBT-2 del brazo con buck propio (0000y.1, "después de la demo"): puede tener que ver con el 1.
    5. Agarre: ajuste fino según la distancia y reubicarse a 61 cm antes del 2.º intento ("Después de la demo").
