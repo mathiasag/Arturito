@@ -1665,3 +1665,8 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   (usuario); no se anotaron los valores con limón.
 - **Contexto:** la sesión del 21/12 llegó a ~274.000 tokens (arrancó en ~50.000), sobre todo por leer archivos enteros. `PENDIENTES.md`
   recortado a lo vigente (copia íntegra en `PENDIENTES_HISTORIAL.md`) y regla nueva en `RULES.md`.
+- **Tracción sin girar (desde las 19:12, la primera falla de rueda de todo `bridge.log`):** en vivo, base armada y sin bloqueos, pedido
+  de 4 y 11 cm/s, medido 0, `FALLA atasco` alternando derecha e izquierda. Con `firmware/base/scripts/probar_motores.py` (nuevo:
+  comando `d`, 25 % fijo, sin flashear) tampoco giró ninguna. Firmware de la S3 comparado con el del 21/11: idéntico.
+- **Vuelta atrás a pedido del usuario** (para descartar el firmware): WROOM con `homing_j1_8` y app 0.17.0 en el Poco. Lo nuevo queda en
+  `main` (`e1afeff`), en `pruebas-esp32` (`830fc33`) y en la Pi (`20261221_corriente/`). Falta repetir la prueba de las ruedas.

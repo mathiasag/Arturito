@@ -3,6 +3,12 @@
 Solo lo vigente. Lo hecho va a `BITACORA.md`; el detalle y lo viejo, en `PENDIENTES_HISTORIAL.md` (buscar con `grep` el código entre
 paréntesis, no leerlo entero). Fecha límite: **a confirmar**. Estado: `ESTADO.md`.
 
+## 0. Primero: la tracción no gira (21/12)
+La S3 acepta la orden y manda potencia, pero no gira ninguna rueda y corta por atasco. Descartados: app, puente, seguridad y
+firmware de la S3 (idéntico al del 21/11). Continuidad de motores y encoders hecha (usuario). **Falta en los IBT-2:** B+/B− (~12 V),
+VCC/GND (~5 V) y, con `~/scripts/probar_motores.py ambas --segundos 60` y las ruedas en el aire, R_EN y L_EN (~3,3 V, GPIO 38).
+Después: volver a cargar la WROOM con la corriente y la app 0.18.1 (`ESTADO.md`).
+
 ## 1. Antes de volver a cosechar, en orden (0000u)
 1. **Batería:** tester en el bus de 12 V y, a la vez, voltímetro de la caja y app → fijar `BATTERY_SCALE` (hoy 0,959; contra el
    voltímetro daría 0,989). Ver en uso que el puente descarte los saltos falsos.
