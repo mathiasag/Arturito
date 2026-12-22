@@ -76,5 +76,5 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
 - En la Pi `ros2 topic echo` se cuelga seguido: `timeout -k 2 8` y `FASTDDS_BUILTIN_TRANSPORTS=UDPv4
   ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (dominio 0). `pkill -f` siempre con patrón anclado.
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `52fc0aa` (21/12) más `mision` al día.
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `414496b` (21/12).
 - **Red: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi (si no, el puente en 127.0.0.1).
