@@ -44,14 +44,14 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.odom = {'x_m': 0., 'y_m': 0., 'yaw_rad': 0., 'linear_m_s': 0., 'angular_rad_s': 0.}
         self.origin = make_lemon_origin((-575., 290., 128.), 1, self.odom)
         self.control.snapshot.return_value = {
-            'arm_state': 'q=3,17,4;e=3,3,3;c=111',
+            'arm_state': 'q=3,5.7,63.4;e=3,3,3;c=111',
             'sources': [{'key': 'odom', 'status': 'fresh', 'age_ms': 10, 'value': self.odom}],
         }
         self.navigation = Mock(MAX_RECTO=1500, CENTRO_GIRO=(80., -5.))
         self.navigation.texto.side_effect = lambda steps: str(steps)
 
     def planners(self, feasible=lambda target: True):
-        grasp = Mock(REPOSO=(3., 17., 4.))
+        grasp = Mock(REPOSO=(3., 5.7, 63.4))
         grasp.planear_agarre_tol.side_effect = lambda s, target, basket: (
             ([('servo', 'pz a')], []) if feasible(target) else (None, ['lejos']))
         self.grasp = grasp
@@ -211,7 +211,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         salvo los primeros `misses` agarres (la pinza no lo arrancó)."""
         gone, miss = set(), [misses]
         events, planned = [], []
-        grasp = Mock(AGRUPAR_MM=35., DISPERSION_MAX=10., VERIFICAR_MM=40., REPOSO=(3., 17., 4.), MIN_POSICIONES=2,
+        grasp = Mock(AGRUPAR_MM=35., DISPERSION_MAX=10., VERIFICAR_MM=40., REPOSO=(3., 5.7, 63.4), MIN_POSICIONES=2,
                      DESPLEGAR=(100., 46.7, 80.))
         grasp.k.Q1_LIM = (0., 118.)   # J1 > 118: en la canasta
         grasp.limon_de_cara.side_effect = lambda tf, face, n, spread: tuple(face)
@@ -548,13 +548,13 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         lemon = (-520., 190., 140.)
         with patch.object(self.mission, 'grasp_plan', new=AsyncMock(return_value=([('ir', [])], []))):
             self.navigation.planear.side_effect = lambda target, heading, stop, orientar: []
-            self.assertIsNone(await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 17., 4.)), lemon,
+            self.assertIsNone(await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 5.7, 63.4)), lemon,
                                                             True, None, AROUND_STOP_RADIUS_MM, AROUND_REACH_MM))
-            steps, expected = await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 17., 4.)), lemon,
+            steps, expected = await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 5.7, 63.4)), lemon,
                                                             True)   # el Recolector, como antes
             self.assertEqual(steps, [])
             self.navigation.planear.side_effect = lambda target, heading, stop, orientar: [('recto', -100.)]
-            steps, expected = await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 17., 4.)), lemon,
+            steps, expected = await self.mission.reposition(None, self.navigation, Mock(REPOSO=(3., 5.7, 63.4)), lemon,
                                                             True, None, AROUND_STOP_RADIUS_MM, AROUND_REACH_MM)
         self.assertEqual(steps, [('recto', -100.)])
         self.assertEqual([round(v) for v in expected], [-520, 290, 140])   # 10 cm atrás: el limón, 10 cm más adelante
@@ -593,7 +593,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
     async def test_a_failed_pick_goes_on_with_the_next_lemon(self):
         # 25/11: con la pinza vacía, al reposo (no a la canasta); si el primer intento corta, prueba de nuevo y sigue
         from collection_mission import ArmRejected
-        grasp = Mock(REPOSO=(3., 17., 4.))
+        grasp = Mock(REPOSO=(3., 5.7, 63.4))
         grasp.k.Q1_LIM = (0., 118.)
         self.control.snapshot.return_value['arm_state'] = 'q=17,18,18;e=4,4,4;c=111;fc=000;pz=500;mn=-1'
         rest = AsyncMock(side_effect=[ArmRejected('saldría de la franja'), True])
@@ -1173,7 +1173,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         # 2/12, en el robot: J1 quedó en 2,92° y el homing de la app no podía mover el brazo; «Brazo al reposo»
         self.control.snapshot.return_value = {'arm_state': 'q=2.92,44.01,44.04;e=4,4,4;c=111', 'sources': []}
         with self.planners():
-            self.grasp.con_margen.return_value = ([(3., 17., 4.)], [])
+            self.grasp.con_margen.return_value = ([(3., 5.7, 63.4)], [])
             self.grasp.SOLTAR_Q2_MIN_PY = 42.3
             moves = []
             with patch.object(self.mission, 'move', side_effect=lambda owner, q, passing=False: moves.append(q) or
@@ -1185,7 +1185,24 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.mission.snapshot()['state'], 'FINALIZADO', self.mission.snapshot())
         self.assertEqual(self.control.open.await_args.args[1].mode, 'arm')
         self.assertEqual(self.grasp.con_margen.call_args.args[2], (3., 44.01, 44.04))   # J1 desde 3°, no 2,92
-        self.assertEqual(moves, [(3., 17., 4.)])
+        self.assertEqual(moves, [(3., 5.7, 63.4)])
+
+    async def test_arm_basket_moves_only_the_arm_and_does_not_open_the_gripper(self):
+        # 22/12: botón «A la canasta» del mando manual
+        for path, state in (([(3., 8., 70.), (95., 8., 84.), (125.6, 8., 84.)], 'FINALIZADO'), (None, 'RECUPERACION')):
+            self.control.snapshot.return_value = {'arm_state': 'q=2.92,5.7,63.4;e=4,4,4;c=111', 'sources': []}
+            with self.subTest(path=path), self.planners():
+                self.grasp.tramos_canasta = lambda points: [('a la canasta', points)]
+                with patch.object(self.mission, 'plan', new=AsyncMock(return_value=path)) as plan, \
+                        patch.object(self.mission, 'run_task', new=AsyncMock()) as task:
+                    self.mission.start_return('operator', None, arm_only=True, basket=True)
+                    while self.mission.active:
+                        self.mission.heartbeat('operator')
+                        await asyncio.sleep(.01)
+            self.assertEqual(self.mission.snapshot()['state'], state, self.mission.snapshot())
+            self.assertEqual(plan.await_args.args[2:], ('basket_path', (3., 5.7, 63.4), True))   # J1 desde 3°, no 2,92
+            self.assertEqual([c.args[2] for c in task.await_args_list], [[('a la canasta', path)]] if path else [])
+            self.assertEqual(self.control.open.await_args.args[1].mode, 'arm')
 
     def test_grasp_point_is_raised_grasp_raise_real_millimetres(self):
         from collection_mission import raised
@@ -1258,7 +1275,7 @@ import sys
 from time import monotonic
 from types import SimpleNamespace
 
-from collection_mission import ArmRejected, group_lemons
+from collection_mission import ArmRejected, basket_path, group_lemons
 
 try:
     import numpy  # noqa: F401  (en la Pi viene del sistema)
@@ -1307,7 +1324,7 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.control = Mock()
-        self.angles = [3., 17., 4.]
+        self.angles = [3., 5.7, 63.4]
         self.control.arm = FakeArm(angles=self.angles)   # 25/11: el estado sigue a los mv (salida de la canasta)
         self.control.snapshot.side_effect = lambda: {'arm_state': 'q={},{},{};e=3,3,3;c=111'.format(*self.angles),
                                                      'sources': []}
@@ -1323,7 +1340,7 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         # ("comando") y ese aviso llegó como respuesta del mv de la recuperación
         moving = [True, True, False]
         self.control.snapshot.side_effect = lambda: {
-            'arm_state': 'q=3,17,4;e={};c=111'.format('5,5,5' if moving and moving.pop(0) else '4,4,4'), 'sources': []}
+            'arm_state': 'q=3,5.7,63.4;e={};c=111'.format('5,5,5' if moving and moving.pop(0) else '4,4,4'), 'sources': []}
         await self.mission.move('mision', (10., 20., 30.))
         self.assertEqual(self.control.arm.sent, ['mv 10.00 20.00 30.00'])   # esperó, sin "s"
         self.control.arm = FakeArm(['>> El camino recto sale de la franja: pasa por J2 +45.0° J3 +45.0°.'])
@@ -1342,14 +1359,14 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_an_entry_from_below_with_j3_high_but_inside_the_band_does_not_lower_j3(self):
         # 2/12, en el robot: J2 63,4 y J3 65,9 entrando desde abajo; el puente mandó "j 3 55" (plegado afuera)
-        tools = Path.home() / 'scripts/20-brazo-coordinado/tools'
-        if not tools.is_dir():
-            self.skipTest('sin cinematica.py (solo en la Pi)')
+        tools = PUNTA_DIR   # 22/12: la misma cinemática que las otras pruebas (cargaba la instalada en la Pi)
+        if not (HAS_NUMPY and tools.is_dir()):
+            self.skipTest('falta cinematica.py de pruebas-esp32')
         with patch('sys.path', sys.path + [str(tools)]):
             self.angles[:] = [39.94, 63.44, 65.91]
             await self.mission.move('mision', (39.94, 64.07, 62.48), passing=True)
             self.assertEqual(self.control.arm.sent, ['mvp 39.94 64.07 62.48'])
-            self.angles[:] = [60., 53.9, 80.]   # 25/11: J2 fuera del plegado y J3 arriba de la franja: sí baja
+            self.angles[:] = [60., 53.9, 125.]   # J3 arriba de la franja (22/12: hasta 118,6): sí baja
             self.control.arm = FakeArm(angles=self.angles)
             with patch.object(self.mission, 'unfold_j3', new=AsyncMock()) as unfold:
                 await self.mission.move('mision', (60., 60., 50.))
@@ -1359,7 +1376,7 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         # 2/12: después de subir al limón con mvp (sin aproximación), cerrar recién con e=3/4 en las tres
         states = ['5,5,5', '2,3,3', '3,3,4']
         self.control.snapshot.side_effect = lambda: {
-            'arm_state': 'q=3,17,4;e={};c=111'.format(states.pop(0) if len(states) > 1 else states[0]), 'sources': []}
+            'arm_state': 'q=3,5.7,63.4;e={};c=111'.format(states.pop(0) if len(states) > 1 else states[0]), 'sources': []}
         await self.mission.run_task('mision', self.original, [('firme', 3.), ('servo', 'pz 1200')])
         self.assertEqual(states, ['3,3,4'])
         self.assertEqual(self.control.arm.sent, ['pz 1200'])
@@ -1382,15 +1399,21 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.control.arm.sent, ['vel 0.5 4 0.5', 'mvp 1.00 2.00 3.00', 'vel 1 4 0.5'])
 
     async def test_into_the_basket_only_j1_turns_when_the_arm_is_already_folded(self):
-        # 21/11: J3 en 79,96 y J2 en 46,76; el mv a (130, 46,7, 80) cortaba J3 por "sin cuentas"
-        # 30/11: pieza nueva, plegado en J3 64 (antes 80)
-        self.angles[:] = [99.92, 46.76, 63.96]
-        await self.mission.move('mision', (130., 46.7, 64.), passing=True)
-        self.assertEqual(self.control.arm.sent, ['mvp 130.00 46.76 63.96'])
-        self.angles[:] = [99.92, 46.76, 55.]   # sin plegar: el destino queda como está (el firmware lo rechaza)
+        # 21/11: con J2 y J3 a centésimas del destino, el mv cortaba J3 por "sin cuentas". 22/12: canasta (125,6; 8; 84)
+        self.angles[:] = [94.92, 8.06, 83.96]
+        await self.mission.move('mision', (125.6, 8., 84.), passing=True)
+        self.assertEqual(self.control.arm.sent, ['mvp 125.60 8.06 83.96'])
+        self.angles[:] = [94.92, 8.06, 75.]   # sin plegar: el destino queda como está (el firmware lo rechaza)
         self.control.arm = FakeArm()
-        await self.mission.move('mision', (130., 46.7, 64.), passing=True)
-        self.assertEqual(self.control.arm.sent, ['mvp 130.00 46.70 64.00'])
+        await self.mission.move('mision', (125.6, 8., 84.), passing=True)
+        self.assertEqual(self.control.arm.sent, ['mvp 125.60 8.00 84.00'])
+
+    def test_basket_path_goes_straight_only_when_already_folded(self):
+        original = SimpleNamespace(CANASTA=(125.6, 8., 84.), con_zona=lambda f, a, b: f(a, b),
+                                   CAMINO_CANASTA=[(95., 8., 70.), (95., 8., 84.), (125.6, 8., 84.)],
+                                   revisar_camino=lambda a, b: [])
+        self.assertEqual(basket_path(original, (105.6, 8., 84.)), [original.CANASTA])
+        self.assertEqual(basket_path(original, (105., 30., 90.)), [(105., 8., 70.)] + original.CAMINO_CANASTA)
 
     async def test_a_joint_stuck_near_its_target_is_left_there_once(self):
         self.angles[:] = [60., 46.79, 78.37]
@@ -1404,26 +1427,20 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ArmRejected):
             await self.mission.move('mision', (100., 46.7, 80.), passing=True)
 
-    async def test_folded_with_j2_above_the_zone_lowers_j3_before_going_to_rest(self):
-        # 25/11, en el robot: soltó con J2 en 53,9°; con J1 afuera de la canasta el firmware rechazaba todo mv
-        self.angles[:] = [130., 53.85, 79.98]
-        original = SimpleNamespace(REPOSO=(3., 17., 4.), SOLTAR_Q2_MIN_PY=42.)
+    async def test_from_the_basket_to_rest_first_goes_out_folded(self):
+        # 22/12, paralelogramo: canasta (105,6; 8; 84); sale plegado a DESPLEGAR y de ahí al reposo
+        self.angles[:] = [105.6, 8., 84.]
+        original = SimpleNamespace(REPOSO=(3., 5.7, 63.4), DESPLEGAR=(95., 8., 84.))
         self.assertTrue(await self.mission.arm_to_rest('mision', original))
-        sent = [c for c in self.control.arm.sent if not c.startswith('jv -')]
-        self.assertEqual(sent, ['jv 0 0 0', 'j 3 55.0', 'mvp 100.00 46.70 50.00', 'mv 3.00 17.00 4.00'])
-        # plegado dentro de la zona (lo normal): sin el j
-        self.angles[:] = [130., 46.7, 80.]
-        self.control.arm = FakeArm(angles=self.angles)
-        await self.mission.arm_to_rest('mision', original)
-        self.assertNotIn('j 3 55.0', self.control.arm.sent)
+        self.assertEqual(self.control.arm.sent, ['mvp 95.00 8.00 84.00', 'mv 3.00 5.70 63.40'])
 
     async def test_if_the_joystick_leaves_j1_in_the_basket_an_mv_takes_it_out_folded(self):
         # 30/11, en el robot: J1 quedó en 130 después del jv y el mv a (100, 46,7, 50) lo rechazaba el firmware
-        self.angles[:] = [130., 46.81, 64.02]
+        self.angles[:] = [125.6, 8.11, 84.02]
         self.control.arm = FakeArm()   # no mueve: el jv no saca a J1
-        await self.mission.move('mision', (100., 46.7, 50.), passing=True)
+        await self.mission.move('mision', (95., 8., 70.), passing=True)
         sent = [c for c in self.control.arm.sent if not c.startswith('jv')]
-        self.assertEqual(sent, ['mv 100.00 46.81 64.02', 'mvp 100.00 46.70 50.00'])
+        self.assertEqual(sent, ['mv 95.00 8.11 84.02', 'mvp 95.00 8.00 70.00'])
 
     async def test_leaving_the_basket_j1_goes_with_the_joystick_first(self):
         # 25/11: desde la canasta el mv cortaba "sin cuentas"; J1 sale con jv hasta el destino y el mv termina
@@ -1470,7 +1487,7 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         lemon = (-550., 100., 100.)
         original = SimpleNamespace(
             **vars(self.original), VERIFICAR_MM=60., MAX_INTENTOS=2, k=SimpleNamespace(Q1_LIM=(0, 115)),
-            DESPLEGAR=(100., 46.7, 80.), REPOSO=(3., 17., 4.), SOLTAR_Q2_MIN_PY=42.)
+            DESPLEGAR=(100., 46.7, 80.), REPOSO=(3., 5.7, 63.4))
         measures = [[lemon], []]   # antes de agarrar lo ve; después, desde la canasta, ya no
 
         async def measure(*args):
@@ -1493,14 +1510,14 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         arm.send = send
         done = await self.mission.harvest('mision', original, None, 1, True)
         self.assertEqual(done, 1)
-        self.assertEqual(sent[-3:], ['mvp 100.00 46.70 80.00', 'mvp 100.00 46.70 50.00', 'mv 3.00 17.00 4.00'])
+        self.assertEqual(sent[-2:], ['mvp 100.00 46.70 80.00', 'mv 3.00 5.70 63.40'])
 
     @unittest.skipUnless(HAS_NUMPY, 'numpy')
     async def test_harvest_without_verifying_in_the_recolector_measures_once_and_returns_to_rest(self):
         lemon = (-550., 100., 100.)
         original = SimpleNamespace(
             **vars(self.original), VERIFICAR_MM=60., MAX_INTENTOS=2, k=SimpleNamespace(Q1_LIM=(0, 115)),
-            DESPLEGAR=(100., 46.7, 80.), REPOSO=(3., 17., 4.), SOLTAR_Q2_MIN_PY=42.)
+            DESPLEGAR=(100., 46.7, 80.), REPOSO=(3., 5.7, 63.4))
         measures = [[lemon]]   # 23/11, Recolector: no vuelve a medir después de la canasta (una 2.ª medición fallaría)
 
         async def measure(*args):
@@ -1523,7 +1540,7 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         arm.send = send
         done = await self.mission.harvest('mision', original, None, 1, True, verify=False)
         self.assertEqual(done, 1)
-        self.assertEqual(sent[-3:], ['mvp 100.00 46.70 80.00', 'mvp 100.00 46.70 50.00', 'mv 3.00 17.00 4.00'])
+        self.assertEqual(sent[-2:], ['mvp 100.00 46.70 80.00', 'mv 3.00 5.70 63.40'])
 
     @unittest.skipUnless(HAS_NUMPY and (PUNTA_DIR / 'punta.py').is_file(), 'falta punta.py de pruebas-esp32')
     async def test_real_punta_plan_reaches_the_firmware_as_valid_commands(self):
@@ -1562,5 +1579,9 @@ class PlannerProcessTest(unittest.IsolatedAsyncioTestCase):
         local, _ = punta.planear_agarre_tol(punta.REPOSO, punta.TAREA_A, True)
         self.assertEqual(plan, local)
         self.assertIsNotNone(await mission.plan(None, punta, 'basket_path', (40., 30., 30.)))
+        # 22/12: el botón, desde el reposo, con los tres ejes a la vez; las misiones, plegando primero
+        self.assertEqual(await mission.plan(None, punta, 'basket_path', (3., 5.7, 63.4), True), [punta.CANASTA])
+        self.assertGreater(len(await mission.plan(None, punta, 'basket_path', (3., 5.7, 63.4))), 1)
+        self.assertNotEqual(await mission.plan(None, punta, 'basket_path', (100., 30., 60.), True), [punta.CANASTA])
         rest, _ = await mission.plan(None, punta, 'rest_plan', (40., 30., 30.))
         self.assertEqual(tuple(rest[-1]), tuple(punta.REPOSO))

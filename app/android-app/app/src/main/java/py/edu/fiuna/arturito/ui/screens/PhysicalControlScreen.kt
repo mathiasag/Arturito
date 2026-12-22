@@ -52,6 +52,7 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
     var missionId by remember { mutableStateOf<String?>(null) }
     var lemonCount by remember { mutableIntStateOf(1) }
     var returning by remember { mutableStateOf(false) }   // la "misión" en curso es volver al cero
+    var toBasket by remember { mutableStateOf(false) }    // 22/12: con armRest, «A la canasta» en lugar de al reposo
     var armRest by remember { mutableStateOf(false) }     // 2/12: o «Brazo al reposo» (solo el brazo)
     var recolector by remember { mutableStateOf(false) }  // modo Recolector: cosecha sin mover la base
     var aroundTree by remember { mutableStateOf(false) }  // 25/11: tarea Rodear árbol (dentro de collection)
@@ -121,7 +122,7 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
     }
 
     // Homing automático (20/11): un toque y confirmar; el puente busca los finales de carrera, fija los ceros y lleva
-    // el brazo al reposo (mv 3 17 4) mientras la app siga conectada y en primer plano. Cancelar frena el brazo (s)
+    // el brazo al reposo (mv 3 5.7 63.4) mientras la app siga conectada y en primer plano. Cancelar frena el brazo (s)
     fun requestHome() {
         if (idle && !captureBusy) confirmRun = "homing"
     }
@@ -177,7 +178,8 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
         val id = missionId ?: return@LaunchedEffect
         var started = false
         try {
-            if (armRest) client.startArmRest(address, token, id)
+            if (armRest && toBasket) client.startArmBasket(address, token, id)
+            else if (armRest) client.startArmRest(address, token, id)
             else if (returning) client.startReturn(address, token, id)
             else client.startCollection(address, token, id, lemonCount, recolector, aroundTree, treeStops,
                 if (rowMode) rowTrees else 0)
@@ -305,12 +307,14 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
         val mission = purpose == "mission"
         val goHome = purpose == "return"
         val rest = purpose == "rest"
+        val basket = purpose == "basket"
         val scan = purpose == "recolector"
         AlertDialog(onDismissRequest = { confirmRun = null },
             title = { Text(if (home) "Hacer el homing del brazo" else if (scan && rowMode) "Hilera"
                 else if (scan && aroundTree) "Rodear árbol"
                 else if (scan) "Modo Recolector estático" else if (mission) "Preparar la recolección"
-                else if (goHome) "Volver al cero" else if (rest) "Brazo al reposo" else "Preparar el mando") },
+                else if (goHome) "Volver al cero" else if (rest) "Brazo al reposo"
+                else if (basket) "A la canasta" else "Preparar el mando") },
             text = {
                 Text(when {
                     home -> "Con la potencia encendida y el brazo abajo y recogido, despejá su recorrido. Quedate junto al corte físico. " +
@@ -336,6 +340,9 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                     rest -> "La Raspberry Pi calcula un camino seguro desde donde está el brazo (dentro de la franja " +
                         "y sin chocar) y lo lleva al reposo despacio. Sirve cuando el brazo quedó trabado (fuera de " +
                         "rango, homing cortado). El Móvil no se mueve. Despejá el recorrido y quedate junto al corte físico."
+                    basket -> "El brazo se pliega, gira hacia el frente por encima de la tapa y queda sobre la canasta. " +
+                        "No abre la pinza: abrila después con su botón. El Móvil no se mueve. Despejá el giro del brazo " +
+                        "y quedate junto al corte físico. Con Detener, el brazo frena donde está."
                     showBase -> "Confirmá que el recorrido está despejado y que podés cortar la potencia."
                     else -> "Confirmá que el recorrido del brazo está despejado y que podés cortar la potencia."
                 })
@@ -345,11 +352,12 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                     confirmRun = null
                     when {
                         home -> startSession(home = true)
-                        mission || goHome || scan || rest -> {
+                        mission || goHome || scan || rest || basket -> {
                             failed = false
                             message = ""
                             returning = goHome
-                            armRest = rest
+                            armRest = rest || basket
+                            toBasket = basket
                             recolector = scan
                             missionId = UUID.randomUUID().toString()
                         }
@@ -457,8 +465,11 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                         if (armRest && missionId != null) Button(onClick = { missionId = null },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error,
                                 contentColor = MaterialTheme.colorScheme.onError)) { Text("Detener") }
-                        else OutlinedButton(onClick = { confirmRun = "rest" },
-                            enabled = foreground && arm != null && idle && !captureBusy && referenced) { Text("Brazo al reposo") }
+                        else {
+                            val ready = foreground && arm != null && idle && !captureBusy && referenced
+                            OutlinedButton(onClick = { confirmRun = "rest" }, enabled = ready) { Text("Brazo al reposo") }
+                            OutlinedButton(onClick = { confirmRun = "basket" }, enabled = ready) { Text("A la canasta") }
+                        }
                         if (armRest) telemetry?.collection?.message?.takeIf { it.isNotBlank() }?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall) }
                         if (!referenced) Text("Pinza y muñeca disponibles. Buscá el cero para usar los joysticks.",

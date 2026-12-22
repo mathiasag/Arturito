@@ -330,6 +330,11 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
             """2/12: «Brazo al reposo» del mando manual: solo el brazo, por un camino planeado (si quedó trabado)."""
             return collection.start_return(mission_operator(request), None, arm_only=True)
 
+        @app.post('/api/v1/mission/arm_basket')
+        async def arm_basket(request: Request):
+            """22/12: «A la canasta» del mando manual: solo el brazo, por el camino de las misiones; no abre la pinza."""
+            return collection.start_return(mission_operator(request), None, arm_only=True, basket=True)
+
         @app.post('/api/v1/vision/demand')
         async def vision_demand(request: Request):
             authorize(request.headers)

@@ -36,18 +36,18 @@ SERVOS = {'gripper_open': 'pz a', 'gripper_close': 'pz c', 'wrist_left': 'mn a',
           'wrist_center': 'mn 0', 'wrist_right': 'mn b'}
 LEASE = .22
 # Homing (21/11): lo hace el firmware a 1,5-5 °/s; con la Pi cargada un aviso de la app a veces tardaba > 0,22 s y
-# cortaba el homing ya terminado. Soltar el botón lo sigue cortando, como mucho 1 s después
-HOME_LEASE = 1.0
+# cortaba el homing ya terminado. 22/12: 1 -> 2 s (pedido del usuario: un hueco de la red > 1 s cortó el homing a los 19 s).
+# Sin avisos de la app, el brazo sigue como mucho 2 s más
+HOME_LEASE = 2.0
 SESSION_LEASE = 3.0
 BASE_STOP_TIMEOUT = 1.5
 HOME_TIMEOUT = 120
 PARK_TIMEOUT = 30
-PARK_COMMAND = 'mv 3 17 4'
+PARK_COMMAND = 'mv 3 5.7 63.4'   # 22/12, paralelogramo: el reposo del homing
 MV_Q1_MIN = 3.   # firmware: un mv con J1 debajo de esto se rechaza ("Fuera de rango")
-FOLDED_Q3, UNFOLD_Q2, UNFOLD_Q3 = 60., 46.7, 50.   # 30/11: FOLDED_Q3 70 -> 60 (plegado nuevo en J3 64)   # punta.py: de la canasta pasa por (J2 46,7°, J3 50°) al reposo
-# 25/11, en el robot: homing con J1 en la canasta (130,03°): el intermedio con J1 ahí estaba fuera de rango (hasta 130°) y,
-# con J1 > J1_MAX_NORMAL (111° desde el 30/11; antes 118), el firmware solo deja poses plegadas. Primero J1 a UNFOLD_Q1 sin desplegar (punta.DESPLEGAR)
-BASKET_Q1, UNFOLD_Q1 = 111., 100.
+# 22/12, paralelogramo (config.h): el firmware pide J2 <= 22° para el homing. Con J2 en 20° la franja deja a J3 de 0 a
+# ~102°; bajando de más arriba, (15, 63) queda adentro desde cualquier pose válida
+HOME_J2, HOME_LOWER = 20., (15., 63.)
 # Homing rechazado por el firmware con el cero ya conocido (20/11): el brazo frenado se asienta abajo (J2 2,2°, J3 2,9°),
 # fuera de la franja del cuatro barras (con J2 < 3,4° J3 puede llegar a ~1°), o J2 quedó más arriba de 25°. Como pide el
 # firmware, primero "j 2 <grados>" (también valida la franja) y otra vez "h". Un solo intento por homing
@@ -59,7 +59,7 @@ HOME_RECOVERIES = 3   # 25/11: canasta -> J1 afuera -> intermedio de las misione
 # franja del cuatro barras" (J2 3,51°, J3 2,94°, tras soltar el botón dos veces a mitad del homing). Antes del "h", J2
 # sube con el joystick (el firmware lo deja ir siempre hacia adentro de la franja) hasta HOME_LIFT_Q2: así el homing
 # hace J3 -> J2 -> J1, el camino de siempre desde el reposo. También como recuperación de ese corte
-HOME_LIFT_BELOW, HOME_LIFT_Q2 = 6.5, 8.
+HOME_LIFT_BELOW, HOME_LIFT_Q2 = 5.2, 8.   # 22/12: 6,5 -> 5,2 (el reposo nuevo tiene J2 en 5,7; juntas desde 5)
 HOME_LIFT_COMMAND = 'jv 0 0.5 0'   # J2 a ~4 °/s (JOY_FACTOR_VEL 0,4 de 20 °/s)
 HOME_LIFT_SETTLE = .6   # tras soltar el joystick, antes del "h" (el firmware frena la referencia en ~0,5 s)
 ANGLES = re.compile(r'(?:^|;)q=(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:;|$)')
@@ -71,28 +71,15 @@ def home_recovery(detail, state):
     angles = ANGLES.search(state or '')
     if not isinstance(detail, str) or angles is None:
         return None
-    q3 = float(angles.group(3))
     # 2/12, en el robot: J1 en 2,92° tras un homing y "mv 2.92 17 4" -> "Fuera de rango: J1 entre +3.0° y +130.0°";
     # el homing de la app quedaba trabado. Los mv de la recuperación, con J1 al menos en MV_Q1_MIN
     q1 = max(MV_Q1_MIN, float(angles.group(1)))
     if 'fuera de la franja' in detail:
-        # Borde de arriba de la franja: J3 <= ~J2 desde J2 5,8° (config.h FRANJA_ARRIBA), con 1° de margen. 25/11: tope
-        # 20 -> 24 (debajo de HOMING_Q2_MAX_ARRANQUE 25): tras un agarre cortado quedó J3 21,4° y "j 2 20" salía de la
-        # franja (J2 >= 22,6°). ponytail: con J3 > ~22° sigue sin alcanzar; ahí haría falta bajar J3 ("j 3")
-        target = round(min(24., max(6., q3 + 2.)), 1)
-        return f'j 2 {target:.1f}', target
+        return f'j 2 {HOME_J2:.1f}', HOME_J2
     if 'Bajarla antes' in detail:
-        # 25/11: plegado (J2 49,9°, J3 79,8°) la recta al reposo sale de la franja (pasa por J2 40°, J3 30°) y el
-        # firmware la rechaza: primero al intermedio que usan las misiones para salir de la canasta (J2 46,7°, J3 50°)
-        if q3 >= FOLDED_Q3 and float(angles.group(1)) > BASKET_Q1:
-            return f'mv {UNFOLD_Q1:.2f} {float(angles.group(2)):.2f} {q3:.2f}', (1, UNFOLD_Q1)
-        if q3 >= FOLDED_Q3:
-            return f'mv {q1:.2f} {UNFOLD_Q2:.2f} {UNFOLD_Q3:.2f}', UNFOLD_Q2
-        # 23/11: con J3 en 24,7° J2 no podía bajar sola a 10° (la franja la deja >= ~J3): el reposo coordinado del
-        # firmware baja las dos sin salir de la franja (J2 17°, J3 4°)
-        # 26/11, en el robot: J1 queda donde está. Con la correa saltada (51°) el 'mv 3 17 4' la llevaba contra su final
-        # de carrera (los mv no lo miran) y seguía empujando; el homing del firmware sí la frena en el flanco
-        return f'mv {q1:.2f} 17 4', 17.
+        # 26/11, en el robot: J1 queda donde está. Con la correa saltada (51°) un mv a 3° la llevaba contra su final de
+        # carrera (los mv no lo miran) y seguía empujando; el homing del firmware sí la frena en el flanco
+        return f'mv {q1:.2f} {HOME_LOWER[0]:g} {HOME_LOWER[1]:g}', HOME_LOWER[0]
     return None
 JOINT_STATES = re.compile(r'(?:^|;)e=([0-6]),([0-6]),([0-6])(?:;|$)')
 ARM_HOLD_CORRECTION_S = 2.0   # quieto: cuánto puede durar el estado 1 (corrección del sostén)

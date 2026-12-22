@@ -230,7 +230,7 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.control.home_unverified)
 
     async def test_homing_requires_a_new_success_reply_and_confirmed_joints(self):
-        self.evidence['arm_state'] = 'q=3,17,4;e=4,4,4;c=111;fc=000;pz=-1;mn=-1'   # en reposo (J2 arriba: sin subirla)
+        self.evidence['arm_state'] = 'q=3,5.7,63.4;e=4,4,4;c=111;fc=000;pz=-1;mn=-1'   # en reposo (J2 arriba: sin subirla)
         await self.control.open('owner', OpenManual(mode='homing', operator_present=True))
         self.control.input('owner', ManualInput(motion='home'))
         self.arm.home_feedback.return_value = (self.now - 1, 'completed')
@@ -256,13 +256,13 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.arm.home_feedback.return_value = (self.now + .01, 'failed')
         self.now += .05
         self.assertEqual(self.control.input('owner', ManualInput(motion='home')), ('active', False))
-        self.arm.send.assert_called_with('j 2 6.0')
+        self.arm.send.assert_called_with('j 2 20.0')
         self.now += .05
-        self.evidence['arm_state'] = 'q=1.13,6.50,4.00;e=4,1,4;c=111;fc=000;pz=500;mn=1500'   # subiendo
+        self.evidence['arm_state'] = 'q=1.13,12.50,4.00;e=4,1,4;c=111;fc=000;pz=500;mn=1500'   # subiendo
         self.control.input('owner', ManualInput(motion='home'))
-        self.arm.send.assert_called_with('j 2 6.0')
+        self.arm.send.assert_called_with('j 2 20.0')
         self.now += .05
-        self.evidence['arm_state'] = 'q=1.13,5.95,4.00;e=4,3,4;c=111;fc=000;pz=500;mn=1500'   # llegó
+        self.evidence['arm_state'] = 'q=1.13,19.95,4.00;e=4,3,4;c=111;fc=000;pz=500;mn=1500'   # llegó
         self.control.input('owner', ManualInput(motion='home'))
         self.arm.send.assert_called_with('h')
         self.now += .05
@@ -276,7 +276,7 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.arm.home_feedback.return_value = (self.now + .01, 'parked')
         self.now += .05
         self.assertEqual(self.control.input('owner', ManualInput(motion='home')), ('completed', False))
-        self.assertEqual([c.args[0] for c in self.arm.send.call_args_list], ['h', 'j 2 6.0', 'h', PARK_COMMAND])
+        self.assertEqual([c.args[0] for c in self.arm.send.call_args_list], ['h', 'j 2 20.0', 'h', PARK_COMMAND])
 
     async def test_homing_with_j2_low_and_zeros_first_raises_j2_with_the_joystick(self):
         # 2/12, en el robot: J2 3,51° y J3 2,94° con los ceros; "h" bajaba las tres juntas y el firmware lo cortaba
@@ -306,7 +306,7 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_homing_cut_by_the_band_with_j2_low_raises_j2_and_retries(self):
         from physical_control import HOME_LIFT_COMMAND
-        self.evidence['arm_state'] = 'q=3,17,4;e=4,4,4;c=111;fc=000;pz=500;mn=1500'
+        self.evidence['arm_state'] = 'q=3,5.7,63.4;e=4,4,4;c=111;fc=000;pz=500;mn=1500'
         await self.control.open('owner', OpenManual(mode='homing', operator_present=True))
         self.control.input('owner', ManualInput(motion='home'))
         self.arm.send.assert_called_once_with('h')
@@ -335,33 +335,13 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.arm.home_feedback.return_value = (self.now + .01, 'failed')
         self.now += .05
         self.assertEqual(self.control.input('owner', ManualInput(motion='home')), ('active', False))
-        self.arm.send.assert_called_with('mv 3.04 17 4')   # las dos juntas, dentro de la franja; J1 donde está
+        self.arm.send.assert_called_with('mv 3.04 15 63')   # las dos juntas, dentro de la franja; J1 donde está
         self.now += .05
-        self.evidence['arm_state'] = 'q=3,22,15;e=5,5,5;c=111;fc=000;pz=882;mn=1500'   # yendo al reposo (mv)
+        self.evidence['arm_state'] = 'q=3,20,40;e=5,5,5;c=111;fc=000;pz=882;mn=1500'   # yendo al reposo (mv)
         self.assertNotIn('Brazo ocupado o en estado inválido', self.control.blockers('homing'))
         self.assertEqual(self.control.input('owner', ManualInput(motion='home')), ('active', False))
         self.now += .05
-        self.evidence['arm_state'] = 'q=3,17.1,4.2;e=4,4,4;c=111;fc=000;pz=882;mn=1500'   # llegó (frenadas)
-        self.control.input('owner', ManualInput(motion='home'))
-        self.arm.send.assert_called_with('h')
-
-    async def test_homing_from_the_basket_first_takes_j1_out_folded_and_waits_for_j1(self):
-        # 25/11, en el robot: J1 en 130,03° (canasta); "mv 130.03 46.70 50.00" quedaba fuera de rango
-        self.evidence['arm_state'] = 'q=130.03,46.76,79.94;e=4,4,4;c=111;fc=000;pz=500;mn=1500'
-        self.arm.home_error = self.arm.home_detail = ('Homing: J2 en +46.8°; más arriba de 25° el codo no llega a su '
-                                                      'final de carrera sin salir de la franja. Bajarla antes (j 2 10).')
-        await self.control.open('owner', OpenManual(mode='homing', operator_present=True))
-        self.control.input('owner', ManualInput(motion='home'))
-        self.arm.home_feedback.return_value = (self.now + .01, 'failed')
-        self.now += .05
-        self.control.input('owner', ManualInput(motion='home'))
-        self.arm.send.assert_called_with('mv 100.00 46.76 79.94')
-        self.now += .05
-        self.evidence['arm_state'] = 'q=115,46.76,79.94;e=5,4,4;c=111;fc=000;pz=500;mn=1500'   # J1 saliendo
-        self.control.input('owner', ManualInput(motion='home'))
-        self.arm.send.assert_called_with('mv 100.00 46.76 79.94')   # J2 ya estaba: espera a J1
-        self.now += .05
-        self.evidence['arm_state'] = 'q=100.1,46.76,79.94;e=3,4,4;c=111;fc=000;pz=500;mn=1500'   # llegó
+        self.evidence['arm_state'] = 'q=3,15.1,62.9;e=4,4,4;c=111;fc=000;pz=882;mn=1500'   # llegó (frenadas)
         self.control.input('owner', ManualInput(motion='home'))
         self.arm.send.assert_called_with('h')
 
@@ -379,7 +359,7 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_j1_pressing_its_switch_far_from_zero_stops_the_recovery_but_not_the_firmware_homing(self):
         # 26/11, en el robot: la correa de J1 saltó 51°; el mv de la recuperación la empujaba contra su final de carrera
-        self.evidence['arm_state'] = 'q=130.03,46.76,79.94;e=4,4,4;c=111;fc=000;pz=500;mn=1500'
+        self.evidence['arm_state'] = 'q=105.03,30.00,84.00;e=4,4,4;c=111;fc=000;pz=500;mn=1500'
         self.arm.home_error = self.arm.home_detail = ('Homing: J2 en +46.8°; más arriba de 25° el codo no llega a su '
                                                       'final de carrera sin salir de la franja. Bajarla antes (j 2 10).')
         await self.control.open('owner', OpenManual(mode='homing', operator_present=True))
@@ -387,7 +367,7 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.arm.home_feedback.return_value = (self.now + .01, 'failed')
         self.now += .05
         self.control.input('owner', ManualInput(motion='home'))
-        self.arm.send.assert_called_with('mv 100.00 46.76 79.94')
+        self.arm.send.assert_called_with('mv 105.03 15 63')
         self.evidence['arm_state'] = 'q=110,46.76,79.94;e=5,4,4;c=111;fc=100;pz=500;mn=1500'   # J1 en el tope
         self.assertTrue(any('saltó la correa' in r for r in self.control.blockers('homing')))
         self.control.tick()
@@ -535,24 +515,17 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
 
 
 class HomeRecoveryTargetTest(unittest.TestCase):
-    def test_after_a_cut_harvest_j2_goes_above_the_franja_floor(self):
+    def test_outside_the_band_j2_goes_where_every_j3_fits(self):
         from physical_control import home_recovery
-        # 25/11: q=17.74,18.06,21.42 -> el firmware dejaba J2 de 22,6° a 45,4°; antes pedía j 2 20
-        command, target = home_recovery('Homing: J2 y J3 fuera de la franja (0.52° afuera)', 'q=17.74,18.06,21.42;e=4,4,4')
-        self.assertEqual(command, 'j 2 23.4')
-        self.assertTrue(22.6 <= target <= 25.)
+        # 22/12, paralelogramo: con J2 en 20° J3 puede estar entre 0 y ~102° (config.h FRANJA_*)
+        detail = 'Homing: J2 y J3 fuera de la franja (2.00° afuera)'
+        for state in ('q=3,5.00,84.00;e=4,4,4', 'q=3,30.00,20.00;e=4,4,4'):
+            self.assertEqual(home_recovery(detail, state), ('j 2 20.0', 20.))
 
-
-class HomeRecoveryFoldedTest(unittest.TestCase):
-    def test_folded_arm_goes_through_the_missions_intermediate_before_the_coordinated_rest(self):
-        from physical_control import PARK_COMMAND, home_recovery
-        detail = 'Homing: J2 en +49.9°; más arriba de 25° el codo no llega a su final de carrera. Bajarla antes (j 2 10).'
-        self.assertEqual(home_recovery(detail, 'q=3.01,49.90,79.82;e=4,4,4'), ('mv 3.01 46.70 50.00', 46.7))
-        self.assertEqual(home_recovery(detail, 'q=3.01,46.70,50.00;e=4,4,4'), ('mv 3.01 17 4', 17.))
+    def test_with_j2_high_the_arm_lowers_folded_and_j1_stays(self):
+        from physical_control import home_recovery
+        detail = 'Homing: J2 en +30.0°; más arriba de 22° el codo no llega a su final de carrera. Bajarla antes (j 2 10).'
         # J1 no se mueve: con la correa saltada el encoder no sabe dónde está el final de carrera
-        self.assertEqual(home_recovery(detail, 'q=98.65,46.62,49.97;e=4,4,4'), ('mv 98.65 17 4', 17.))
-        # 25/11, en el robot: con J1 en la canasta (130,03°) primero sale J1, plegado; después el intermedio y el reposo
-        self.assertEqual(home_recovery(detail, 'q=130.03,46.76,79.94;e=4,4,4'), ('mv 100.00 46.76 79.94', (1, 100.)))
-        self.assertEqual(home_recovery(detail, 'q=100.02,46.76,79.94;e=4,4,4')[0], 'mv 100.02 46.70 50.00')
-        # 2/12, en el robot: J1 en 2,92° (debajo del mínimo de los mv): el firmware rechazaba "mv 2.92 17 4"
-        self.assertEqual(home_recovery(detail, 'q=2.92,44.01,44.04;e=4,4,4'), ('mv 3.00 17 4', 17.))
+        self.assertEqual(home_recovery(detail, 'q=98.65,30.00,84.00;e=4,4,4'), ('mv 98.65 15 63', 15.))
+        # 2/12, en el robot: J1 en 2,92° (debajo del mínimo de los mv) lo rechazaba el firmware
+        self.assertEqual(home_recovery(detail, 'q=2.92,44.01,60.00;e=4,4,4'), ('mv 3.00 15 63', 15.))

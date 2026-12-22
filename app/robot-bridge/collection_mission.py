@@ -43,7 +43,10 @@ STUCK_NEAR_DEG = 2.
 # 21/11 (2.ª vez): J3 llegó a 79,96 y, al girar J1 hacia la canasta, el firmware igual la cortó por "sin cuentas" (con
 # destino 80 intentaba corregir 0,04° en la zona dura). Con J1 pasada J1_MAX_NORMAL el brazo tiene que estar plegado
 # (config.h SOLTAR_*): si J2 y J3 ya están dentro de esa zona, se quedan donde están y solo gira J1
-J1_MAX_NORMAL, FOLDED_Q2, FOLDED_Q3_MIN = 111., (42.3, 50.7), 62.3   # 30/11: 118 -> 111 y 78,3 -> 62,3, como config.h
+# 22/12, paralelogramo: la canasta es (125,6; 8; 84) y la zona plegada, J2 4-12 y J3 >= 80 (config.h SOLTAR_*)
+IN_BASKET_Q1 = 101.   # J1 más allá de esto = en la canasta (punta.EN_CANASTA_Q1)
+REST = (3., 5.7, 63.4)   # punta.REPOSO: donde termina el homing
+J1_MAX_NORMAL, FOLDED_Q2, FOLDED_Q3_MIN = 111., (4.3, 11.7), 80.3   # como config.h, con 0,3° de margen
 # 25/11, en el robot: después de soltar J2 quedó en 53,9° (fuera de la zona plegada); con J1 afuera de la canasta el
 # brazo quedó 17° fuera de la franja y el firmware rechazaba todo mv ("volver adentro con j"). J3 a UNFOLD_J3 primero:
 # adentro de la franja para J2 entre ~51° y ~75° (con J2 en 53,9°: J3 de 29,8° a 61,9°).
@@ -281,7 +284,7 @@ class CollectionMission:
             raise HTTPException(409, 'El limón de este cero ya se cosechó: calculá el cero de nuevo')
         start = self.control.snapshot()
         arm = start.get('arm_state')
-        if not self.control.arm_ready(arm) or max(abs(a - b) for a, b in zip(arm_angles(arm), (3, 17, 4))) > 3:
+        if not self.control.arm_ready(arm) or max(abs(a - b) for a, b in zip(arm_angles(arm), REST)) > 3:
             raise HTTPException(409, 'Hacé el homing y dejá el brazo en reposo')
         odom = source_value(start, 'odom')
         if not odom:
@@ -303,9 +306,9 @@ class CollectionMission:
         self.task = asyncio.create_task(self.run(self.owner, origin, lemons, to_basket))
         return self.snapshot()
 
-    def start_return(self, operator, origin, arm_only=False):
+    def start_return(self, operator, origin, arm_only=False, basket=False):
         """«Volver al cero»: el brazo al reposo (si tiene referencia) y el Móvil al cero por la odometría. arm_only
-        (2/12, «Brazo al reposo» del mando manual): solo el brazo, por un camino planeado, cuando quedó trabado."""
+        (2/12, «Brazo al reposo» del mando manual): solo el brazo, por un camino planeado, cuando quedó trabado. basket (22/12, con arm_only): a la canasta."""
         self.control.tick()
         if self.active or self.control.owner is not None:
             raise HTTPException(409, 'Detené el mando antes de volver al cero')
@@ -324,8 +327,9 @@ class CollectionMission:
         self.stop_requested = self.cleanup = False
         self.zone = None
         self.events = []
-        self.update('NAVEGANDO', 'Llevando el brazo al reposo.' if arm_only else 'Volviendo al reposo y al cero.')
-        self.task = asyncio.create_task(self.run_return(self.owner, origin))
+        self.update('NAVEGANDO', 'Llevando el brazo a la canasta.' if basket else
+                    'Llevando el brazo al reposo.' if arm_only else 'Volviendo al reposo y al cero.')
+        self.task = asyncio.create_task(self.run_return(self.owner, origin, basket))
         return self.snapshot()
 
     def start_scan(self, operator, lemons=1, seconds=SCAN_SECONDS, around=False, stops=TREE_STOPS, trees=0):
@@ -336,7 +340,7 @@ class CollectionMission:
             raise HTTPException(409, 'Detené el mando antes de iniciar el modo Recolector')
         start = self.control.snapshot()
         arm = start.get('arm_state')
-        if not self.control.arm_ready(arm) or max(abs(a - b) for a, b in zip(arm_angles(arm), (3, 17, 4))) > 3:
+        if not self.control.arm_ready(arm) or max(abs(a - b) for a, b in zip(arm_angles(arm), REST)) > 3:
             raise HTTPException(409, 'Hacé el homing y dejá el brazo en reposo')
         if self.stereo.snapshot()['status'] == 'waiting':
             raise HTTPException(409, 'Esperá a que la visión estéreo reciba profundidad')
@@ -806,7 +810,7 @@ class CollectionMission:
                 self.stage = 'planificación de la reubicación'
                 # 25/11: desde la canasta el Móvil anda con el brazo ahí (no al reposo: 16 s) y despliega recién
                 # al agarrar (pick_here). En DESPLEGAR tapaba la cámara izquierda al medir: 40 s sin pares, cortó
-                folded = arm_angles(self.control.snapshot().get('arm_state'))[0] > grasp.k.Q1_LIM[1]
+                folded = arm_angles(self.control.snapshot().get('arm_state'))[0] > IN_BASKET_Q1
                 found = await self.reposition(owner, navigation, grasp, here[index], True,
                                               grasp.DESPLEGAR if folded else grasp.REPOSO, radius,
                                               reach)   # 2/12: también el Recolector (eligió "ya está en la parada" a 62 cm)
@@ -1164,7 +1168,7 @@ class CollectionMission:
         subprocess.run(VISION_START, capture_output=True, timeout=10)
         return True
 
-    async def run_return(self, owner, origin):
+    async def run_return(self, owner, origin, basket=False):
         try:
             planners = asyncio.create_task(asyncio.to_thread(self.planners))
             while not planners.done():
@@ -1176,6 +1180,14 @@ class CollectionMission:
                                                       operator_present=True), autonomous=True)
             if origin is None:
                 self.run_until = max(self.run_until, monotonic() + RETURN_SECONDS)
+                if basket:
+                    s = arm_angles(self.control.snapshot().get('arm_state'))
+                    path = await self.plan(owner, grasp, 'basket_path', (max(3., s[0]),) + tuple(s[1:]), True)
+                    if path is None:
+                        raise RuntimeError('No hay un camino seguro a la canasta: llevá primero el brazo al reposo.')
+                    await self.run_task(owner, grasp, grasp.tramos_canasta(path))
+                    self.update('FINALIZADO', 'El brazo está en la canasta.')
+                    return
                 if not await self.arm_to_rest(owner, grasp):
                     raise RuntimeError('No hay un camino seguro del brazo al reposo: movelo con el joystick hacia '
                                        'adentro y probá otra vez, o hacé el homing.')
@@ -1187,7 +1199,7 @@ class CollectionMission:
             self.update('INACTIVO', 'Regreso al cero detenido por el operador.')
         except (RuntimeError, HTTPException, ValueError, OSError, ImportError) as error:
             detail = error.detail if isinstance(error, HTTPException) else str(error)
-            self.update('RECUPERACION', f'No se pudo volver al cero. {detail}')
+            self.update('RECUPERACION', f"No se pudo {'ir a la canasta' if basket else 'volver al cero'}. {detail}")
         except Exception:
             logging.exception('Falló el regreso al cero')
             self.update('RECUPERACION', 'Falló el regreso al cero. Consultá el registro de la Raspberry Pi.')
@@ -1230,7 +1242,7 @@ class CollectionMission:
         """Modo Recolector: cosechar `lemon` sin mover la base (brazo desde donde está). 1 si quedó en la canasta."""
         s = arm_angles(self.control.snapshot().get('arm_state'))
         before = []
-        if s[0] > grasp.k.Q1_LIM[1]:   # en la canasta: primero de paso a DESPLEGAR
+        if s[0] > IN_BASKET_Q1:   # en la canasta: primero de paso a DESPLEGAR
             before, s = [('desplegar', [grasp.DESPLEGAR])], grasp.DESPLEGAR
         # 21/11: un limón casi justo a la izquierda de J1 pedía J1 < 3° y el firmware cortó la cosecha
         if math.degrees(math.atan2(lemon[1], -lemon[0])) < MIN_BEARING_DEG:
@@ -1309,9 +1321,9 @@ class CollectionMission:
         s = (max(3., s[0]),) + tuple(s[1:])
         if max(abs(a - b) for a, b in zip(s, original.REPOSO)) <= 3.:
             return True
-        if s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= FOLDED_Q3_MIN - .3:
+        if s[0] > IN_BASKET_Q1:
             # J1 sale de la canasta con el joystick (move); un mv a (100, J2, J3) plegado quedaba fuera de la franja
-            path = [(100., 46.7, 50.), tuple(original.REPOSO)]
+            path = [tuple(original.DESPLEGAR), tuple(original.REPOSO)]
         else:
             path, _ = await self.plan(owner, original, 'rest_plan', s)
             if path is None:
@@ -1753,7 +1765,7 @@ class CollectionMission:
                 break
             s = arm_angles(self.control.snapshot().get('arm_state'))
             before = []
-            if s[0] > original.k.Q1_LIM[1]:   # en la canasta: primero de paso a DESPLEGAR
+            if s[0] > IN_BASKET_Q1:   # en la canasta: primero de paso a DESPLEGAR
                 before, s = [('desplegar', [original.DESPLEGAR])], original.DESPLEGAR
             plan = reasons = None
             for lemon in candidates:
@@ -1779,8 +1791,7 @@ class CollectionMission:
                 continue
             pending = lemon
         s = arm_angles(self.control.snapshot().get('arm_state'))
-        folded = s[1] >= original.SOLTAR_Q2_MIN_PY and s[2] >= FOLDED_Q3_MIN - .3
-        path = ([original.DESPLEGAR, (100., 46.7, 50.)] if folded else []) + [original.REPOSO]
+        path = ([original.DESPLEGAR] if s[0] > IN_BASKET_Q1 else []) + [original.REPOSO]
         self.update('INTERVINIENDO', 'Brazo al reposo')
         for index, q in enumerate(path):
             await self.move(owner, q, passing=index < len(path) - 1)
@@ -2224,14 +2235,34 @@ def home_steps(origin, odom):
     return [(kind, value) for kind, value in steps if kind == 'recto' or abs(value) >= 1.5]
 
 
-def basket_path(original, s):
-    """Camino de punta.recuperar_a_canasta desde los ángulos s, o None si no entra en el modelo."""
-    if s[0] > original.k.Q1_LIM[1]:
+def basket_direct(original, s, step=1.):
+    """22/12 (pedido del usuario): ¿se puede ir a la canasta con los tres ejes a la vez, en un solo mvp? J2 y J3 en recta
+    dentro de la franja (con 1,5° de margen; un mvp no hace la aproximación que revisa revisar_camino) y sin choques con
+    J1 en cualquier punto hasta DESPLEGAR, y ya plegado hasta la canasta (mástil). El firmware comprueba que se pliegue antes de que J1 pase de 108°."""
+    basket, limit = original.CANASTA, original.DESPLEGAR[0]
+    if s[0] > limit:
+        return False
+    n = 1 + int(max(abs(basket[1] - s[1]), abs(basket[2] - s[2])) / step)
+    points = [tuple(a + (b - a) * i / n for a, b in zip(s[1:], basket[1:])) for i in range(n + 1)]
+    turns = [s[0] + (limit - s[0]) * i / 20 for i in range(21)]
+    folded = [limit + (basket[0] - limit) * i / 30 for i in range(31)]
+    return (all(original.exceso(*p) <= -1.5 for p in points)
+            and not any(original.k.choques(original.k.directa(q1, *p)[1]) for p in points for q1 in turns)
+            and not any(original.k.choques(original.k.directa(q1, *basket[1:])[1]) for q1 in folded))
+
+
+def basket_path(original, s, direct=False):
+    """Camino de punta.recuperar_a_canasta desde los ángulos s, o None si no entra en el modelo. direct (botón «A la
+    canasta»): los tres ejes a la vez si se puede; las misiones no (26/11: junto al árbol, primero plegar sin girar)."""
+    # 22/12: directo solo si ya está plegado (J1 > 108 sin plegar lo rechaza el firmware); si no, primero se pliega
+    if s[0] > IN_BASKET_Q1 and FOLDED_Q2[0] <= s[1] <= FOLDED_Q2[1] and s[2] >= FOLDED_Q3_MIN:
+        return [original.CANASTA]
+    if direct and basket_direct(original, s):
         return [original.CANASTA]
     up = (s[0],) + tuple(original.CAMINO_CANASTA[0][1:])
     path = [up] + list(original.CAMINO_CANASTA)
-    if (original.con_zona(original.revisar_camino, s, up) + original.con_zona(original.revisar_camino, up, path[1])
-            + original.con_zona(original.revisar_camino, path[1], path[2])):
+    # 22/12: todos los tramos
+    if any(original.con_zona(original.revisar_camino, a, b) for a, b in zip([s] + path, path)):
         return None
     return path
 
