@@ -329,7 +329,7 @@ Firmware: cero al arrancar con el servo quieto y promedio de ~64 lecturas (el se
 - GPS en la Pi (UART del header, vía el HAT de borneras): no es de seguridad, queda arriba del mástil con cielo
   despejado y liberó 41/42 de la S3. Driver: `nmea_navsat_driver` (ver `firmware/base/README.md`).
 - Un solo EN para los dos IBT-2 de tracción: la tracción se habilita y deshabilita completa.
-- Luz y buzzer (H8): fuera hasta después de la prueba integrada; irían en la Pi (GPIO 17 y 27 libres). La seta y los bumpers quedan en la S3 para que la base
+- Luz y buzzer (H8): fuera hasta después de la prueba integrada; van en la Pi: luz, GPIO 17 (reservado); buzzer, **GPIO 13 (pin 33) desde el 21/12**, antes GPIO 27. La seta y los bumpers quedan en la S3 para que la base
   reaccione sola.
 - Se respetan los pines ya probados en `~/pruebas-esp32`: IMU 8/9, motor 4/5, encoder 15/16.
 

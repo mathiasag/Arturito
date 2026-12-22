@@ -1,7 +1,8 @@
-"""Aviso acústico (H8 de la guía R2): buzzer pasivo MH-FMD en el GPIO 27 de la Pi 5.
+"""Aviso acústico (H8 de la guía R2): buzzer pasivo MH-FMD en el GPIO 13 (pin 33, IO13 del HAT) de la Pi 5.
 
-El módulo trae un PNP y se activa por nivel BAJO: callado = pin en ALTO (en `/boot/firmware/config.txt`,
-`gpio=27=op,dh` lo deja en alto desde el arranque). VCC a 3,3 V, nunca a 5 V (el PNP no se apagaría).
+PWM por hardware (21/12; antes, por software en el GPIO 27, sonaba áspero). El `dtoverlay` y `buzzer-pwm.service`, que
+habilita el canal sin root, están en el README del paquete. El módulo trae un PNP y se activa por nivel BAJO: callado =
+pin en ALTO. VCC a 3,3 V, nunca a 5 V (el PNP no se apagaría).
 
 Escucha `/base/estado` (texto de la S3), `/bumpers` (bits frente, izq., der.), `/range/{frente,izq,der}` (HC-SR04)
 y `/brazo/estado` (texto de la WROOM).
@@ -9,6 +10,8 @@ y `/brazo/estado` (texto de la WROOM).
 Suena solo en los cambios: con la seta apretada desde el encendido no queda pitando.
 """
 
+import glob
+import os
 import re
 import time
 
@@ -86,50 +89,39 @@ class Avisos:
 
 
 class Buzzer:
-    """lgpio con PWM por software. Sin lgpio (notebook, simulación) no suena: solo deja el aviso en el log."""
+    """PWM por hardware por sysfs. Sin el canal (notebook, simulación) no suena: solo deja el aviso en el log."""
 
-    def __init__(self, gpio, activo_bajo, log):
-        self.gpio, self.callado, self.h = gpio, 1 if activo_bajo else 0, None
-        try:
-            import lgpio
-        except ImportError:
-            log.warn('sin python3-lgpio: el buzzer no suena (sudo apt install python3-lgpio)')
-            return
-        for chip in range(5):   # el RP1 de la Pi 5 es gpiochip4 o gpiochip0 según el kernel
-            try:
-                h = lgpio.gpiochip_open(chip)
-            except lgpio.error:
-                continue
-            if 'rp1' in lgpio.gpio_get_chip_info(h)[3].lower():
-                self.lg, self.h = lgpio, h
-                lgpio.gpio_claim_output(h, gpio, self.callado)
-                log.info(f'buzzer en gpiochip{chip}, GPIO {gpio}')
-                return
-            lgpio.gpiochip_close(h)
-        log.warn('no encontré el gpiochip del RP1: el buzzer no suena')
+    # PWM0 del RP1, canal 1 = GPIO 13. Por dirección: el número de pwmchip cambia.
+    CANAL = '/sys/devices/platform/axi/*/1f00098000.pwm/pwm/pwmchip*/pwm1'
+
+    def __init__(self, log, canal=CANAL):
+        rutas = glob.glob(canal)
+        self.ruta = rutas[0] if rutas and os.access(rutas[0] + '/duty_cycle', os.W_OK) else None
+        if self.ruta:
+            log.info(f'buzzer en {self.ruta}')
+        else:
+            log.warn('sin acceso al PWM del GPIO 13: el buzzer no suena (¿buzzer-pwm.service?)')
+
+    def _poner(self, archivo, valor):
+        with open(f'{self.ruta}/{archivo}', 'w') as f:
+            f.write(str(valor))
 
     def tono(self, hz):
-        if self.h is None:
+        if self.ruta is None:
             return
-        if hz > 0:
-            self.lg.tx_pwm(self.h, self.gpio, hz, 50)   # cuadrada al 50 %: invertirla no cambia nada
-        else:
-            # Callado = PWM fijo al 100 % (activo en bajo) o al 0 %. Cortar el PWM y escribir el pin no sirve: el hilo
-            # de lgpio deja el último nivel en bajo (probado en la Pi el 27/11); frecuencia 0 da 'bad PWM micros'.
-            self.lg.tx_pwm(self.h, self.gpio, 1000, 100 * self.callado)
+        periodo = int(1e9 / (hz or 1000))   # ns
+        self._poner('duty_cycle', 0)        # antes que el período: nunca puede quedar más largo que él
+        self._poner('period', periodo)
+        self._poner('duty_cycle', periodo // 2 if hz > 0 else periodo)   # callado = siempre en alto
 
     def cerrar(self):
-        if self.h is not None:
-            self.tono(0)
-            self.lg.gpiochip_close(self.h)
+        self.tono(0)
 
 
 class NodoBuzzer(Node):
     def __init__(self):
         super().__init__('nodo_buzzer')
-        gpio = self.declare_parameter('gpio', 27).value
-        activo_bajo = self.declare_parameter('activo_bajo', True).value
-        self.buzzer = Buzzer(gpio, activo_bajo, self.get_logger())
+        self.buzzer = Buzzer(self.get_logger())
         self.avisos = Avisos()
         self.cola, self.fin_nota = [], 0.0
         self.create_subscription(String, '/base/estado', lambda m: self.tocar(self.avisos.base(m.data, time.monotonic())), 10)

@@ -1670,3 +1670,16 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   comando `d`, 25 % fijo, sin flashear) tampoco giró ninguna. Firmware de la S3 comparado con el del 21/11: idéntico.
 - **Vuelta atrás a pedido del usuario** (para descartar el firmware): WROOM con `homing_j1_8` y app 0.17.0 en el Poco. Lo nuevo queda en
   `main` (`e1afeff`), en `pruebas-esp32` (`830fc33`) y en la Pi (`20261221_corriente/`). Falta repetir la prueba de las ruedas.
+- **Tracción arreglada (noche):** prueba nueva `pruebas-esp32/29-ruedas-s3` (S3 sin ROS, teclas por serie), cargada desde la Pi en
+  0x10000: tampoco giraba, ni a 50 %, así que la falla estaba de la S3 para afuera. Era el **nodo flojo donde se unen los R_EN / L_EN de
+  los dos IBT-2** (usuario, con el tester: EN ↔ nodo y nodo ↔ 38 con continuidad, EN ↔ 38 sin). Arreglado, giró con la prueba.
+- Al volver a enchufar el USB, la S3 quedó muda (probable modo descarga): `esptool --after watchdog-reset read-mac` la arrancó.
+- **Cargado después, 12 V apagados:** S3 `base_ros_20261121_sin_r`, WROOM `firmware_ros_corriente.bin` y app 0.18.1 en el Poco. Las dos
+  placas con sesión; `ia` ≈ 0 con la pinza quieta. Falta confirmar la tracción con la app.
+- **Buzzer sordo:** a las 22:18:38 avisó `enlace` por las dos placas y no escuchó más, con las dos publicando (el brazo no cortó sesión). Hilos
+  trabados en futex, probable Fast DDS; no salió ni con SIGTERM. Registro en la Pi: `~/logs/buzzer_sordo_20261221.log`.
+- **Buzzer con PWM por hardware:** sonaba áspero (PWM por software de `lgpio`). Con `chrt -f 20` mejoró; se pasó el I/O de IO27 a **IO13 (pin
+  33)**: `dtoverlay=pwm,pin=13,func=4,clock=6144000` (con el reloj por defecto, 100 MHz, `failed to get clock rate`) y `buzzer-pwm.service`,
+  que da el canal a `r2d2`. "Suena genial" (usuario). Comparación: `~/scripts/probar_buzzer_hw.py`. 7 pruebas OK. En el registro, 23:28:
+  14 avisos de obstáculo y **una** emergencia; no quedó anotado qué bumpers se probaron.
+- **Cortes de la S3:** la placa contaba 3 a las 22:24 y 11 a las 23:28; en el log del agente, 4 desde las 22:42 (el último, 23:07:56).

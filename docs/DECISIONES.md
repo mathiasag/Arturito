@@ -167,3 +167,5 @@ el Recolector y Recolección siguen como estaban.
   cámaras con la escena. Provisoria hasta el control con cinta; con tablero, se calibra de nuevo.
 - **Corriente de la pinza solo para mirar:** no corta el servo ni decide si agarró; sumarlo a la cosecha queda para después.
 - **No cosechar hasta rehacer el ajuste fino:** el del 3/12 compensaba distancias medidas con las cámaras corridas.
+- **Buzzer en IO13 con PWM por hardware** (usuario: "suena genial"): por software en el GPIO 27 sonaba áspero; subirle la
+  prioridad mejoraba, pero menos. IO13 y no IO12 porque está en la misma tira del HAT que IO27.

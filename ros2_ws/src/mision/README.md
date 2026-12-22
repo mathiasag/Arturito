@@ -117,11 +117,16 @@ más la TF `stereo_camera_link → camera` de `limon.launch.py`; ver Resultados.
 
 ## Buzzer (`nodo_buzzer`, H8 de la guía R2)
 
-Buzzer pasivo MH-FMD (el del Keepon): VCC a **3,3 V** (pin 17; no 5 V), GND (pin 9), I/O al **GPIO 27** de la Pi (pin 13). Se activa
-por nivel bajo: agregar `gpio=27=op,dh` en `/boot/firmware/config.txt` para que arranque callado. Necesita
-`sudo apt install python3-lgpio`; sin eso corre igual pero solo escribe los avisos en el log.
+Buzzer pasivo MH-FMD (el del Keepon): VCC a **3,3 V** (pin 17; no 5 V), GND (pin 9), I/O al **GPIO 13** de la Pi (pin 33, `IO13`
+en el HAT; no confundir con el pin 13, que es el GPIO 27, usado hasta el 21/12). Se activa por nivel bajo. PWM por hardware:
+una sola vez en la Pi, y reiniciar (el `clock` hace falta: con los 100 MHz por defecto la Pi 5 da `failed to get clock rate`):
 
-    ros2 run mision nodo_buzzer          # parámetros: gpio (27), activo_bajo (true)
+    echo 'dtoverlay=pwm,pin=13,func=4,clock=6144000' | sudo tee -a /boot/firmware/config.txt
+    sudo cp buzzer-pwm.service /etc/systemd/system/ && sudo systemctl enable --now buzzer-pwm
+
+Sin eso el nodo corre igual, pero solo escribe los avisos en el log.
+
+    ros2 run mision nodo_buzzer
 
 Suena solo en los cambios (nunca con el primer mensaje: encender con la seta apretada no pita):
 

@@ -1,6 +1,6 @@
 """Avisos del buzzer (sin ROS ni GPIO): suenan solo en los cambios, nunca con el primer mensaje."""
 
-from mision.nodo_buzzer import ENLACE_S, SONIDOS, Avisos
+from mision.nodo_buzzer import ENLACE_S, SONIDOS, Avisos, Buzzer
 
 PARADA = 'DESARMADA modo=parado seguridad=sin comandos imu=ok rueda_izq=ninguna rueda_der=ninguna'
 SETA = 'DESARMADA modo=parado seguridad=EMERGENCIA (seta) SETA imu=ok rueda_izq=ninguna rueda_der=ninguna'
@@ -52,3 +52,23 @@ def test_hcsr04_suena_al_acercarse_con_histeresis():
     assert a.rango('frente', 0.40) == []
     assert a.rango('izq', float('inf')) == []         # despejado
     assert a.rango('der', 0.15) == ['obstaculo']
+
+
+class _Log:
+    info = warn = staticmethod(lambda texto: None)
+
+
+def test_pwm_por_hardware(tmp_path):
+    for f in ('period', 'duty_cycle'):
+        (tmp_path / f).write_text('1000000')
+    b = Buzzer(_Log, str(tmp_path))
+    b.tono(2000)
+    assert ((tmp_path / 'period').read_text(), (tmp_path / 'duty_cycle').read_text()) == ('500000', '250000')
+    b.tono(0)   # callado = siempre en alto (activo en bajo)
+    assert (tmp_path / 'period').read_text() == (tmp_path / 'duty_cycle').read_text()
+
+
+def test_sin_pwm_no_falla(tmp_path):
+    b = Buzzer(_Log, str(tmp_path / 'no_existe'))
+    b.tono(1000)
+    b.cerrar()

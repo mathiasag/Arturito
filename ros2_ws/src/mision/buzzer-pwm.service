@@ -1,0 +1,12 @@
+# Servicio del sistema en la Pi: al prender, habilita el PWM por hardware del GPIO 13 (buzzer), lo deja callado
+# (en alto) y se lo da al usuario r2d2, para que nodo_buzzer corra sin root. Instalación: README de mision.
+[Unit]
+Description=PWM del buzzer (GPIO 13) para nodo_buzzer
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash -ec 'for i in {1..20}; do C=$(ls -d /sys/devices/platform/axi/*/1f00098000.pwm/pwm/pwmchip* 2>/dev/null || true); [ -n "$C" ] && break; sleep 0.5; done; [ -n "$C" ]; [ -d $C/pwm1 ] || echo 1 > $C/export; cd $C/pwm1; [ "$(cat period)" != 0 ] || echo 1000000 > period; echo 0 > duty_cycle; echo 1000000 > period; echo 1000000 > duty_cycle; echo 1 > enable; chown r2d2 period duty_cycle'
+
+[Install]
+WantedBy=multi-user.target

@@ -3,14 +3,14 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
 ## Avance
 - **21/12: NO usar Recolector, Hilera ni Rodear árbol hasta rehacer el ajuste fino:** el del 3/12 (y la zona segura) se
   midió con las cámaras corridas una respecto de la otra; hoy se recalibró el estéreo (abajo, "Visión").
-- **21/12: limón grande / chico** en el puente y la app; solo informativo, sin ver en pantalla. **Corriente de la pinza:** hecha y guardada, hoy sin instalar.
-- **21/12 noche: LA TRACCIÓN NO GIRA** (ninguna rueda; atasco). No es el firmware; falta medir los IBT-2 (`PENDIENTES.md`).
+- **21/12: limón grande / chico** en el puente y la app; solo informativo, sin ver en pantalla. **Corriente de la pinza:** instalada (WROOM y app 0.18.1).
+- **21/12 noche: tracción arreglada** (nodo flojo de los EN de los IBT-2, GPIO 38; giró con la prueba 29). Falta probarla con la app y fijar el nodo.
 - **Riesgos:** **la Pi se cae seguido** (3/12: puente colgado o muerto, visión trabada al relanzarla, S3 muda, WROOM
   sin sesión; recuperación en "App y puente"); cortes de la S3 moviendo el brazo; correa de J1; visión al sol sin probar. Sin ArUco.
 
 ## Brazo (WROOM, `pruebas-esp32/20-brazo-coordinado`, env `ros`)
-- En la WROOM `~/arturito-build/20261201_homing_j1_8/firmware_ros_homing_j1_8.bin` (0x10000, 230400 baudios). El nuevo, con la
-  corriente: `~/arturito-build/20261221_corriente/firmware_ros_corriente.bin`. **No flashear `firmware/brazo`.** Con 12 V apagados y el puerto libre.
+- En la WROOM `~/arturito-build/20261221_corriente/firmware_ros_corriente.bin` (0x10000, 230400 baudios; anterior en
+  `20261201_homing_j1_8/`). **No flashear `firmware/brazo`.** Con 12 V apagados y el puerto libre.
 - **J1:** abierto hasta 111° (joystick y `mv` hasta 108; toca el mástil en ~110); plegado hasta 130. Un `mv` con J1 < 3°
   se rechaza ("Fuera de rango"): el puente usa J1 ≥ 3.
 - **Franja** (`limites_20261130_183011`): abajo 56 → 18 · 61,5 → 21 · 70,5 → 28 · 75,6 → 34,5; arriba 55 → 71,7 ·
@@ -45,12 +45,12 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
 - Verde TX → WROOM GPIO 13, rojo 5 V, negro GND. `/range/lidar_izq` (10 Hz). Lectura ≈ D − 27,3 cm (D = J1 → eje
   del árbol). Macetas 2 y 3: 21 cm a 14 cm del piso (MEDIR). Posición en `CONEXIONES.md`.
 
-## ACS712 (corriente del servo de apertura) · probado, hoy sin instalar
+## ACS712 (corriente del servo de apertura) · instalado
 - `ia=<A>` en `/brazo/estado`, media de 100 ms; WROOM GPIO 15. ~4,5 A con limón, ~0 quieta (5/12). Escala de 30 A: MEDIR.
 - Cero: una vez por arranque, pinza suelta 5 s y agente conectado; sin cero falta `ia` y la app muestra "— A".
 
 ## App Arturito y puente (`app/`)
-- **App 0.17.0** (versionCode 48; la 0.18.1 está en `main`) en el Poco X6 Pro (adb en `~/Android/Sdk/platform-tools`; "no permissions": `adb kill-server`).
+- **App 0.18.1** (versionCode 50) en el Poco X6 Pro (adb en `~/Android/Sdk/platform-tools`; "no permissions": `adb kill-server`).
 - Conexión por Tailscale `http://100.116.96.71:18006` (clave en `~/arturito-bridge-0.4.0/data/.connection-token`),
   **con el celular en el mismo hotspot que la Pi**: por Internet van 184 ms y el puente corta el mando a los 3 s.
 - **Puente** en la Pi `~/arturito-bridge-0.9.0` (Python `~/arturito-bridge-0.4.1/.venv`, datos `~/arturito-bridge-0.4.0/data`),
@@ -65,6 +65,7 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
 - **Visión trabada / "video en espera":** `parar_vision.sh`, `fastdds shm clean` (y puertos vacíos: bitácora 21/12) y que la prenda el puente (entrar y
   salir del control manual). Lanzada a mano, el puente cree que se está apagando. **Brazo sin `/brazo/estado`:**
   relanzar su agente. **Puente muerto o colgado:** relanzarlo (comando de `arrancar_pi.sh`) o reiniciar la Pi.
+- **Buzzer:** IO13 (pin 33), PWM por hardware (README de `mision`). Si queda sordo: `pkill -KILL` del nodo y relanzarlo.
 - **Base (S3):** en la S3 `~/firmware/base_ros_20261121_sin_r`. `BATERIA_BAJA` a 10,5 V es solo aviso (no frena).
 
 ## Visión (repo `HecVelaz/vision_estereo`)
@@ -74,7 +75,6 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
   ~3 img/s, profundidad 0,40-1,15 m.
 - En la Pi `ros2 topic echo` se cuelga seguido: `timeout -k 2 8` y `FASTDDS_BUILTIN_TRANSPORTS=UDPv4
   ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` (dominio 0). `pkill -f` siempre con patrón anclado.
-
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `52fc0aa` (21/12).
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`). **Fuente oficial de 27 W.** Copia del repo en `52fc0aa` (21/12) más `mision` al día.
 - **Red: hotspot del iPhone de Mathias** (prioridad 20), prendido antes que la Pi (si no, el puente en 127.0.0.1).
