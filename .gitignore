@@ -24,6 +24,7 @@ graphify-out/
 !.agent-config/commands/
 !.agent-config/skills/
 !.agent-config/hooks/
+!.agent-config/rules/
 !.agent-config/settings.json
 .env
 *.log

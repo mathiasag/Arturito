@@ -18,3 +18,7 @@ app/android-app/evidencias/
 *.ogg
 app/robot-bridge/requirements*.txt
 docs/diagnosticos/
+# Documentos fuera del grafo (22/12): con ellos cada armado cuesta ~75-115 k tokens por tanda.
+# El código se indexa gratis (AST). Para preguntas sobre documentos: docs/INDICE.md y grep.
+docs/
+*.md
