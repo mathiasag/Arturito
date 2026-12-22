@@ -18,8 +18,9 @@ managed_components/
 .env
 *.log
 
-# Configuración local de asistente de desarrollo
-.agent-config/
+# Configuración local de asistente de desarrollo (las reglas por carpeta sí se versionan)
+.agent-config/*
+!.agent-config/rules/
 
 # Graphify (grafo de conocimiento generado)
 graphify-out/
