@@ -145,7 +145,7 @@ Movido de `AGENTS.md` §7 el 22/10. Fecha límite: **a confirmar** (presentació
       (~4°).
    8. **Firmware del brazo para la demo:** micro-ROS (app) o serie (`recolectar.py`, banderín, RODEAR): decidir.
    9. Push de `recolector_de_frutas`, `vision_estereo` y `pruebas-esp32` cuando el usuario lo pida (`/verificar-robot` antes).
-   10. Después de la demo: segundo revisor de código (segundo revisor en solo lectura, no otro IDE) si hace falta.
+   10. Después de la demo: segundo revisor de código en solo lectura si hace falta.
 000. **Plan hasta la demo del 27/11** (17/11; robot = usuario, software = el asistente en paralelo, probado en Gazebo):
    | Días | Robot | Software |
    |---|---|---|

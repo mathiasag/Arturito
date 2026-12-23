@@ -46,7 +46,7 @@ Base de madera en **T** de 40 cm de largo. Adelante va la parte ancha (40 × 23 
 ## Etapa 2 — Repositorio, firmware y ROS 2 (27/09)
 
 ### 8. Entorno de trabajo
-Se instalaron Node.js y herramienta de revision (que solo revisa) y se armó la barra de estado del asistente de desarrollo. Además se hizo el
+Se instaló Node.js y se prepararon las herramientas de revisión y desarrollo. Además se hizo el
 grafo del repo con graphify: 1009 nodos y 54 comunidades.
 
 ### 9. Documentación base
