@@ -1,0 +1,31 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# ESP-IDF
+build/
+sdkconfig.old
+managed_components/
+
+# VS Code
+.vscode/.browse.c_cpp.db*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch/
+
+# Secretos y sistema
+.env
+*.log
+
+# Configuración local de asistente de desarrollo (las reglas por carpeta sí se versionan)
+.agent-config/*
+!.agent-config/rules/
+
+# Graphify (grafo de conocimiento generado)
+graphify-out/
+
+# Documentos del robot copiados solo para lectura (viven en recolector_de_frutas)
+/docs
+/docs_viejo/
+__pycache__/
