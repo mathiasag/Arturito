@@ -196,12 +196,15 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
     async def lifespan(app):
         nonlocal reader, base_link, physical_controller, collection
         if source == 'ros2':
+            from gripper_marker import GripperMarker
             from ros_source import RosReader
+            gripper_marker = GripperMarker() if physical_manual else None
             reader = RosReader(store, node_name='arturito_banco_base' if bench_test else 'arturito_observador',
                                camera_frames=None if bench_test else camera_frames,
                                stereo=None if bench_test else stereo,
                                marker_tools=Path(os.environ.get('ARTURITO_MARKER_TOOLS') or
-                                                 Path.home() / 'scripts/27-aruco-arbol/tools') if physical_manual else None)
+                                                 Path.home() / 'scripts/27-aruco-arbol/tools') if physical_manual else None,
+                               gripper_marker=gripper_marker)
             if bench_test:
                 from ros_base_link import RosBaseLink
                 base_link = (RosBaseLink.for_robot_pulse(reader.node) if base_pulse_test
@@ -215,6 +218,7 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
                                                       home_marker=data_dir / 'arm-homing-pending')
                 marker_tools = os.environ.get('ARTURITO_MARKER_TOOLS') or Path.home() / 'scripts/27-aruco-arbol/tools'
                 collection = CollectionMission(physical_controller, stereo, data_dir, marker_tools)
+                collection.gripper_marker = gripper_marker
 
                 async def vision_on_demand():   # 21/11: visión pausada si la app no la pide (y no hay misión)
                     while True:

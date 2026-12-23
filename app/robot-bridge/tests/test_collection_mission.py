@@ -1335,6 +1335,39 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
             CON_CARGA=('entrar de frente', 'tirar'), DE_PASO={'tirar': (True, True), 'ir frente al limón': (True, False)},
             VEL_CARGA='vel 0.5 4 0.5', VEL_NORMAL='vel 1 4 0.5')
 
+    async def grasp_with_marker(self, shift, mode, seen=(1., 2., 3.), reason=None):
+        """22/12: «entrar de frente» en dos tramos y «tirar», con la marca corrida `shift` mm."""
+        marker = Mock(measuring=False, ready=Mock(return_value=True), locate=Mock(return_value=(seen, reason)))
+        self.mission.gripper_marker, self.mission._planners = marker, (None, None, 'tf')
+        self.original.DE_PASO = {'entrar de frente': (True, True), 'tirar': (True, True)}
+        self.original.TF_ARUCO = Mock(read_text=Mock(return_value='{}'))
+        self.original.desvio_marca = Mock(return_value=shift)
+        self.original.correr_destino = lambda now, q, d: tuple(a - b for a, b in zip(q, d))
+        with patch('collection_mission.MARKER_MODE', mode):
+            await self.mission.run_task('mision', self.original, [
+                ('entrar de frente', [(20., 20., 80.), (20., 30., 60.)]), ('servo', 'pz 1200'), ('tirar', [(20., 28., 62.)])])
+        marker.stop.assert_called()
+        return [c for c in self.control.arm.sent if c.startswith('mvp')], marker
+
+    async def test_the_marker_corrects_the_last_stretch_and_the_pull(self):
+        moves, marker = await self.grasp_with_marker((0., 6., 8.), 'corregir')
+        self.assertEqual(moves, ['mvp 20.00 20.00 80.00', 'mvp 20.00 24.00 52.00', 'mvp 20.00 22.00 54.00'])
+        self.assertEqual(self.original.desvio_marca.call_args.args, ('tf', (1., 2., 3.), (20., 20., 80.)))   # en la pausa
+
+    async def test_the_marker_does_not_move_anything_when_measuring_small_or_unseen(self):
+        nominal = ['mvp 20.00 20.00 80.00', 'mvp 20.00 30.00 60.00', 'mvp 20.00 28.00 62.00']
+        for shift, mode, seen in (((0., 6., 8.), 'medir', (1., 2., 3.)), ((50., 0., 0.), 'medir', (1., 2., 3.)),
+                                  ((1., 2., 3.), 'corregir', (1., 2., 3.)), ((0., 6., 8.), 'corregir', None)):
+            with self.subTest(shift=shift, mode=mode, seen=seen):
+                self.control.arm = FakeArm(angles=self.angles)
+                moves, _ = await self.grasp_with_marker(shift, mode, seen, None if seen else 'no la ve')
+                self.assertEqual(moves, nominal)
+
+    async def test_a_marker_far_from_its_place_stops_before_the_lemon(self):
+        with self.assertRaisesRegex(ArmRejected, 'recalibrar'):
+            await self.grasp_with_marker((40., 0., 0.), 'corregir')
+        self.assertEqual([c for c in self.control.arm.sent if c.startswith(('mvp', 'pz'))], ['mvp 20.00 20.00 80.00'])
+
     async def test_a_move_waits_for_the_previous_one_and_a_firmware_detour_is_stopped(self):
         # 30/11, Rodear árbol parada 4: el firmware se desvió ("El camino recto sale"), el vel siguiente lo cortó
         # ("comando") y ese aviso llegó como respuesta del mv de la recuperación

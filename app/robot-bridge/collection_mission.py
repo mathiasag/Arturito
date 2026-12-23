@@ -46,6 +46,10 @@ STUCK_NEAR_DEG = 2.
 # 22/12, paralelogramo: la canasta es (125,6; 8; 84) y la zona plegada, J2 4-12 y J3 >= 80 (config.h SOLTAR_*)
 IN_BASKET_Q1 = 101.   # J1 más allá de esto = en la canasta (punta.EN_CANASTA_Q1)
 # 22/12, en el robot: al reposo a vel 1, J2 quedó pegada 1,2 s al subir el brazo y el firmware cortó (> 5°); a 0,5, bien
+# 22/12: antes del último tramo de «entrar de frente» se mira el ArUco de la pinza con las dos cámaras. 'medir': solo lo
+# anota; 'corregir': corre el destino lo que la cámara y el brazo no coinciden; otro valor: no lo mira. En las tres tareas
+MARKER_MODE = os.environ.get('ARTURITO_ARUCO', 'medir')
+MARKER_MIN_MM, MARKER_MAX_MM, MARKER_WAIT_S = 5., 30., 2.
 REST_SPEED, FULL_SPEED = 'vel 0.5 4 0.5', 'vel 1 4 0.5'
 REST = (3., 5.7, 63.4)   # punta.REPOSO: donde termina el homing
 J1_MAX_NORMAL, FOLDED_Q2, FOLDED_Q3_MIN = 111., (4.3, 11.7), 80.3   # como config.h, con 0,3° de margen
@@ -256,6 +260,7 @@ class CollectionMission:
         self.events = []
         self.status = {'state': 'INACTIVO', 'message': 'Sin recolección en curso.'}
         self._planners = None
+        self.gripper_marker = None   # GripperMarker, lo pone bridge.py
         # Visión a pedido (21/11): la app la pide mientras está en Recolector, Recolección o en la pestaña Visión;
         # sin pedido (ni misión activa) se pausa. vision_hold: pausada a propósito (cosecha del modo Recolector).
         self.vision_demand_until = monotonic() + VISION_DEMAND_S   # al arrancar, la dejada por arrancar_pi.sh
@@ -1672,6 +1677,7 @@ class CollectionMission:
     async def run_task(self, owner, original, steps):
         """Como punta.correr_tarea: comandos sueltos, servos esperando SERVO_LLEGO y tramos de mv; los tramos de
         punta.DE_PASO van con mvp y los de punta.CON_CARGA a la velocidad de carga."""
+        shift = None   # lo que corrigió el ArUco de la pinza (mm): también para «tirar», que sale del punto de agarre
         for name, part in steps:
             self.cycle(owner)
             if name == 'cmd':
@@ -1701,10 +1707,75 @@ class CollectionMission:
             try:
                 passing, last_passing = original.DE_PASO.get(name, (False, False))
                 for index, q in enumerate(part):
+                    if name == 'entrar de frente' and index == len(part) - 1:
+                        shift = await self.check_marker(owner, original)
+                        if shift is not None:
+                            q = self.shifted(original, q, shift, required=True)
+                    elif name == 'tirar' and shift is not None:
+                        q = self.shifted(original, q, shift)
                     await self.move(owner, q, passing and (index < len(part) - 1 or last_passing))
+                    if (name == 'entrar de frente' and index == len(part) - 3 or
+                            name == 'ir frente al limón' and index == len(part) - 1) and self.gripper_marker:
+                        self.gripper_marker.start()   # las imágenes tardan ~0,3 s en empezar a llegar
             finally:
+                if name == 'entrar de frente' and self.gripper_marker:
+                    self.gripper_marker.stop()
                 if loaded:
                     self.control.arm.send(original.VEL_NORMAL)
+
+    def shifted(self, original, q, shift, required=False):
+        """q con el destino corrido por la marca; si el brazo no llega ahí, q sin corregir."""
+        now = arm_angles(self.control.snapshot().get('arm_state'))
+        moved = original.correr_destino(now, q, shift)
+        if moved is None and required:
+            print('[marca: el destino corregido no tiene camino; sigo sin corregir]', flush=True)
+        return moved or q
+
+    async def check_marker(self, owner, original):
+        """El desvío (x, y, z) mm entre la cámara y el brazo si hay que corregir, o None. Con más de MARKER_MAX_MM en modo
+        'corregir' no entra (ArmRejected). Si no se ve la marca, se sigue con la calibración."""
+        marker = self.gripper_marker
+        if marker is None or MARKER_MODE not in ('medir', 'corregir') or not hasattr(original, 'desvio_marca'):
+            return None
+        if not marker.measuring:
+            marker.start()
+        until = monotonic() + MARKER_WAIT_S
+        while monotonic() < until and not arm_firm(self.control.snapshot().get('arm_state')):
+            self.cycle(owner)
+            await asyncio.sleep(.05)
+        since = monotonic()
+        until = since + MARKER_WAIT_S
+        while monotonic() < until and not marker.ready(since):
+            self.cycle(owner)
+            await asyncio.sleep(.05)
+        angles = arm_angles(self.control.snapshot().get('arm_state'))
+        try:
+            calibration = json.loads(original.TF_ARUCO.read_text())
+            work = asyncio.ensure_future(asyncio.to_thread(marker.locate, since, calibration))
+            while not work.done():
+                self.cycle(owner)
+                await asyncio.sleep(.02)
+            seen, reason = work.result()
+            shift = original.desvio_marca(self._planners[2], seen, angles) if seen else None
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            shift, reason = None, f'{type(error).__name__}: {error}'
+        finally:
+            marker.stop()
+        if shift is None:
+            self.update('INTERVINIENDO', f'Marca de la pinza sin medir ({reason}): sigo con la calibración')
+            print(f'[marca: sin medir: {reason}]', flush=True)
+            return None
+        size = math.hypot(*shift)
+        text = f'Marca de la pinza a {size:.0f} mm de lo calculado'
+        print(f"[marca: x {shift[0]:+.1f} y {shift[1]:+.1f} z {shift[2]:+.1f} = {size:.1f} mm, q "
+              f"{' '.join(f'{a:.1f}' for a in angles)}, modo {MARKER_MODE}]", flush=True)
+        if MARKER_MODE != 'corregir' or size < MARKER_MIN_MM:
+            self.update('INTERVINIENDO', text)
+            return None
+        if size > MARKER_MAX_MM:
+            raise ArmRejected(f'{text}: se movió una cámara, la marca o el brazo. No entro al limón; hay que recalibrar')
+        self.update('INTERVINIENDO', text + ': corrijo')
+        return shift
 
     async def recover(self, owner, original):
         """Modo Recolector (25/11, pedido del usuario: la demo no se corta por un limón): tras un agarre fallido, con

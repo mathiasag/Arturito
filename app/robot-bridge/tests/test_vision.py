@@ -24,7 +24,7 @@ class VisionTest(unittest.TestCase):
         jpeg = b'\xff\xd8data\xff\xd9'
 
         class Reader:
-            def __init__(self, store, *, node_name, camera_frames, stereo=None, marker_tools=None):
+            def __init__(self, store, *, node_name, camera_frames, stereo=None, marker_tools=None, gripper_marker=None):
                 camera_frames.put('left', jpeg)
 
             def close(self):

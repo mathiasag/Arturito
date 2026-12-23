@@ -30,7 +30,8 @@ from vision import CAMERAS
 
 
 class RosReader:
-    def __init__(self, store, *, node_name='arturito_observador', camera_frames=None, stereo=None, marker_tools=None):
+    def __init__(self, store, *, node_name='arturito_observador', camera_frames=None, stereo=None, marker_tools=None,
+                 gripper_marker=None):
         import rclpy
         from rclpy.context import Context
         from rclpy.executors import SingleThreadedExecutor
@@ -211,6 +212,10 @@ class RosReader:
                             self.on_demand['marker'] = (Image, sub.topic_name, sub.callback, sub.qos_profile,
                                                         lambda: self.marker_measuring)
                             self.node.destroy_subscription(sub)
+        if gripper_marker is not None:   # 22/12: el ArUco de la pinza, solo mientras se mide en un agarre
+            for side in ('left', 'right'):
+                self.on_demand['gripper_' + side] = (Image, f'/{side}/image_rect', gripper_marker.frame(side),
+                                                     qos_profile_sensor_data, lambda: gripper_marker.measuring)
         if self.on_demand:
             self.node.create_timer(.25, self._update_subscriptions)
         self.thread = threading.Thread(target=self._run, name='arturito-ros-observer', daemon=True)
