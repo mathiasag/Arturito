@@ -33,7 +33,7 @@ YOLO, lo localiza con estéreo y lo agarra** (`docs/ARQUITECTURA.md`). **Fecha l
 - **Apagar los 12 V antes de flashear o resetear** un ESP32.
 - **No leer PDF** (bloqueados): usar sus `.txt`/`.md`. Los `.ipynb` se pueden leer; preferir su `.md` si existe.
 - ROS 2: unidades SI y `frame_id` explícito; `colcon test`. Firmware: `pio test` y `pio run` sin warnings antes de un commit.
-- Commits en castellano en `main`; push a GitHub (`HecVelaz/recolector_de_frutas`, privado) solo si el usuario lo pide.
+- Commits en castellano en `main`; push a GitHub (`HecVelaz/recolector_de_frutas`, **público**: sin claves ni fotos con personas) solo si el usuario lo pide.
 - Roles: asistente de desarrollo escribe, compila y hace commits; **revisor solo revisa** (`-s read-only`, lanzado desde el repo con
   `< /dev/null`). Si se agota el límite y el usuario lo pide, revisor puede editar; al volver, revisar `git log`.
 - **Cuidar el contexto:** buscar primero (`grep -n`) y leer solo las líneas necesarias; nada de volcar archivos enteros ni
