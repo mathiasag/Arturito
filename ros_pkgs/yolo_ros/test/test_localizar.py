@@ -127,3 +127,20 @@ def test_con_el_diametro_sin_grupo_coherente_no_hay_posicion():
     disp = escena(1.5)
     poner_objeto(disp, 320, 240, 60, 0.42)   # caja de 60 px: un limón de 5,26 cm estaría a ~0,94 m
     assert posicion(disp, (320, 240, 60, 60), F, T, CX, CY, z_max=1.15, diametro=0.0526) is None
+
+
+def test_grupo_chico_mas_cerca_no_le_gana_al_limon():
+    # 23/12, en el robot: 15-62 puntos falsos a 47 cm contra ~1700 del limón a 61
+    disp = escena(0.61)
+    disp[235:240, 315:323] = F * T / 0.466  # 40 puntos
+    _, _, z, _ = posicion(disp, (320, 240, 90, 90), F, T, CX, CY)
+    assert z == pytest.approx(0.61, abs=1e-3)
+
+
+def test_hojas_detras_con_tantos_puntos_como_el_limon():
+    # 26/11: limón a 76 cm y hojas a 88, ~120 puntos cada uno: sigue ganando el limón
+    disp = np.full((480, 640), np.nan, dtype=np.float32)
+    disp[230:240, 315:327] = F * T / 0.76
+    disp[241:251, 315:327] = F * T / 0.88
+    _, _, z, _ = posicion(disp, (320, 240, 60, 60), F, T, CX, CY)
+    assert z == pytest.approx(0.76, abs=1e-3)

@@ -14,6 +14,7 @@ import numpy as np
 FRACCION_CENTRAL = 0.5  # lado de la zona central de la caja que se usa, relativo a la caja
 SALTO_M = 0.05  # salto de profundidad que separa el limón del fondo (hojas, ramas)
 EXTENSION_M = 0.08  # profundidad máxima del grupo: un limón mide ~6 cm
+FRACCION_MAYOR = 1 / 3  # un grupo vale si tiene al menos esto de los puntos del más grande
 MIN_PUNTOS = 15  # puntos mínimos para aceptar un grupo
 # 26/11 (herramientas/comparar_profundidad.py, etapa 2): con el diámetro del limón, solo valen los grupos cuya
 # profundidad coincide con su tamaño aparente. En el robot un limón a ~95 cm salía a 42 cm (el grupo más cercano de la
@@ -60,8 +61,10 @@ def posicion(disp, caja, f, t, cx, cy, z_min=0.15, z_max=2.0, min_disparidad=0.0
     cortes = np.where(np.diff(z) > SALTO_M)[0] + 1
     z_tamano = f * diametro / min(ancho, alto) if diametro else None
     elegido = None
-    for ini, fin in zip(np.r_[0, cortes], np.r_[cortes, z.size]):
-        if fin - ini < MIN_PUNTOS:
+    grupos = list(zip(np.r_[0, cortes], np.r_[cortes, z.size]))
+    minimo = max(MIN_PUNTOS, FRACCION_MAYOR * max(fin - ini for ini, fin in grupos))
+    for ini, fin in grupos:
+        if fin - ini < minimo:
             continue
         n_frente = int(np.searchsorted(z[ini:fin], z[ini] + EXTENSION_M, 'right'))
         zg, ug, vg = z[ini:ini + n_frente], uu[ini:ini + n_frente], vv[ini:ini + n_frente]
