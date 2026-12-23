@@ -26,4 +26,4 @@ orientacion: 180          # montadas cabeza abajo en el robot (28/10): libcamera
 # (herramientas/calibrar_estereo.py) y apuntar acá la carpeta nueva. calibracion_soporte_2 (soporte
 # rígido, 01/10, sin girar) y calibracion_2304x1296 (montaje de cartón) quedan como historial.
 # 21/12: calibracion_mastil_20261221, sin tablero (las cámaras se movieron; ver su reporte.txt)
-calibracion: config/calibracion_mastil_20261221
+calibracion: config/calibracion_mastil_20261222b   # 22/12 noche: con el ArUco, soporte fijado (ver su reporte.txt)
