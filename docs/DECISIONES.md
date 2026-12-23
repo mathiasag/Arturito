@@ -169,3 +169,11 @@ el Recolector y Recolección siguen como estaban.
 - **No cosechar hasta rehacer el ajuste fino:** el del 3/12 compensaba distancias medidas con las cámaras corridas.
 - **Buzzer en IO13 con PWM por hardware** (usuario: "suena genial"): por software en el GPIO 27 sonaba áspero; subirle la
   prioridad mejoraba, pero menos. IO13 y no IO12 porque está en la misma tira del HAT que IO27.
+
+## 2026-12-22
+- **ArUco de la pinza para calibrar y en cada agarre** (usuario; revierte el 3/12): con el brazo nuevo da 1,5 mm. El ajuste con limones sigue haciendo
+  falta (dónde cierran los dedos), pero alcanzan 3 puntos. Arranca en «medir» y pasa a «corregir» tras ver los agarres.
+- **La S3 se reinicia sola solo con la seta apretada:** respeta la regla de los 12 V. Con tensión, solo reactiva su USB.
+- **Canasta en J1 125,6 y no 155** (usuario: «funciona bien»): 155 obliga a cruzar frente al mástil en cada limón.
+- **Las misiones pliegan antes de girar** (26/11, rama trabada); el botón «A la canasta» mueve los tres ejes a la vez.
+- **Velocidades de J1-J3 sin subir:** J2 y J3 están limitadas por el cuatro barras; si hace falta tiempo, darle a J1 la suya.

@@ -324,3 +324,36 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   que da el canal a `r2d2`. "Suena genial" (usuario). Comparación: `~/scripts/probar_buzzer_hw.py`. 7 pruebas OK. En el registro, 23:28:
   14 avisos de obstáculo y **una** emergencia; no quedó anotado qué bumpers se probaron.
 - **Cortes de la S3:** la placa contaba 3 a las 22:24 y 11 a las 23:28; en el log del agente, 4 desde las 22:42 (el último, 23:07:56).
+
+## 2026-12-22 — Brazo con paralelogramo, calibración con el ArUco (1,5 mm), agarre verificado y S3 que se destraba sola
+Commits: `02a9f64`, `f4a9661`, `e1d6334` (este repo) y `437955b`, `bb88b9f`, `d703119` (`pruebas-esp32`).
+- **Brazo reimpreso, paralelogramo 350/95:** cero de J2 corrido ~25°. Franja medida con el joystick (`limites_20261222_153132.csv`), reposo
+  (3; 5,7; 63,4), alcance máximo 70 cm. Suite del puente adaptada (`.antes_20261222_paralelogramo` en la Pi).
+- **Canasta:** botón «A la canasta» (app 0.18.2, `mission/arm_basket`). Primero (105,6; 8; 84), después **125,6** (usuario: bien). J1 pasa de
+  108° solo plegado (J2 4-12, J3 ≥ 80), hasta 157. Pedido de 155 sin hacer: a 125° hay 8 cm al mástil (cinta), en 135-139 el modelo daba
+  ~2,5. El botón va con los tres ejes a la vez (15 s); las misiones pliegan primero.
+- **Homing sin cero:** a 5 y 8 °/s como con cero (antes 1,5, a tirones): 51 → 22 s. El flanco se toma despacio igual.
+- **Cortes del homing y del joystick: era la red.** `LabEquiposMedicos` (2,4 GHz, canal 1, cargado) dejaba huecos de hasta 6 s, también desde la
+  notebook. La app cancelaba el homing con **un** aviso perdido y el puente frenaba el joystick a los 0,22 s. App 0.18.3 (WifiLock de baja
+  demora) y 0.18.4 (tolera ~1,8 s en el homing); puente: `HOME_LEASE` 2 s, `ARM_LEASE` 0,6 s (solo brazo). Red **`Galaxy`** (canal 11):
+  12 ms típico. El Poco como hotspot no sirvió: sin datos de Tigo, y sin internet Tailscale no une.
+- **Calibración con el ArUco 11 de la pinza** (33,6 mm; 13 cm detrás y 11 al costado del centro de la pinza): `aruco_poses.py`, `aruco_sesion.py`
+  (Pi, visión prendida) y `aruco_ajuste.py`. Resuelve a la vez geometría, cámara → brazo y giro entre cámaras. 1.ª, 27 poses: **1,3 mm** (el 2/12,
+  25). 2.ª, con el soporte fijado, 35 poses: 1,5 mm, peor 2,8. J2 gira +4 a 7 %, J3 −4 %, J1 lo que marca (el 8 % de más era a ojo).
+  **Con J3 > 75° el antebrazo baja menos** (1,2° a 85, 7,3° a 98): ¿tope o flexión? sin ver. Resultados en `aruco_calib_20261222{,b}/`.
+- **Las cámaras se corrieron entre sí** 3,5 px desde el 21/12 y ~2 más entre las 20:02 y las 20:40; reiniciar la visión cambia ~0,5. Soporte
+  fijado por el usuario a la noche. Calibraciones `calibracion_mastil_20261222` y `…22b` (vigente).
+- **Ajuste fino, 3 limones** (`ajuste_app_20261222_aruco.csv`): coinciden en ±0,4 / 0,1 / 0,5 cm. Después, viendo dos agarres, el usuario pidió
+  2 cm más adentro y 1,5 a la derecha: **−0,7 adelante, −0,6 izquierda, +0,4 arriba cm**. Fuera las correcciones viejas de altura (0,718; 1,43).
+- **Recolector:** 21:26, completo, cortado a la vuelta por la S3 muda; 22:30, dos; **22:33, 1 de 1 en la canasta, verificado, 90 s**. Entrada en 2
+  tramos (eran 8 de 2,5 cm: a pulsos).
+- **La marca en cada agarre** (`gripper_marker.py`, antes del último tramo; las tres tareas): modo «medir». Tres agarres: 2,1 / 1,8 / 1,9 mm.
+- **J2 pegada al subir:** «Brazo al reposo» a vel 1 cortó 6 veces («no sigue la trayectoria»); a 0,5 llegó, con J2 quieta 1,2 s. Botón a 0,5.
+  `probar_ff_j2.py`: prealimentación − de 22/8 a 35/25, despega en 0,68 s y no 1,28 (una medición de cada una). Ganancias sin tocar.
+- **S3 muda dos veces** (18:24 y 21:28): 0 bytes por el USB, sin desconexión en el kernel, relanzar el agente no alcanza. Causa probable (código de
+  HWCDC): apaga la interrupción de transmitir y la rehabilita una sola vez. Firmware nuevo: la reactiva cada 2 s sin agente y, con 10 s sin enlace
+  **y la seta apretada 2 s**, se reinicia. 21 pruebas. **Sin confirmar en una falla real.** Cortes de enlace: 19 en 3 h, varios con el brazo quieto.
+- **ROS trabado en la Pi:** `/dev/shm/fastrtps_port7019` de 0 bytes (de una lectura mía cortada con KILL) dejó colgados al detector y a todo nodo
+  nuevo. Borrarlo lo resolvió. Leer estado con un script de `rclpy`, no con `ros2 topic echo`.
+- **Flasheado a la noche:** S3 `~/firmware/base_ros_20261222_usb`, WROOM `20261222_paralelogramo/firmware_ros_ff_j2.bin`. Suite del puente: 187 OK.
+- Tracción con la app y nodo de los EN: bien y firme (usuario).
