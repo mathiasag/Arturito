@@ -1,0 +1,9 @@
+Calibración estéreo 2026-09-26 06:19  (capturas: 20260926_060141_intercambiado = sesión 060141 con left/right intercambiados)
+Tablero 9x6 esquinas, cuadrado 25.0 mm
+Pares usados: 29   descartados: 3 [('025', 0.7823652793502972), ('027', 0.7419714352547169), ('031', 0.6926047441379899)]
+RMS mono  izquierda: 0.268 px   derecha: 0.300 px
+RMS estéreo: 0.324 px
+Error epipolar (diferencia vertical tras rectificar): medio 0.126 px, p95 0.332 px
+Baseline: 99.3 mm
+fx rectificado: 679.6 px   FOV rectificado: 50.4° x 38.9°
+Z por 1 px de disparidad: a 0.45 m 3.0 mm, a 0.55 m 4.5 mm, a 0.70 m 7.3 mm
