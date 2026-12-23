@@ -45,7 +45,7 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
   "^/home/r2d2/arturito-bridge-0.4.1/.venv/bin/python run_pi.py"` y `(nohup ./arrancar_pi.sh &)`. Suite: **187 OK** (en la Pi).
 - La visión se prende con la pantalla Visión y se apaga 30 s después de salir (o `~/scripts/vision.sh`).
 - **Agentes:** los relanza `vigilar_agentes.sh`. **Buzzer:** IO13; si queda sordo, `pkill -KILL` del nodo y relanzarlo.
-- **TFmini-S:** `/range/lidar_izq`, lectura ≈ D − 27,3 cm. **ACS712:** `ia` en `/brazo/estado`, ~4,5 A con limón; escala MEDIR.
+- **TFmini-S:** `/range/lidar_izq`, lectura ≈ D − 27,3 cm (macetas 2 y 3: 21 cm de diámetro a 14 cm del piso, MEDIR). **ACS712:** `ia` en `/brazo/estado`, ~4,5 A con limón; escala MEDIR.
 
 ## Visión (repo `HecVelaz/vision_estereo`)
 - **Calibración `calibracion_mastil_20261222b`.** Control: desnivel de la marca < 1 px. Tamaño (corte 72 mm) sin controlar con cinta.
