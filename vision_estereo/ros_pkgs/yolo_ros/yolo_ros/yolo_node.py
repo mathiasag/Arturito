@@ -18,7 +18,8 @@ class YoloNode(Node):
         super().__init__("yolo_node")
 
         self.bridge = CvBridge()
-        self.model = YOLO("/home/r2d2/yolo26n.pt")
+        self.declare_parameter("modelo", "/home/r2d2/yolo26n.pt")
+        self.model = YOLO(self.get_parameter("modelo").value)
 
         qos = QoSProfile(
             history=QoSHistoryPolicy.KEEP_LAST,

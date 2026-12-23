@@ -1,0 +1,8 @@
+# Entornos y resultados locales
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+*.log
+/recolector_de_frutas/app/robot-bridge/data/

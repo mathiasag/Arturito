@@ -4,6 +4,11 @@
 # (mando supervisado; la tablet entra directo por Tailscale; sin Tailscale, 127.0.0.1). Lo que ya está corriendo no se vuelve a lanzar. No resetea placas ni mueve motores.
 # Uso: bash ~/arturito-bridge-0.9.0/arrancar_pi.sh        Logs en ~/logs/ y bridge.log al lado de este script.
 DIR="$(dirname "$(readlink -f "$0")")"
+PROJECT_ROOT="$(cd "$DIR/../../.." && pwd)"
+TOOLS="$PROJECT_ROOT/pruebas-esp32/25-teleop-pi/tools"
+[ -d "$TOOLS" ] || TOOLS="$HOME/scripts"
+ROS_SETUP="$PROJECT_ROOT/recolector_de_frutas/ros2_ws/install/setup.bash"
+[ -f "$ROS_SETUP" ] || ROS_SETUP="$HOME/recolector_de_frutas/ros2_ws/install/setup.bash"
 BRAZO=/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
 DATOS=~/arturito-bridge-0.4.0/data          # clave de la app, geocerca y registros de misiones
 VENV=~/arturito-bridge-0.4.1/.venv          # entorno con FastAPI (y los paquetes ROS del sistema)
@@ -28,7 +33,7 @@ agente_base_corre() { pgrep -f "[m]icro_ros_agent serial --dev /dev/serial/by-id
 
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 agente_base_corre || s3_bootloader
-bash ~/scripts/agente_base.sh   # no lo relanza si ya corre el de la S3 (desde el 26/11 ignora el del brazo)
+bash "$TOOLS/agente_base.sh"   # no lo relanza si ya corre el de la S3 (desde el 26/11 ignora el del brazo)
 for _ in $(seq 1 15); do base_habla && break; sleep 1; done
 if ! base_habla && agente_base_corre; then   # segundo intento: quizás la mandó al bootloader el propio agente
   echo "base sin mensajes: reviso la S3 y relanzo su agente"
@@ -49,7 +54,7 @@ fi
 # 3/12: relanza un agente si se muere (o si el USB de la placa vuelve); log en ~/logs/vigilar_agentes.log
 pgrep -f "[v]igilar_agentes.sh" > /dev/null || nohup setsid bash "$DIR/vigilar_agentes.sh" > /dev/null 2>&1 < /dev/null &
 
-bash ~/scripts/vision.sh
+bash "$TOOLS/vision.sh"
 
 if pgrep -f "run_pi.py --source ros2 --physical-manual" > /dev/null; then
   echo "puente: ya corre"
@@ -69,7 +74,7 @@ fi
 if pgrep -f "^/usr/bin/python3 .*/lib/mision/nodo_buzzer" > /dev/null; then
   echo "buzzer: ya corre"
 else
-  ( source ~/recolector_de_frutas/ros2_ws/install/setup.bash && FASTDDS_BUILTIN_TRANSPORTS=UDPv4 \
+  ( source "$ROS_SETUP" && FASTDDS_BUILTIN_TRANSPORTS=UDPv4 \
     nohup setsid ros2 run mision nodo_buzzer > ~/logs/buzzer.log 2>&1 < /dev/null & )
   echo "buzzer lanzado (log ~/logs/buzzer.log)"
 fi

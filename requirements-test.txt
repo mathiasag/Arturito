@@ -1,0 +1,6 @@
+-r recolector_de_frutas/app/robot-bridge/requirements-lock.txt
+numpy<2
+opencv-contrib-python==4.6.0.66
+pytest
+pyserial
+PyYAML

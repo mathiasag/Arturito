@@ -1283,8 +1283,12 @@ try:
 except ImportError:
     HAS_NUMPY = False
 
-PUNTA_DIR = Path(os.environ.get('ARTURITO_PUNTA_DIR',
-                                Path.home() / 'Documentos/pruebas-esp32/20-brazo-coordinado/tools'))
+from project_paths import marker_tools
+
+PUNTA_DEFAULT = marker_tools().parent.parent / '20-brazo-coordinado/tools'
+if not PUNTA_DEFAULT.is_dir():
+    PUNTA_DEFAULT = Path.home() / 'Documentos/pruebas-esp32/20-brazo-coordinado/tools'
+PUNTA_DIR = Path(os.environ.get('ARTURITO_PUNTA_DIR', PUNTA_DEFAULT))
 COMMAND = re.compile(r'^(mvp?) (-?\d+\.\d\d) (-?\d+\.\d\d) (-?\d+\.\d\d)$')
 
 

@@ -25,6 +25,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from physical_control import OpenManual
+from project_paths import vision_root, vision_launcher
 from vision_3d import with_displacement
 
 MAX_LEMONS = 5
@@ -215,8 +216,8 @@ VISION_ON_DEMAND = True    # interruptor general de la visión a pedido
 # 26/11: TERM a todo el grupo de procesos de la visión y KILL a los 5 s (el TERM solo a start_limon.sh dejaba el detector
 # y el localizador huérfanos, uno colgado: hubo que reiniciar la Pi). Sin esperarlo (hasta ~6 s): VISION_ALIVE
 # frena el arranque hasta que termine
-VISION_STOP = ['bash', str(Path.home() / 'vision_estereo/scripts/parar_vision.sh')]
-VISION_START = ['bash', str(Path.home() / 'scripts/vision.sh')]
+VISION_STOP = ['bash', str(vision_root() / 'scripts/parar_vision.sh')]
+VISION_START = ['bash', str(vision_launcher())]
 VISION_ALIVE = 'camera_ros/lib/camera_ros/camera_node'   # mientras quede alguno, no se puede volver a arrancar
 NO_LEMON_S = 4.        # con profundidad y ningún limón ubicado durante esto: no hay limones a la vista
 VISION_READY_S = 40.   # espera de un par estéreo nuevo (la visión recién prendida tarda ~15 s)   # brazo al reposo y regreso al cero, aunque se haya agotado el tiempo de la recolección

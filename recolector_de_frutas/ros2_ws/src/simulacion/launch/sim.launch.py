@@ -78,7 +78,11 @@ def armar(context):
     navegacion = {'navegacion': True, 'hilera': hilera, 'lados': int(valor('lados'))} if demo else {}
     # Ventana de disparidad para 0,40-0,95 m como ventana_disparidad() de limon.launch.py: f*B = 106,854 px*m
     # -> 112..268 px -> min 112, rango 160 (múltiplo de 16)
-    modelo = str(Path.home() / 'vision_estereo' / 'modelos' / 'limon_yolo26n_ncnn_model')
+    vision_repo = Path(__file__).resolve().parents[5] / 'vision_estereo'
+    if not vision_repo.is_dir():
+        vision_repo = Path.home() / 'vision_estereo'
+    modelo = str(Path(os.environ.get('ARTURITO_VISION_ROOT', vision_repo)) /
+                 'modelos/limon_yolo26n_ncnn_model')
     venv = str(Path.home() / 'yolo_env' / 'lib' / 'python3.12' / 'site-packages')
     demo_nodos = [
         Node(package='ros_gz_bridge', executable='parameter_bridge', name='puente_camara_izq',

@@ -5,18 +5,19 @@
 #   ./start_limon.sh                                                  # COCO en NCNN, cualquier clase
 #   MODELO=~/vision_estereo/modelos/limon_yolo26n_ncnn_model CLASE=limon ./start_limon.sh
 #   ALGORITMO=0 ./start_limon.sh                                      # disparidad con BM (más rápido)
-MODELO=${MODELO:-$HOME/vision_estereo/modelos/yolo26n_ncnn_model}
+REPO="$(dirname "$(readlink -f "$0")")/.."
+MODELO=${MODELO:-$REPO/modelos/yolo26n_ncnn_model}
 IMGSZ=${IMGSZ:-480}  # lado de entrada de YOLO: el del export del modelo (v3: 480; v4 NCNN: 640 fijo)
 CLASE=${CLASE:-}
 # SGBM por defecto (01/10): con un limón real, error y ruido menores que BM (ver RULES.md), a ~2,5 Hz
 ALGORITMO=${ALGORITMO:-1}
 Z_MIN=${Z_MIN:-0.40}  # rango de trabajo [m]: la ventana de disparidad sale de acá y de la calibración
 Z_MAX=${Z_MAX:-1.15}  # 26/11: 0,95 -> 1,15 (limones a 85-95 cm sin profundidad estable); la ventana del SGBM sigue en 112
-REPO="$(dirname "$(readlink -f "$0")")/.."
-
 source /opt/ros/jazzy/setup.bash
 source ~/camera_ws/install/setup.bash
-source ~/yolo_ws/install/setup.bash
+ROS_SETUP="$REPO/../recolector_de_frutas/ros2_ws/install/setup.bash"
+[ -f "$ROS_SETUP" ] || ROS_SETUP="$HOME/yolo_ws/install/setup.bash"
+source "${ARTURITO_ROS_SETUP:-$ROS_SETUP}"
 # Los nodos usan /usr/bin/python3: se agrega el venv para que encuentren ultralytics
 export PYTHONPATH=~/yolo_env/lib/python3.12/site-packages:$PYTHONPATH
 # NCNN usa OpenMP: con la espera activa por defecto sus hilos giran entre imágenes y le quitan CPU a

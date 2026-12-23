@@ -18,6 +18,7 @@ from base_session import BaseSessionState
 from control_gate import (trusted_client, DEFAULT_MAX_AGE_MS, MAX_AGE_BY_SOURCE_MS, REQUIRED, ControlGate, ControlMode,
                           GateDecision, GateState, evaluate as evaluate_control)
 from geometry import validate
+from project_paths import marker_tools
 from ros_base_output import MAX_ANGULAR_RAD_S, MAX_BENCH_PULSE_M_S, MAX_LINEAR_M_S
 from telemetry import TelemetryStore
 from vision import CAMERAS, CameraFrames
@@ -202,8 +203,7 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
             reader = RosReader(store, node_name='arturito_banco_base' if bench_test else 'arturito_observador',
                                camera_frames=None if bench_test else camera_frames,
                                stereo=None if bench_test else stereo,
-                               marker_tools=Path(os.environ.get('ARTURITO_MARKER_TOOLS') or
-                                                 Path.home() / 'scripts/27-aruco-arbol/tools') if physical_manual else None,
+                               marker_tools=marker_tools() if physical_manual else None,
                                gripper_marker=gripper_marker)
             if bench_test:
                 from ros_base_link import RosBaseLink
@@ -216,8 +216,7 @@ def create_app(source=None, data_dir=None, token=None, estado_url=None, control_
                 physical_controller = PhysicalControl(snapshot, RosBaseLink.for_manual_control(reader.node),
                                                       RosArmLink(reader.node),
                                                       home_marker=data_dir / 'arm-homing-pending')
-                marker_tools = os.environ.get('ARTURITO_MARKER_TOOLS') or Path.home() / 'scripts/27-aruco-arbol/tools'
-                collection = CollectionMission(physical_controller, stereo, data_dir, marker_tools)
+                collection = CollectionMission(physical_controller, stereo, data_dir, marker_tools())
                 collection.gripper_marker = gripper_marker
 
                 async def vision_on_demand():   # 21/11: visión pausada si la app no la pide (y no hay misión)
