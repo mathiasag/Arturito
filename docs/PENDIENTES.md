@@ -8,7 +8,6 @@ paréntesis, no leerlo entero). Fecha límite: **a confirmar**. Estado: `ESTADO.
 2. **Rodear árbol** y después **Hilera** con el brazo nuevo, en el piso, con espacio. Revisar la zona segura (es del ajuste viejo).
 3. **S3 muda:** anotar si volvió sola, con la seta o con `esptool` (firmware `base_ros_20261222_usb` sin confirmar).
 4. **J3 cerca de 98°:** mirar si el antebrazo o una biela hacen tope o se flexionan; si fuerzan, bajar el máximo de J3.
-5. `/pi-sync`: la copia del repo en la Pi es de `414496b`.
 
 ## 1. Mediciones
 1. **Batería:** tester en el bus de 12 V contra voltímetro y app → `BATTERY_SCALE` (hoy 0,959; contra el voltímetro daría 0,989).

@@ -53,5 +53,4 @@ Foto del estado. Historia: `BITACORA.md`; plan: `PENDIENTES.md`; presentación f
 - **ROS trabado al crear un nodo:** `fastdds shm clean` y borrar el `/dev/shm/fastrtps_port<N>` (sin `_el`) de 0 bytes. No cortar con KILL.
 - `ros2 topic echo` se cuelga: usar `rclpy` con `FASTDDS_BUILTIN_TRANSPORTS=UDPv4 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
 ## Pi 5
-- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`), fuente oficial de 27 W. La copia del repo es de `414496b` (21/12); lo del 22/12 se copió archivo
-  por archivo al puente, a `~/scripts` y a `~/firmware`: falta `/pi-sync`.
+- `r2d2@100.116.96.71` (Tailscale `r2d2-desktop`), fuente oficial de 27 W. Copia del repo sincronizada el 22/12 a la noche (`.commit`).
