@@ -35,6 +35,9 @@ def joint_velocity(values, scale):
 SERVOS = {'gripper_open': 'pz a', 'gripper_close': 'pz c', 'wrist_left': 'mn a',
           'wrist_center': 'mn 0', 'wrist_right': 'mn b'}
 LEASE = .22
+# 22/12: solo el brazo (modo arm), con el video prendido la red tenía huecos de 0,3-0,6 s y J1 se frenaba cada ~1 s. El
+# puente repite el último jv cada ARM_REPEAT (el firmware frena a los 0,3 s sin jv). Sin avisos: hasta 0,6 s más (~4-7°)
+ARM_LEASE, ARM_REPEAT = .6, .1
 # Homing (21/11): lo hace el firmware a 1,5-5 °/s; con la Pi cargada un aviso de la app a veces tardaba > 0,22 s y
 # cortaba el homing ya terminado. 22/12: 1 -> 2 s (pedido del usuario: un hueco de la red > 1 s cortó el homing a los 19 s).
 # Sin avisos de la app, el brazo sigue como mucho 2 s más
@@ -404,6 +407,10 @@ class PhysicalControl:
             self.drive_arm(None, None)
             self.awaiting_neutral = True
             self.input_deadline = None
+        elif (self.mode == 'arm' and self.arm_motion and not self.autonomous
+              and now - self.arm_sent_at >= ARM_REPEAT):
+            self.arm.send(self.arm_motion)
+            self.arm_sent_at = now
         if self.mode in ('base', 'combined'):
             self.trial.update(**self.base_feedback(safe=True))
             if self.trial.state != BaseSessionState.ARMED:
@@ -444,7 +451,7 @@ class PhysicalControl:
         self.input_deadline = now + self.lease()
 
     def lease(self):
-        return HOME_LEASE if self.mode == 'homing' else LEASE
+        return {'homing': HOME_LEASE, 'arm': ARM_LEASE}.get(self.mode, LEASE)
 
     def mission_velocity(self, owner, linear, angular):
         self.tick()
@@ -501,7 +508,7 @@ class PhysicalControl:
             self.arm.send(servo)
         elif command:
             self.arm.send(command)
-        self.arm_motion = command
+        self.arm_motion, self.arm_sent_at = command, self.clock()
         return bool(servo)
 
     def input(self, owner, body):

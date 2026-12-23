@@ -295,8 +295,18 @@ void test_encoder_pasa_el_limite_sin_saltos() {
   }
 }
 
+void test_reinicio_solo_sin_enlace_y_con_la_seta() {
+  TEST_ASSERT_TRUE(hayQueReiniciar(true, 20000, 9000, 17000));
+  TEST_ASSERT_FALSE(hayQueReiniciar(false, 20000, 0, 0));          // nunca hubo enlace (la Pi todavía no arrancó)
+  TEST_ASSERT_FALSE(hayQueReiniciar(true, 20000, 9000, 20000));    // seta suelta: con 12 V no se reinicia
+  TEST_ASSERT_FALSE(hayQueReiniciar(true, 20000, 15000, 0));       // corte corto
+  TEST_ASSERT_FALSE(hayQueReiniciar(true, 20000, 20001, 0));       // marca del otro núcleo, 1 ms posterior
+  TEST_ASSERT_TRUE(hayQueReiniciar(true, 5000, 0xFFFFD000u, 0xFFFFF000u));  // millis() dio la vuelta
+}
+
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_reinicio_solo_sin_enlace_y_con_la_seta);
   RUN_TEST(test_recto_mismas_rpm);
   RUN_TEST(test_giro_en_el_lugar);
   RUN_TEST(test_saturacion_conserva_curvatura);

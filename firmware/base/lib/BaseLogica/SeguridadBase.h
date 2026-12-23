@@ -25,6 +25,15 @@ struct EntradasSeguridad {
   bool imuValida;      // hay una muestra de la IMU reciente (sin ella no se puede vigilar el vuelco)
 };
 
+// 22/12: ¿reiniciar la placa sola? Solo si alguna vez hubo enlace, lleva más de SIN_ENLACE_REINICIO_MS sin él y la seta está
+// apretada de corrido SETA_REINICIO_MS (12 V cortados). Con signo: la marca del enlace la escribe el otro núcleo y puede
+// ser un poco posterior a `ahora`
+constexpr int32_t SIN_ENLACE_REINICIO_MS = 10000, SETA_REINICIO_MS = 2000;
+inline bool hayQueReiniciar(bool huboEnlace, uint32_t ahora, uint32_t ultimoEnlace, uint32_t setaDesde) {
+  return huboEnlace && (int32_t)(ahora - ultimoEnlace) > SIN_ENLACE_REINICIO_MS &&
+         (int32_t)(ahora - setaDesde) > SETA_REINICIO_MS;
+}
+
 class SeguridadBase {
  public:
   // EMERGENCIA (seta) y VUELCO duran lo que dura la causa (sin enclavar desde el 21/11). Salir del vuelco pide 3°

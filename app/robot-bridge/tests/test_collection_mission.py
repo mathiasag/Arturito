@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
 from fastapi import HTTPException
-from collection_mission import (RECOLECTOR_REACH_MM, RECOLECTOR_STOP_RADIUS_MM, REACH_MM, GRASP_RAISE_MM, ROW_SPACING_MM, LEMON_STOP_MM, STOP_RADIUS_MM, REVERSE_M_S, CollectionMission, home_steps,
+from collection_mission import (FLOOR_SCALE, FLOOR_Z, RECOLECTOR_REACH_MM, RECOLECTOR_STOP_RADIUS_MM, REACH_MM, GRASP_RAISE_MM, ROW_SPACING_MM, LEMON_STOP_MM, STOP_RADIUS_MM, REVERSE_M_S, CollectionMission, home_steps,
                                 make_lemon_origin, stopped_near)
 import collection_mission as _mission
 AROUND_DEFAULT = (_mission.AROUND_STOP_RADIUS_MM, _mission.AROUND_REACH_MM)   # antes de los patch de setUp
@@ -17,7 +17,7 @@ def fake_view(original, tf, face):
     """1/12: el grasp falso da la cara tal cual como punto de agarre; la visión ve el limón 5,5 cm más cerca de J1
     (como en el robot: los 11 puntos del ajuste fino dan 5,4-5,6 cm)."""
     x, y, z = face[:3]
-    return math.hypot(x, y) - 55., math.degrees(math.atan2(y, -x)), 256. + 1.43 * z
+    return math.hypot(x, y) - 55., math.degrees(math.atan2(y, -x)), FLOOR_Z + FLOOR_SCALE * z
 
 
 class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
@@ -91,7 +91,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ValueError, 'quieto'):
                 await self.mission.measure_origin(lambda: False)
         self.assertEqual(seen, 2)
-        self.assertEqual([round(v) for v in lemon], [-500, 200, round(100 + GRASP_RAISE_MM / 1.43)])   # 2 cm más arriba
+        self.assertEqual([round(v) for v in lemon], [-500, 200, round(100 + GRASP_RAISE_MM / FLOOR_SCALE)])   # 2 cm más arriba
 
     async def test_with_depth_but_no_lemon_located_the_scan_is_empty_not_a_camera_failure(self):
         # 25/11, en el robot: el localizador no publica /limon/todos sin limones; a los 40 s cortaba toda la misión
@@ -187,7 +187,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         from collection_mission import nearest_rough
         grasp = Mock(AGRUPAR_MM=35.)
         grasp.limon_de_cara.side_effect = lambda tf, face, n, spread: tuple(face)
-        high, low_far = (-575., 342., 300.), (-600., 300., 120.)   # ~69 cm (más cerca) y ~43 cm del piso
+        high, low_far = (-575., 342., 435.), (-600., 300., 175.)   # ~69 cm (más cerca) y ~43 cm del piso
         lemon, seen = nearest_rough([[high, low_far]] * 3, grasp, None)
         self.assertEqual(seen, 2)
         self.assertEqual([round(v) for v in lemon[:2]], [-600, 300])
@@ -487,7 +487,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_going_around_the_tree_a_lemon_too_high_for_the_safe_zone_is_skipped_at_the_scan(self):
         # 1/12, usuario: la altura de la zona segura (34,6-54,2 cm ± 2 del ajuste fino) se filtra en el escaneo
-        ok, high = (-570., 215., 140.), (-560., 240., 240.)   # 46 y 60 cm del piso (fake_view), los dos a ~61 cm
+        ok, high = (-570., 215., 205.), (-560., 240., 345.)   # 46 y 60 cm del piso (fake_view), los dos a ~61 cm
         self.navigation.planear.return_value = [('giro', 0.)]
         with patch('collection_mission.estimate_trunk', return_value=(-900., 150.)):
             events, planned = await self.recolector_run([[[ok, high]] * 3], count=1, around=True, stops=1,
@@ -993,9 +993,9 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, [True, False, True])
 
     async def test_a_lemon_too_high_says_so_instead_of_asking_to_move(self):
-        # Limón a ~68 cm del piso (z 300): ninguna parada tiene plan; acercarse no sirve
+        # Limón a ~68 cm del piso (z 425): ninguna parada tiene plan; acercarse no sirve
         self.navigation.planear.return_value = [('recto', 80.)]
-        self.origin = make_lemon_origin((-575., 342., 300.), 1, self.odom)
+        self.origin = make_lemon_origin((-575., 342., 425.), 1, self.odom)
         with self.planners(feasible=lambda target: False):
             self.mission.start('operator', self.origin)
             await self.mission.task
@@ -1120,7 +1120,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         expected = (LEMON_STOP_MM[0], LEMON_STOP_MM[1], 128.)
         found = await self.mission.measure_lemons('mision', grasp, None, near=expected)
         self.assertEqual([tuple(round(v) for v in lemon) for lemon in found],
-                         [(-548, 152, round(130 + GRASP_RAISE_MM / 1.43))])   # el real, 2 cm más arriba
+                         [(-548, 152, round(130 + GRASP_RAISE_MM / FLOOR_SCALE))])   # el real, 2 cm más arriba
         # Sin ninguno donde se esperaba (21/11): lo medido ahí; el plan de agarre descarta lo que el brazo no alcanza
         self.mission.measure_frames = AsyncMock(return_value=[[phantom]] * 8)
         found = await self.mission.measure_lemons('mision', grasp, None, near=expected)
@@ -1207,7 +1207,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
     def test_grasp_point_is_raised_grasp_raise_real_millimetres(self):
         from collection_mission import raised
         self.assertEqual(GRASP_RAISE_MM, 0.)   # 26/11: la altura la corrige el ajuste fino de punta.py
-        self.assertAlmostEqual(raised((-550., 150., 100.))[2], 100. + GRASP_RAISE_MM / 1.43)
+        self.assertAlmostEqual(raised((-550., 150., 100.))[2], 100. + GRASP_RAISE_MM / FLOOR_SCALE)
 
     def test_arm_zone_requires_a_stationary_base_near_its_arrival(self):
         arrival = dict(self.odom, x_m=.2)
@@ -1432,7 +1432,7 @@ class GraspTest(unittest.IsolatedAsyncioTestCase):
         self.angles[:] = [105.6, 8., 84.]
         original = SimpleNamespace(REPOSO=(3., 5.7, 63.4), DESPLEGAR=(95., 8., 84.))
         self.assertTrue(await self.mission.arm_to_rest('mision', original))
-        self.assertEqual(self.control.arm.sent, ['mvp 95.00 8.00 84.00', 'mv 3.00 5.70 63.40'])
+        self.assertEqual(self.control.arm.sent, ['vel 0.5 4 0.5', 'mvp 95.00 8.00 84.00', 'mv 3.00 5.70 63.40', 'vel 1 4 0.5'])
 
     async def test_if_the_joystick_leaves_j1_in_the_basket_an_mv_takes_it_out_folded(self):
         # 30/11, en el robot: J1 quedó en 130 después del jv y el mv a (100, 46,7, 50) lo rechazaba el firmware

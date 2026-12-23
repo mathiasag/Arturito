@@ -222,6 +222,7 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
         val id = session ?: return@LaunchedEffect
         var sequence = 0L
         var recoveryStartedAt: Long? = null
+        var lastOk = SystemClock.elapsedRealtime()   // 22/12: un aviso perdido no corta el homing ni frena el brazo
         fun pauseInputs() {
             if (recoveryStartedAt == null) {
                 recoveryStartedAt = SystemClock.elapsedRealtime()
@@ -233,6 +234,7 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
         }
         try {
             client.open(address, token, id, if (homing) "homing" else mode)
+            lastOk = SystemClock.elapsedRealtime()
             while (true) {
                 val allowInput = active && !recovering
                 val nextServo = if (allowInput) servo else null
@@ -241,12 +243,16 @@ fun PhysicalControlScreen(address: String, token: String, armState: String?, ref
                         if (allowInput) drive else Offset.Zero, if (allowInput) reach else Offset.Zero,
                         if (allowInput) swivel else 0, nextServo, liveSpeedPercent, liveArmSpeed)
                 } catch (e: IOException) {
+                    val silence = SystemClock.elapsedRealtime() - lastOk
+                    if (homing && silence < 1800) continue   // el puente espera 2 s
+                    if (!homing && mode == "arm" && active && silence < 900) continue   // el puente frena a los 0,6 s
                     if (homing) throw IllegalStateException("Se interrumpió la conexión durante el homing.", e)
                     pauseInputs()
                     if (SystemClock.elapsedRealtime() - checkNotNull(recoveryStartedAt) >= RECOVERY_WINDOW_MS) throw e
                     delay(70)
                     continue
                 }
+                lastOk = SystemClock.elapsedRealtime()
                 if (result.paused) {
                     pauseInputs()
                     continue

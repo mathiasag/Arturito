@@ -63,6 +63,8 @@ float dutyObj[2] = {0, 0};         // Duty
 uint32_t cortarEnMs = 0;           // fin de v / w / d (0 = sin corte)
 uint32_t ultimoCmdMs = 0;
 uint32_t ticksAtrasados = 0;
+volatile uint32_t ultimoEnlaceMs = 0;  // última vuelta de loop() con el agente conectado
+volatile bool huboEnlace = false;
 
 struct Sensores {
   bool bumper[3];
@@ -107,6 +109,7 @@ const int PIN_BUMPER[3] = {PIN_BUMPER_FRENTE, PIN_BUMPER_IZQ, PIN_BUMPER_DER};
 // ---------------------------------------------------------------- tarea de control
 
 void tareaControl(void *) {
+  uint32_t setaDesdeMs = millis();
   esp_task_wdt_add(nullptr);
   TickType_t ultimo = xTaskGetTickCount();
   const TickType_t periodo = pdMS_TO_TICKS((uint32_t)(TS * 1000));
@@ -151,6 +154,13 @@ void tareaControl(void *) {
       }
     }
     if (tick % US_CADA == 0) ultrasonido.disparar();
+#ifdef USAR_MICROROS
+    // 22/12: sin enlace hace SIN_ENLACE_REINICIO_MS (o loop() colgado) después de haberlo tenido, y con la seta apretada
+    // de corrido SETA_REINICIO_MS (12 V cortados: regla del repo), la placa se reinicia sola. Una vez: arranca sin enlace
+    const uint32_t msAhora = millis();
+    if (!seta) setaDesdeMs = msAhora;
+    if (hayQueReiniciar(huboEnlace, msAhora, ultimoEnlaceMs, setaDesdeMs)) esp_restart();
+#endif
 
     float u[2];
     bool libre;
@@ -670,6 +680,10 @@ void setup() {
 void loop() {
 #ifdef USAR_MICROROS
   rosLoop();
+  if (rosConectado()) {
+    ultimoEnlaceMs = millis();
+    huboEnlace = true;
+  }
 #else
   leerSerial();
 #endif

@@ -40,6 +40,7 @@ struct EstadoBase {
 
 void rosBegin();
 void rosLoop();
+bool rosConectado();
 
 // En main.cpp
 void baseCmdVel(float v, float w);

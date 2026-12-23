@@ -12,6 +12,7 @@ constexpr uint32_t PING_CADA_MS = 500;
 // (revisión técnica). 3 x 100 ms sigue muy por debajo de los 1,5 s que hacen falta para declarar el corte.
 constexpr int PING_TIMEOUT_MS = 100;
 constexpr uint8_t PINGS_PARA_CORTE = 3;  // ~1,5 s sin respuesta = agente desconectado
+constexpr uint32_t REARMAR_CADA_MS = 2000;
 constexpr uint32_t HORA_REINTENTO_MS = 500;
 constexpr uint32_t HORA_CADA_MS = 60000;
 constexpr int HORA_TIMEOUT_MS = 50;
@@ -59,6 +60,10 @@ void EnlaceMicroRos::loop() {
   const uint32_t ahora = millis();
   switch (estado_) {
     case Estado::Esperando:
+      if (rearmar_ && ahora - ultimoRearmeMs_ >= REARMAR_CADA_MS) {
+        ultimoRearmeMs_ = ahora;
+        rearmar_();
+      }
       if (ahora - ultimoPingMs_ >= PING_CADA_MS) {
         ultimoPingMs_ = ahora;
         if (rmw_uros_ping_agent(PING_TIMEOUT_MS, 1) == RMW_RET_OK) estado_ = Estado::Disponible;

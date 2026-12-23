@@ -22,6 +22,9 @@ class EnlaceMicroRos {
   // puerto: Serial ya abierto (Serial.begin) antes de llamar.
   void begin(Stream &puerto, const char *nodo, size_t nHandles, Crear crear, Destruir destruir);
 
+  // 22/12: función que se llama cada REARMAR_CADA_MS mientras no hay agente (la S3 la usa para destrabar su USB)
+  void alEsperar(void (*rearmar)()) { rearmar_ = rearmar; }
+
   // Llamar seguido desde loop(). Las esperas propias están acotadas (ping 100 ms, hora 50 ms, executor 5 ms), pero
   // al conectar (sincronización inicial hasta 1 s, creación de entidades) y dentro de los callbacks puede tardar
   // más: la seguridad del robot no debe depender de loop() (vive en la tarea de control).
@@ -48,6 +51,8 @@ class EnlaceMicroRos {
   size_t nHandles_ = 0;
   Crear crear_ = nullptr;
   Destruir destruir_ = nullptr;
+  void (*rearmar_)() = nullptr;
+  uint32_t ultimoRearmeMs_ = 0;
 
   rcl_allocator_t allocator_;
   rclc_support_t support_;

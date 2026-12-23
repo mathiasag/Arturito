@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from fastapi import HTTPException
 
 from base_session import BaseSession, BaseSessionState
-from physical_control import ArmAxes, DriveAxes, HOME_LEASE, LEASE, LINEAR_LIMIT, PARK_COMMAND, SESSION_LEASE, TURN_LIMIT, ManualInput, OpenManual, PhysicalControl
+from physical_control import ARM_LEASE, ArmAxes, DriveAxes, HOME_LEASE, LEASE, LINEAR_LIMIT, PARK_COMMAND, SESSION_LEASE, TURN_LIMIT, ManualInput, OpenManual, PhysicalControl
 
 
 class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
@@ -98,7 +98,7 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.arm.send.assert_called_with('jv 0 0 0')
         self.control.input('owner', ManualInput(servo='gripper_open'))
         self.arm.send.assert_called_with('pz a')
-        self.now += LEASE + .01
+        self.now += ARM_LEASE + .01
         self.assertEqual(self.control.input('owner', ManualInput(motion='j2-')), ('paused', False))
         self.assertEqual(self.control.owner, 'owner')
         self.arm.send.assert_called_with('pz a')
@@ -152,10 +152,27 @@ class PhysicalControlTest(unittest.IsolatedAsyncioTestCase):
         self.now += 2.1
         self.assertIn('Brazo ocupado o en estado inválido', self.control.blockers('arm'))
 
+    async def test_arm_joystick_survives_a_network_gap_and_then_stops(self):
+        # 22/12: con el video prendido un hueco de red > 0,22 s frenaba J1 cada ~1 s
+        await self.control.open('owner', OpenManual(mode='arm', operator_present=True))
+        self.control.input('owner', ManualInput(sequence=1, motion='j1+'))
+        self.arm.send.reset_mock()
+        for _ in range(5):
+            self.now += .11
+            self.control.tick()
+        self.assertEqual([c.args[0] for c in self.arm.send.call_args_list], ['jv 0.6000 0.0000 0.0000'] * 5)
+        self.now += .1
+        self.control.tick()   # más de ARM_LEASE sin avisos: frena
+        self.arm.send.assert_called_with('jv 0 0 0')
+        self.arm.send.reset_mock()
+        self.now += .2
+        self.control.tick()
+        self.arm.send.assert_not_called()
+
     async def test_gripper_still_answers_after_a_brief_input_gap(self):
         await self.control.open('owner', OpenManual(mode='arm', operator_present=True))
         self.control.input('owner', ManualInput(sequence=1, motion='j2-'))
-        self.now += LEASE + .01
+        self.now += ARM_LEASE + .01
         self.control.tick()   # se cortó el mando un instante: espera una entrada neutra
         status, sent = self.control.input('owner', ManualInput(sequence=2, gripper_open_percent=0))
         self.assertEqual((status, sent), ('active', True))   # la pinza no queda esperando para siempre

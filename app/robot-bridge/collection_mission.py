@@ -45,6 +45,8 @@ STUCK_NEAR_DEG = 2.
 # (config.h SOLTAR_*): si J2 y J3 ya están dentro de esa zona, se quedan donde están y solo gira J1
 # 22/12, paralelogramo: la canasta es (125,6; 8; 84) y la zona plegada, J2 4-12 y J3 >= 80 (config.h SOLTAR_*)
 IN_BASKET_Q1 = 101.   # J1 más allá de esto = en la canasta (punta.EN_CANASTA_Q1)
+# 22/12, en el robot: al reposo a vel 1, J2 quedó pegada 1,2 s al subir el brazo y el firmware cortó (> 5°); a 0,5, bien
+REST_SPEED, FULL_SPEED = 'vel 0.5 4 0.5', 'vel 1 4 0.5'
 REST = (3., 5.7, 63.4)   # punta.REPOSO: donde termina el homing
 J1_MAX_NORMAL, FOLDED_Q2, FOLDED_Q3_MIN = 111., (4.3, 11.7), 80.3   # como config.h, con 0,3° de margen
 # 25/11, en el robot: después de soltar J2 quedó en 53,9° (fuera de la zona plegada); con J1 afuera de la canasta el
@@ -214,6 +216,7 @@ VISION_START = ['bash', str(Path.home() / 'scripts/vision.sh')]
 VISION_ALIVE = 'camera_ros/lib/camera_ros/camera_node'   # mientras quede alguno, no se puede volver a arrancar
 NO_LEMON_S = 4.        # con profundidad y ningún limón ubicado durante esto: no hay limones a la vista
 VISION_READY_S = 40.   # espera de un par estéreo nuevo (la visión recién prendida tarda ~15 s)   # brazo al reposo y regreso al cero, aunque se haya agotado el tiempo de la recolección
+FLOOR_Z, FLOOR_SCALE = 255., 1.   # 22/12: mm del piso = 255 + z (punta.ALT_A, ALT_B); antes 256 + 1,43·z
 HEIGHT_CM = (33, 64)   # alcance en altura (21/11: 33 cm medido con cosechar; ~64 cm con plan de punta.py sin los +2 cm): solo para explicar un acercamiento sin plan
 
 
@@ -1231,7 +1234,7 @@ class CollectionMission:
             plan, _ = await self.grasp_plan(owner, original, original.REPOSO, expected, to_basket)
             if plan is not None:
                 return steps, expected
-        height = (256 + 1.43 * target[2]) / 10   # cm del piso (z del modelo de punta)
+        height = (FLOOR_Z + FLOOR_SCALE * target[2]) / 10   # cm del piso (z del modelo de punta)
         if not HEIGHT_CM[0] <= height <= HEIGHT_CM[1]:
             raise RuntimeError(f'El limón está a ~{height:.0f} cm del piso y el brazo agarra de {HEIGHT_CM[0]} a '
                                f'{HEIGHT_CM[1]} cm: acercarse no lo arregla. Bajá o subí ese limón, o sacalo de la vista.')
@@ -1309,7 +1312,7 @@ class CollectionMission:
         sacaba a J2/J3 de la franja). Los motivos que devuelve son los del primer intento."""
         plan, reasons = await self.plan(owner, original, 'planear_agarre_tol', s, lemon, to_basket)
         if plan is None:
-            lower = (lemon[0], lemon[1], lemon[2] - GRASP_RAISE_MM / 1.43)
+            lower = (lemon[0], lemon[1], lemon[2] - GRASP_RAISE_MM / FLOOR_SCALE)
             plan, _ = await self.plan(owner, original, 'planear_agarre_tol', s, lower, to_basket)
         return plan, reasons
 
@@ -1329,8 +1332,13 @@ class CollectionMission:
             if path is None:
                 return False
         self.update('NAVEGANDO', 'Brazo al reposo')
-        for index, q in enumerate(path):
-            await self.move(owner, q, passing=index < len(path) - 1)
+        self.control.arm.send(REST_SPEED)
+        await self.settle(owner, .2)
+        try:
+            for index, q in enumerate(path):
+                await self.move(owner, q, passing=index < len(path) - 1)
+        finally:
+            self.control.arm.send(FULL_SPEED)
         return True
 
     async def return_home(self, owner, navigation, original, origin):
@@ -2165,7 +2173,7 @@ def vision_view(original, tf, face):
     R, t = tf
     x, y, z = original.ajc.camara_a_cinematica(R, t, face, original.RADIO_LIMON)
     z = original.Z_VISION_A + original.Z_VISION_B * float(z)
-    return math.hypot(x, y), math.degrees(math.atan2(y, -x)), 256. + 1.43 * z
+    return math.hypot(x, y), math.degrees(math.atan2(y, -x)), FLOOR_Z + FLOOR_SCALE * z
 
 
 def vision_xy(view):
@@ -2215,7 +2223,7 @@ def in_zone(lemon, reach=REACH_MM):
 def raised(lemon):
     """Punto de agarre GRASP_RAISE_MM (reales) más arriba."""
     x, y, z = lemon
-    return x, y, z + GRASP_RAISE_MM / 1.43
+    return x, y, z + GRASP_RAISE_MM / FLOOR_SCALE
 
 
 def home_steps(origin, odom):
@@ -2294,7 +2302,7 @@ def nearest_rough(frames, grasp, tf):
     if not lemons:
         return None, 0
     # 21/11: primero los que están a la altura que agarra el brazo (un limón a 63 cm del piso, el más cercano, no tenía plan)
-    reachable = [lemon for lemon in lemons if HEIGHT_CM[0] <= (256 + 1.43 * lemon[2]) / 10 <= HEIGHT_CM[1]]
+    reachable = [lemon for lemon in lemons if HEIGHT_CM[0] <= (FLOOR_Z + FLOOR_SCALE * lemon[2]) / 10 <= HEIGHT_CM[1]]
     return min(reachable or lemons, key=lambda lemon: math.hypot(lemon[0], lemon[1])), len(lemons)
 
 

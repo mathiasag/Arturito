@@ -11,6 +11,7 @@
 #include <sensor_msgs/msg/range.h>
 #include <std_msgs/msg/string.h>
 #include <std_msgs/msg/u_int8.h>
+#include <hal/usb_serial_jtag_ll.h>
 
 #include "EnlaceMicroRos.h"
 
@@ -259,10 +260,21 @@ void destruir(rcl_node_t *node) {
 
 }  // namespace
 
+// 22/12: la S3 quedaba muda (3/12 y 22/12, dos veces: 0 bytes por el USB, relanzar el agente no alcanza). HWCDC
+// (arduino-esp32) apaga la interrupción de transmitir si cree que el USB se desconectó y la vuelve a habilitar una sola
+// vez; si falla, solo revive al recibir algo, y el agente no habla primero. Sin agente, se la rehabilita cada 2 s
+static void rearmarUsb() {
+  usb_serial_jtag_ll_ena_intr_mask(USB_SERIAL_JTAG_INTR_SERIAL_IN_EMPTY);
+  usb_serial_jtag_ll_txfifo_flush();
+}
+
+bool rosConectado() { return enlace.conectado(); }
+
 void rosBegin() {
   out = &salida;
   prepararMensajes();
   enlace.begin(Serial, "base", N_HANDLES, crear, destruir);
+  enlace.alEsperar(rearmarUsb);
 }
 
 void rosLoop() {

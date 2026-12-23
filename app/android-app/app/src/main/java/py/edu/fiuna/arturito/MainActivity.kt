@@ -1,5 +1,7 @@
 package py.edu.fiuna.arturito
 
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -12,6 +14,25 @@ import py.edu.fiuna.arturito.ui.RobotApp
 import py.edu.fiuna.arturito.ui.theme.ArturitoTheme
 
 class MainActivity : ComponentActivity() {
+    // 22/12: el wifi del celular se dormía entre avisos (570 ms de demora hasta el router) y cortaba el homing
+    private val wifiLock by lazy {
+        @Suppress("DEPRECATION")
+        val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager).createWifiLock(mode, "arturito:mando")
+            .apply { setReferenceCounted(false) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        wifiLock.acquire()
+    }
+
+    override fun onStop() {
+        wifiLock.release()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
