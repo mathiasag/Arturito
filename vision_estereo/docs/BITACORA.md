@@ -55,7 +55,7 @@ Detalle en la bitácora de `recolector_de_frutas`, 21/12.
   robot quieto: +7,3 / +9,8 / +11,2 mm a 550 / 700 / 900, detección 100 %, posición 67-71 %.
 - Al final quedaron corriendo en la Pi `start_limon.sh` (v3) y `web_video_server`.
 
-## 2026-10-01 — Soporte rígido, calibración `soporte_2` y ensayos (resumen, del `RULES.md` viejo)
+## 2026-10-01 — Soporte rígido, calibración `soporte_2` y ensayos (resumen, del `AGENTS.md` viejo)
 - Cinta CSI reemplazada: las dos cámaras a 30 FPS. Configuración única en `config/camaras.yaml`.
 - `calibracion_soporte_2` (`datos/calibracion/20261001_205848`): 34 pares, RMS 0,36 px, epipolar 0,08 px,
   baseline 89,5 mm (regla: 90), f 654,3 px, ventana de `limon` 61-156 px. Una primera sesión el mismo día

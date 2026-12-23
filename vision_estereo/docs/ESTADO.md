@@ -1,6 +1,6 @@
 # Estado — vision_estereo (2026-11-12, cierre de sesión)
 
-> Foto del estado actual. Historia y mediciones viejas en `docs/BITACORA.md`; reglas en `RULES.md`.
+> Foto del estado actual. Historia y mediciones viejas en `docs/BITACORA.md`; reglas en `AGENTS.md`.
 
 ## Hardware y montaje
 - **Soporte en el mástil del robot, cámaras cabeza abajo**: `orientacion: 180` en `config/camaras.yaml`

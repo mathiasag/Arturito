@@ -1,7 +1,7 @@
 # Flujo de trabajo de pruebas-esp32 (detalle)
 
-<!-- Movido desde AGENTS.md (2026-10-22), sin cambios de texto. AGENTS.md ahora es un symlink a RULES.md.
-     Las reglas cortas (roles, continuidad, lista de carpetas) están en RULES.md. -->
+<!-- Movido desde AGENTS.md (2026-10-22), adaptado para agentes en la integración. Las reglas se mantienen en AGENTS.md.
+     Las reglas cortas (roles, continuidad, lista de carpetas) están en AGENTS.md. -->
 
 ## Contexto
 
@@ -28,7 +28,7 @@ Tomar `01-imu-mpu9250` como referencia:
 ```
 pruebas-esp32/
 ├── AGENTS.md
-├── RULES.md
+├── AGENTS.md
 ├── pruebas-esp32.code-workspace
 ├── 00-hola-mundo/
 └── 01-imu-mpu9250/
@@ -106,20 +106,10 @@ $PIO run -t upload -t monitor       # flashear y abrir el monitor
 - GPIO19/20 son el USB nativo y no se usan para sensores. GPIO26–37 están reservados para la flash y la PSRAM octal en el N16R8 (**nunca usar 35, 36 ni 37**, aunque aparezcan en el pinout de la DevKit).
 - I2C por defecto: SDA = GPIO8, SCL = GPIO9.
 
-## Roles y continuidad (texto completo)
+## Roles y continuidad
 
-Hay dos modos. El usuario indica cuál está vigente; ante la duda, es el **normal**.
+El alcance lo define el usuario. Cualquier agente puede implementar, compilar, probar y revisar; una revisión solicitada se hace en solo lectura. El estado compartido vive en git y `notas/ESTADO.md`.
 
-- **Modo normal** (asistente de desarrollo tiene límite disponible):
-  - **asistente de desarrollo:** escribe el código, compila, flashea la placa y hace los commits.
-  - **revisor:** actúa **solo como revisor** (`revisor-cli exec --sandbox read-only`). No modifica, crea ni borra archivos, y no ejecuta uploads a la placa. Únicamente sugiere cambios (en el chat o como diff propuesto) para que asistente de desarrollo o el usuario los apliquen.
-- **Modo respaldo** (el límite semanal de asistente de desarrollo se agotó y el usuario pide seguir con asistencia de IA):
-  - **revisor:** puede editar archivos, compilar, flashear y hacer commits, siguiendo las mismas convenciones de este archivo y de `RULES.md`.
-  - Cuando el límite de asistente de desarrollo se reinicia, se vuelve al modo normal.
-
-El contexto no pasa de un agente a otro: el estado vive en **git** y en **`notas/ESTADO.md`** (antes en `RULES.md`).
-
-- **Al empezar** (cualquier agente): correr `git log --oneline -5` y `git status` para ver en qué quedó el trabajo. No asumir que se conoce lo que hizo el otro agente.
-- **No revertir ni pisar cambios recientes** sin revisar antes el historial (`git log`, `git show`).
-- **Al terminar una sesión:** hacer commit de lo terminado y actualizar `notas/ESTADO.md` (antes "Estado actual" en `RULES.md`) con lo hecho, lo probado en placa y lo pendiente. Lo que quede sin terminar, anotarlo explícitamente.
-- **Al volver al modo normal:** asistente de desarrollo revisa lo que hizo revisor en modo respaldo (`git log`, `git diff`) antes de continuar.
+- Al empezar, consultar `git log --oneline -5` y `git status`.
+- Revisar cambios recientes antes de continuar. Al terminar, anotar pruebas, resultados y pendientes en `notas/ESTADO.md` y registrar los cambios terminados según el encargo.
+- Para flashear o resetear, confirmar con el usuario que los 12 V están apagados y seguir las reglas del firmware.

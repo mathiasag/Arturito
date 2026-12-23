@@ -1,6 +1,6 @@
 # Decisiones del proyecto
 
-Movido de `RULES.md` §6 el 22/10. Las de hardware y conexionado también en `CONEXIONES.md` (Decisiones de esta propuesta).
+Movido de `AGENTS.md` §6 el 22/10. Las de hardware y conexionado también en `CONEXIONES.md` (Decisiones de esta propuesta).
 
 - Limón aunque no figura en la guía R2: aprobado por el profesor.
 - Base: frente = parte ancha (brazo), atrás = parte angosta (ruedas de tracción). 3 bumpers, sin trasero.

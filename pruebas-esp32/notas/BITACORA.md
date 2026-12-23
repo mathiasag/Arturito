@@ -1,7 +1,7 @@
 # Bitácora de pruebas-esp32
 
 Una entrada por sesión, con la fecha (la crea y completa `/cerrar`). Las entradas hasta el 2026-10-20 son el antiguo "Estado actual"
-de `RULES.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
+de `AGENTS.md`, movido tal cual el 2026-10-22 (algunas cubren varios días).
 
 **Solo el mes en curso.** Los meses anteriores están en `notas/bitacora/AAAA-MM.md` (uno por mes). Para buscar algo viejo: `grep -rn "<texto>" notas/BITACORA.md notas/bitacora/`. Para agregar una entrada no hace falta leer este archivo: `cat >> notas/BITACORA.md`. Al empezar un mes nuevo, este archivo pasa entero a `notas/bitacora/` y se empieza uno nuevo.
 

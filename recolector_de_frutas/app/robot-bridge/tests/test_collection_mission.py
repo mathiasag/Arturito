@@ -1267,7 +1267,7 @@ class CollectionMissionTest(unittest.IsolatedAsyncioTestCase):
         self.control.stop.assert_called_once()
         self.assertEqual(self.mission.status['state'], 'INACTIVO')
 
-# ---------------------------------------------------------------- agarre con punta.py (20/11, Héctor + asistente de desarrollo)
+# ---------------------------------------------------------------- agarre con punta.py (20/11, Héctor y un asistente)
 import importlib
 import os
 import re

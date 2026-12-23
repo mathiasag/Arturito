@@ -7,7 +7,7 @@ Copia íntegra de `PENDIENTES.md` antes de recortarlo el 21/12. **No leer entero
 
 # Próximos pasos
 
-Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación final recalendarizada, aviso del 16/12; era el 17/12, antes el 4/12 y el 27/11). Estado: `ESTADO.md`.
+Movido de `AGENTS.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación final recalendarizada, aviso del 16/12; era el 17/12, antes el 4/12 y el 27/11). Estado: `ESTADO.md`.
 
 0000u. **Desde el 21/12, antes de volver a cosechar, en orden:**
    0. **Batería:** ~~copiar `ros_source.py` al puente~~ (21/12). Medir el bus de 12 V con el tester y, a la vez, anotar el voltímetro de la caja y la app: con eso
@@ -146,7 +146,7 @@ Movido de `RULES.md` §7 el 22/10. Fecha límite: **a confirmar** (presentación
    8. **Firmware del brazo para la demo:** micro-ROS (app) o serie (`recolectar.py`, banderín, RODEAR): decidir.
    9. Push de `recolector_de_frutas`, `vision_estereo` y `pruebas-esp32` cuando el usuario lo pida (`/verificar-robot` antes).
    10. Después de la demo: segundo revisor de código (segundo revisor en solo lectura, no otro IDE) si hace falta.
-000. **Plan hasta la demo del 27/11** (17/11; robot = usuario, software = agente en paralelo, probado en Gazebo):
+000. **Plan hasta la demo del 27/11** (17/11; robot = usuario, software = el asistente en paralelo, probado en Gazebo):
    | Días | Robot | Software |
    |---|---|---|
    | 18–19/11 | ~~Seguridad con los motores (00a d)~~ ✓; `cosechar N` y canasta ✓ | BUSCAR y RODEAR programados (sin probar) |

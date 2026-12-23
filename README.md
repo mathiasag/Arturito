@@ -61,3 +61,7 @@ El arranque real se hace desde `recolector_de_frutas/app/robot-bridge/arrancar_p
 Variables de integración opcionales: `ARTURITO_MARKER_TOOLS` para otra instalación de planificadores, `ARTURITO_VISION_ROOT` para otra instalación de visión, `ARTURITO_ROS_SETUP` para seleccionar el overlay en los scripts de visión y `MODELO` para seleccionar sus pesos.
 
 La integración incorpora fuentes, configuración y calibraciones versionadas. El hardware, los modelos externos y los entornos específicos de la Pi requieren su instalación habitual.
+
+## Colaboración con agentes y asistentes
+
+Las instrucciones comunes están en [AGENTS.md](AGENTS.md) y en los archivos equivalentes de cada módulo. Los procedimientos de revisión y sincronización se encuentran en `recolector_de_frutas/.agents/`. Después de modificar firmware, ejecutar `make firmware-changed-test` o `bash scripts/test_firmware_changed.sh`. Antes de flashear o resetear, confirmar con el usuario que los 12 V están físicamente apagados y ejecutar el comando autorizado mediante `scripts/confirmar_12v.sh`.

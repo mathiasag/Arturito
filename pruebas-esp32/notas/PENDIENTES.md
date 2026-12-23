@@ -2,7 +2,7 @@
 
 Solo lo vigente. Lo ya hecho se movió tal cual a `notas/PENDIENTES_HISTORIAL.md` (2026-12-22).
 
-<!-- Movido desde RULES.md (2026-10-22). Los bloques "Pendiente GPS", "Pendiente" de 08 y "Falta" se movieron
+<!-- Movido desde AGENTS.md (2026-10-22). Los bloques "Pendiente GPS", "Pendiente" de 08 y "Falta" se movieron
      tal cual; el resto se copió de los "Pendiente:" que siguen dentro de cada entrada de BITACORA.md. -->
 
 ## Lo inmediato — `28-corriente-acs712`

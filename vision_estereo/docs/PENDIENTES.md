@@ -1,6 +1,6 @@
 # Pendientes — vision_estereo
 
-> Movido desde `RULES.md` el 2026-10-22. Ordenados por prioridad.
+> Movido desde `AGENTS.md` el 2026-10-22. Ordenados por prioridad.
 
 1. `guia_limon.py`: dibujar la mira en `/limon/guia` aunque todavía no haya `/limon/posicion`.
 2. **Prueba de campo, segunda parte**: limones bajos (30-45 cm del suelo) con el soporte inclinado ~15° hacia abajo

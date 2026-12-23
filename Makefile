@@ -4,7 +4,7 @@ PIO ?= pio
 ROS_WS := recolector_de_frutas/ros2_ws
 ROS_SOURCES := src ../../vision_estereo/ros_pkgs
 
-.PHONY: test ros-build ros-test firmware-build firmware-test android-build
+.PHONY: test ros-build ros-test firmware-build firmware-test firmware-changed-test android-build
 
 # Pruebas de lógica sin conectar el robot ni iniciar ROS.
 test:
@@ -25,6 +25,9 @@ firmware-build:
 firmware-test:
 	cd recolector_de_frutas/firmware/base && $(PIO) test -e native
 	cd pruebas-esp32/20-brazo-coordinado && $(PIO) test -e native
+
+firmware-changed-test:
+	PIO="$(PIO)" bash scripts/test_firmware_changed.sh
 
 android-build:
 	cd recolector_de_frutas/app/android-app && ./gradlew assembleDebug testDebugUnitTest

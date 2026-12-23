@@ -93,7 +93,7 @@ S3, la correa de J1 y las ramas que frenan la pinza. Plan~B: \cod{punta.py} por 
 \section{Mantener la Pi al día}
 
 La Pi tiene una copia del repo por \cod{rsync} (sin \cod{.git}) en \archivo{\textasciitilde/recolector\_de\_frutas}. El
-comando \cod{/pi-sync} de asistente de desarrollo hace: \cod{rsync} del repo, \cod{colcon build} de los paquetes que cambiaron y, si
+comando \cod{/pi-sync} del proyecto hace: \cod{rsync} del repo, \cod{colcon build} de los paquetes que cambiaron y, si
 cambió el firmware, compilar y flashear los ESP32 desde la Pi. \textbf{El brazo no se flashea} desde
 \archivo{firmware/brazo} hasta pasarle lo del firmware 20 (sus binarios están en \archivo{\textasciitilde/firmware/}).
 Los scripts de la demo están en \archivo{\textasciitilde/scripts/<carpeta>/tools/} (copias de \cod{pruebas-esp32}).

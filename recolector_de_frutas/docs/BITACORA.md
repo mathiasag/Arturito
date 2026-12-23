@@ -76,9 +76,9 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
     Pi (`nodo_buzzer.py.antes_20261201`, `colcon build --packages-select mision`); se lanza a mano.
   - `pi5.html`: buzzer cableado (dibujo del módulo y del header) y el LiDAR va a la WROOM, no a la Pi; `todo.html`
     republicado. Página "Puesta a punto Arturito" (lista por día hasta el viernes y recetas si algo falla):
-    publicacion-historica/artifact/DUvrsVFUvDwZ3sF2YppoPC (privada).
+    artefacto publicado (ID histórico: DUvrsVFUvDwZ3sF2YppoPC) (privada).
   - Respaldos en la Pi: `collection_mission.py.antes_*` de cada paso y `punta.py.antes_*`.
-- **Noche (agente, sin tocar el robot salvo el arranque):**
+- **Noche (el asistente, sin tocar el robot salvo el arranque):**
   - `arrancar_pi.sh` lanza el buzzer si no corre (`4999b1a`; el `pgrep` con `[n]odo_buzzer` se encontraba a sí mismo
     en el comando de ssh: patrón anclado `^/usr/bin/python3 .*/lib/mision/nodo_buzzer`) y `timeout -k 2` en los
     `ros2 topic echo` del resumen (`fdc7ea0`). Probados en la Pi corriendo solo esos bloques; respaldos
@@ -305,7 +305,7 @@ Desde hoy, estabilizar para la demo del 4/12: cambios mínimos y con respaldo.
   data"); a 230400, bien (196 s), e igual al `homing_j1_8` esperado. Pinza suelta: −0,02 a 0,02 A. **Funciona en el robot**
   (usuario); no se anotaron los valores con limón.
 - **Contexto:** la sesión del 21/12 llegó a ~274.000 tokens (arrancó en ~50.000), sobre todo por leer archivos enteros. `PENDIENTES.md`
-  recortado a lo vigente (copia íntegra en `PENDIENTES_HISTORIAL.md`) y regla nueva en `RULES.md`.
+  recortado a lo vigente (copia íntegra en `PENDIENTES_HISTORIAL.md`) y regla nueva en `AGENTS.md`.
 - **Tracción sin girar (desde las 19:12, la primera falla de rueda de todo `bridge.log`):** en vivo, base armada y sin bloqueos, pedido
   de 4 y 11 cm/s, medido 0, `FALLA atasco` alternando derecha e izquierda. Con `firmware/base/scripts/probar_motores.py` (nuevo:
   comando `d`, 25 % fijo, sin flashear) tampoco giró ninguna. Firmware de la S3 comparado con el del 21/11: idéntico.

@@ -36,7 +36,7 @@ Pines del módulo, con el texto FASTRAX / UP501 hacia arriba y los 6 pads abajo,
 - TX y RX van **cruzados**: lo que sale de cada placa entra en la otra.
 - Los niveles lógicos del UP501 son de 3,3 V: se conecta directo, sin divisor.
 - Con VDD_B en el mismo 3V3, el respaldo se pierde al desconectar la placa y cada arranque es en frío. Para arranques en caliente, VDD_B necesita alimentación propia (por ejemplo, una pila).
-- Pines elegidos para no chocar con el resto (ver la tabla del `RULES.md` de la raíz):
+- Pines elegidos para no chocar con el resto (ver la tabla del `AGENTS.md` de la raíz):
   - GPIO8/9 son del IMU.
   - GPIO14/21 quedan reservados para el lidar (UART2).
   - GPIO43/44 (UART0) van al chip USB-serie CH343 de la placa.

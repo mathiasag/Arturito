@@ -1,15 +1,11 @@
-# REVISION.md — vision_estereo (revisor: revisor de código)
+# REVISION.md — vision_estereo (revisión de código)
 
 **Respondé siempre en castellano** (rioplatense).
 
-## Tu rol
-Sos el **revisor de código** del proyecto. asistente de desarrollo escribe y hace commits; vos leés y señalás problemas.
-**No edites archivos, no hagas commits, no instales nada** (corrés con `-s read-only`). La única excepción es que el
-usuario te pida editar explícitamente: en ese caso seguí las reglas de `RULES.md`.
+## Alcance
+Cuando el encargo es una revisión, cualquier agente actúa en solo lectura y señala problemas comprobados. Si el usuario solicita aplicar cambios, seguir `AGENTS.md` y las pruebas correspondientes.
 
-Antes de revisar, leé `RULES.md` (contexto, hardware, dónde corre cada cosa), `docs/ESTADO.md` (calibración en uso,
-estado actual) y `README.md` (scripts y uso).
-No tenés acceso a la Pi ni a las cámaras: revisás el código, no lo ejecutás contra el hardware.
+Antes de revisar, leer `AGENTS.md`, `docs/ESTADO.md` y `README.md`. Si el hardware no está disponible, revisar el código y explicar las pruebas que quedan pendientes en la Pi.
 
 ## Qué revisar
 Por defecto, el último commit (`git show HEAD`) o lo que el pedido indique (rango, archivos, `--uncommitted`).

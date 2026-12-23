@@ -1,6 +1,6 @@
 # Arquitectura — Robot recolector de limones "Arturito R2D2" (Grupo 2, 2026S2)
 
-Versión 0.1 — 27/09/2026. Basada en `INDICE.md`, `elementos robot recogedor.md`, R1 E4–E5 y la revisión cruzada agente/revisor.
+Versión 0.1 — 27/09/2026. Basada en `INDICE.md`, `elementos robot recogedor.md`, R1 E4–E5 y la revisión cruzada entre agentes.
 
 ---
 

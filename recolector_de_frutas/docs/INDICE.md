@@ -18,7 +18,7 @@ terceros quedan fuera de git (`.gitignore`).
 - `manual/manual.pdf` — **Manual completo del sistema** (14/10, LaTeX, 71 págs.): mecánica, potencia, placas, firmware, ROS 2 desde cero, micro-ROS y armado, visión, cinemática, misión y recorrido, simulación, puesta en marcha paso a paso, diagnóstico y referencia. Compilar con `pdflatex manual` (dos pasadas) en `docs/manual/`.
 - `ARQUITECTURA.md` — Arquitectura del objetivo mínimo (moverse + YOLO + estéreo + agarrar): reparto de los ESP32, nodos ROS 2, control en cascada, máquina de estados, plan de 5 etapas y preguntas para la cátedra.
 - `PENDIENTES_HISTORIAL.md` — Pendientes hasta el 21/12, completos (solo para buscar).
-- `ESTADO.md` / `PENDIENTES.md` / `DECISIONES.md` — Estado actual, próximos pasos y decisiones (salieron de `RULES.md` el 22/10). `FLUJO_DE_TRABAJO.md`: plugins, revisor, graphify, hooks y reglas de trabajo en detalle.
+- `ESTADO.md` / `PENDIENTES.md` / `DECISIONES.md` — Estado actual, próximos pasos y decisiones (salieron de `AGENTS.md` el 22/10). `FLUJO_DE_TRABAJO.md`: plugins, revisor, graphify, hooks y reglas de trabajo en detalle.
 - `BITACORA.md` — Bitácora por fecha: lo hecho, commits, revisiones del revisor y comandos usados Solo el mes en curso; los meses anteriores, en `bitacora/AAAA-MM.md`.
 - `ENGRANAJES_J1.md` — Doble helicoidales 15 → 80 (5,333:1) para J1: **descartados el 27/11** por problemas de montaje (J1 sigue con la correa); queda como registro.
 - `CONEXIONES.md` — Conexionado v0.6 (08/10): pines de la S3, la WROOM (3 IBT-2, propuesta) y la Pi, prueba integrada mínima, circuito de potencia solo con lo que hay (LiPo 3S directa para motores, power bank para la Pi y los ESP32; la 10S guardada), cables de cada motor, consumo y autonomía, y lista de verificación antes de conectar. `html/conexiones.html`: lo mismo como diagrama.
@@ -50,7 +50,7 @@ terceros quedan fuera de git (`.gitignore`).
 2. ~~R2 E2: MPU-6050 → MPU-6500; Humble/22.04.5 → Jazzy/24.04.5~~ y ~~R2 E3: drivers~~: corregidos el 05/10 (.md y .ipynb;
    E3 con el diseño v0.4: 5 IBT-2, 3 del brazo).
 
-**Estructura del repo** (movido de `RULES.md` §3, 22/10)
+**Estructura del repo** (movido de `AGENTS.md` §3, 22/10)
 - `docs/`: consignas, `TPF R1/` y `TPF R2/` (una carpeta por entrega), `fotos/` (`motor_j1/2/3`, `motor_traccion`, pinza, rueda,
   `bateria 1` = 10S, `bateria 2` = LiPo, `bateria 3` = power bank, `IMU` (GY-9250/6500), bumpers, `llaves` (seta y selector), `conectores` (XT60), `esp32 s3 wroom`, `esp32 wroom 32D`), `COMPRAS.md` (lista de
   compras con casillas), `INDICE.md`, `ARQUITECTURA.md`, `CONEXIONES.md`, `html/` (páginas: conexiones, potencia, placas, seta, continuidad de tracción y del brazo (`checklist_*`) y `pi5` (Pi, GPS, cámaras y USB); `html/fotos` es un enlace a `fotos/`),

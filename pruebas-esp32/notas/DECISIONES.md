@@ -1,6 +1,6 @@
 # Decisiones de pruebas-esp32
 
-<!-- Movido desde RULES.md (2026-10-22), sin cambios de texto. -->
+<!-- Movido desde AGENTS.md (2026-10-22), sin cambios de texto. -->
 
 - PlatformIO + Arduino core 2.0.17, placa `esp32-s3-devkitc-1` con N16R8 (`qio_opi`, 16 MB).
 - Driver `MPU9250` propio, compartido por `symlink://` (no se copia).
@@ -9,9 +9,7 @@
 - Solo orientación: la posición no se integra del acelerómetro porque deriva. La altura necesita otro sensor.
 - `autoRebuildAutocompleteIndex: false` en el workspace, para que VS Code no rompa el build de micro-ROS.
 - WiFi: `AGENT_IP` fija en `include/wifi_config.h` (no versionado); cambiar de PC o de IP exige recompilar `-e wifi`.
-- Roles: en modo normal revisor solo revisa (`revisor-cli exec --sandbox read-only`). Si el límite semanal de asistente de desarrollo se agota, revisor puede editar y hacer commits (modo respaldo) hasta que se reinicie. Ver "Roles" y "Continuidad entre agentes" en `AGENTS.md`: revisar `git log` antes de asumir continuidad de contexto.
-  (Desde 2026-10-22 "Roles" y "Continuidad entre agentes" están en `RULES.md` y `notas/FLUJO.md`;
-  `AGENTS.md` es un symlink a `RULES.md`.)
+- Roles y continuidad: cualquier agente trabaja según el encargo del usuario; las reglas vigentes están en `AGENTS.md` y `notas/FLUJO.md`. Revisar el historial antes de continuar trabajos anteriores.
 
 ## Decisiones que están dentro de la bitácora (copiadas de `BITACORA.md`)
 

@@ -1,6 +1,6 @@
 # Decisiones — vision_estereo
 
-> Movido desde `RULES.md` el 2026-10-22.
+> Movido desde `AGENTS.md` el 2026-10-22.
 
 ## Configuración única de cámaras en `config/camaras.yaml` (01/10)
 - La leen `launch/camaras_comun.py` (y por él `camaras.launch.py`, `estereo.launch.py`, `limon.launch.py`,

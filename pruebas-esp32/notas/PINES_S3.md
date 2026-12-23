@@ -1,6 +1,6 @@
 # Pines del ESP32-S3 (Freenove N16R8)
 
-<!-- Movido desde RULES.md (2026-10-22), sin cambios de texto. -->
+<!-- Movido desde AGENTS.md (2026-10-22), sin cambios de texto. -->
 
 - **Pines:** ver la tabla de abajo. I2C del IMU a 400 kHz, AD0→GND (0x68). NCS y FSYNC del IMU sin conectar.
 

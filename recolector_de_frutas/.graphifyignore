@@ -4,7 +4,7 @@ ros2_ws/build/
 ros2_ws/install/
 ros2_ws/log/
 graphify-out/
-.agent-config/
+.agents/
 .git/
 # La página del diagrama duplica docs/CONEXIONES.md
 docs/html/conexiones.html

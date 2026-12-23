@@ -2,7 +2,7 @@
 
 Grupo 2, FIUNA Mecatrónica, 2026S2. Materias: **Robótica I** (brazo) y **Robótica II** (robot móvil con ROS 2).
 Objetivo mínimo: **el robot se mueve, detecta el limón con YOLO, lo localiza con estéreo y lo agarra.**
-Resumen al 30/09/2026. El detalle está en `BITACORA.md` y el estado vigente, en `RULES.md`.
+Resumen al 30/09/2026. El detalle está en `BITACORA.md` y el estado vigente, en `AGENTS.md`.
 
 ---
 
@@ -46,7 +46,7 @@ Base de madera en **T** de 40 cm de largo. Adelante va la parte ancha (40 × 23 
 ## Etapa 2 — Repositorio, firmware y ROS 2 (27/09)
 
 ### 8. Entorno de trabajo
-Se instalaron Node.js y herramienta de revision (que solo revisa) y se armó la barra de estado de asistente de desarrollo. Además se hizo el
+Se instalaron Node.js y herramienta de revision (que solo revisa) y se armó la barra de estado del asistente de desarrollo. Además se hizo el
 grafo del repo con graphify: 1009 nodos y 54 comunidades.
 
 ### 9. Documentación base

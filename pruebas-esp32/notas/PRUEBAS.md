@@ -1,6 +1,6 @@
 # Pruebas de pruebas-esp32: carpeta por carpeta
 
-Movido desde `RULES.md` el 2026-12-22 para que no se cargue en cada sesión. Al crear una prueba, agregarla acá.
+Movido desde `AGENTS.md` el 2026-12-22 para que no se cargue en cada sesión. Al crear una prueba, agregarla acá.
 
 | Carpeta          | Prueba                          |
 |------------------|---------------------------------|

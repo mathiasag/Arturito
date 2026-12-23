@@ -333,7 +333,7 @@ Firmware: cero al arrancar con el servo quieto y promedio de ~64 lecturas (el se
   reaccione sola.
 - Se respetan los pines ya probados en `~/pruebas-esp32`: IMU 8/9, motor 4/5, encoder 15/16.
 
-## Hardware, potencia, placas y páginas publicadas (movido de `RULES.md` §2, 22/10)
+## Hardware, potencia, placas y páginas publicadas (movido de `AGENTS.md` §2, 22/10)
 
 - Base (R2 E3): caja de madera en **T** de 40 cm de largo y ~20 cm de alto. **Adelante** la parte ancha (40 × 23 cm,
   con el brazo); **atrás** la angosta (34 × 17 cm) con las ruedas de tracción en rebajes de 3 cm; 2 ruedas locas.
@@ -349,7 +349,7 @@ Firmware: cero al arrancar con el servo quieto y promedio de ~64 lecturas (el se
   ponerlo si aparecen paradas por `SETA` sin tocarla); sin relé, TVS ni Schottky. Buck 3 (12 → 6 V) para los servos. **Guardada: la 10S** de 36 V
   (`bateria 1`): si vuelve, buck 1 y divisor 120 k / 8,2 k **antes** de conectarla (el de 30 k quema el GPIO).
   Ver `docs/CONEXIONES.md` (pines, potencia, autonomía ~2,1 h), `docs/html/conexiones.html` y `docs/html/potencia.html` (potencia cable por cable, con fotos;
-  publicada en publicacion-historica/artifact/XgHwcJdBMFjG3Wtzww6Dbz, link compartido: republicar ahí si cambia). Otros HTML publicados
+  publicada en artefacto publicado (ID histórico: XgHwcJdBMFjG3Wtzww6Dbz), link compartido: republicar ahí si cambia). Otros HTML publicados
   (republicar en el mismo link): `conexiones` 5hi4sWhQBTHYNr3FLSfbBT, `placa_s3` Eh7aHHJxkqLbDRWDK8V4QC, `placa_wroom`
   9bNnuG8gzoY4JaQFYZkM2M, `seta` Xg44ttLdCxQPopHYMKNGdw (privada), `checklist_demo` HQYiXmmj5r1JX3eQuAwKRk (guía del día de la demo, fuera de `todo.html`). **Todo junto:** `docs/html/todo.html` (generado por `armar_todo.py`, fuera de git: correrlo y republicar en
   SQyjUtPU6x63Cw6wRtUoKi cada vez que cambie una página; las cajas de los diagramas son clickeables y llevan al detalle).
